@@ -565,6 +565,14 @@ input[type="date"]{height:45px;min-width:0}
 .gua-meaning-item p{font-size:14px;line-height:1.75;margin:2px 0}
 .gua-meaning-item .dui{font-family:var(--serif);font-size:16px;font-weight:600;color:var(--ink)}
 .gua-meaning-item .xiang{font-size:13px;color:var(--muted)}
+
+/* 合盘 */
+.hp-score{display:flex;align-items:baseline;gap:8px;margin:2px 0 4px}
+.hp-score b{font:700 30px/1.2 var(--serif);color:var(--red)}
+.hp-band{font:600 15px/1.5 var(--serif);color:var(--ink);letter-spacing:.05em}
+.hp-sub{font-size:12.5px;color:var(--muted);line-height:1.7;margin:2px 0 6px}
+.hp-list{margin:4px 0 6px;padding-left:1.25em;font-size:13.5px;line-height:1.8;color:var(--body)}
+.hp-list li{margin:2px 0}
 </style>
 </head>
 <body>
@@ -715,6 +723,19 @@ input[type="date"]{height:45px;min-width:0}
    <p class="tiny ba-footnote">按北京时间排四柱：立春换年、节气换月，23:00 后按次日子时；未做真太阳时校正。</p>
   </section>
   <section class="card" id="baResult" tabindex="-1" hidden aria-live="polite"></section>
+  <section class="card" id="hpCard" aria-labelledby="hpTitle">
+   <div class="card-head"><span class="step-no">合</span><h2 id="hpTitle">两人合盘</h2></div>
+   <p class="subline">先在上方排出自己的八字，再填对方的公历生日、出生时间与性别，点「合盘」。结果只在本页显示，不保存。</p>
+   <div class="ba-form">
+    <div class="ba-field"><label class="field-label" for="hpDate">对方公历生日</label><input type="date" id="hpDate" min="1900-01-01" max="2100-12-31"></div>
+    <div class="ba-field"><label class="field-label" for="hpTime">对方出生时间</label><input type="time" id="hpTime" step="60"></div>
+    <div class="ba-field"><span class="field-label" id="hpSexLabel">对方性别</span><div class="ba-sex" role="group" aria-labelledby="hpSexLabel"><button type="button" class="m-chip" data-hp-sex="male" aria-pressed="false">男</button><button type="button" class="m-chip" data-hp-sex="female" aria-pressed="false">女</button></div></div>
+   </div>
+   <p id="hpTip" class="tiny warn" role="alert" hidden></p>
+   <button class="btn block primary" id="btnHpCalc">合盘</button>
+   <p class="tiny ba-footnote">对方八字也按北京时间排盘：立春换年、节气换月，23:00 后按次日子时；未做真太阳时校正。</p>
+  </section>
+  <section class="card" id="hpResult" tabindex="-1" hidden aria-live="polite"></section>
   <footer class="foot"><p>生辰命理为传统文化参考，现实决策请结合自身情况。</p></footer>
  </div>
 </main>
@@ -2729,7 +2750,7 @@ const BA_GAN_WX = ['木','木','火','火','土','土','金','金','水','水'];
 const BA_ZHI_WX = ['水','土','木','木','土','火','火','土','金','金','土','水'];
 const BA_WX_ORDER = ['金','木','水','火','土'];
 const BA_ZODIAC = '鼠牛虎兔龙蛇马羊猴鸡狗猪';
-const baState = { sex:'', data:null };
+const baState = { sex:'', data:null, hpSex:'', other:null };
 
 function baShiShen(dayGan, gan){
   const d = BA_GAN.indexOf(dayGan), o = BA_GAN.indexOf(gan);
@@ -2817,28 +2838,194 @@ function baLiunianHTML(d){
   return '<table class="ba-table"><thead><tr><th>年份</th><th>年龄</th><th>流年</th><th>十神</th></tr></thead><tbody>' + rows + '</tbody></table>';
 }
 
-function baPaint(){
-  const d = baState.data;
-  if (!d) return;
+function baWxChipsHTML(d){
+  return BA_WX_ORDER.map(k => '<span class="ba-chip">' + k + '<b>' + d.wx[k] + '</b></span>').join('');
+}
+
+function baPillarsHTML(d){
   const cols = d.pillars;
   const row = (label, cell) => '<tr><th scope="row">' + label + '</th>' + cols.map(cell).join('') + '</tr>';
   const hide = p => '<div class="ba-hide">' + p.hide.map((g, i) => '<span>' + esc(g) + '<em>' + esc(p.hideSS[i] || '') + '</em></span>').join('') + '</div>';
-  const wxChips = BA_WX_ORDER.map(k => '<span class="ba-chip">' + k + '<b>' + d.wx[k] + '</b></span>').join('');
-  const html = ''
-    + '<div class="card-head"><h2>排盘结果</h2></div>'
-    + '<div class="ba-summary"><span class="ba-chip">日主<b>' + esc(d.dayGan + d.dayWx) + '（' + esc(d.dayYy) + '）</b></span><span class="ba-chip">生肖<b>' + esc(d.zodiac) + '</b></span></div>'
-    + '<p class="ba-lunar">农历：' + esc(d.lunarText) + '</p>'
-    + '<h3 class="ba-h3">四柱</h3>'
-    + '<div class="ba-scroll"><table class="ba-table"><thead><tr><th></th>' + cols.map(p => '<th>' + p.name + '</th>').join('') + '</tr></thead><tbody>'
+  return '<div class="ba-scroll"><table class="ba-table"><thead><tr><th></th>' + cols.map(p => '<th>' + p.name + '</th>').join('') + '</tr></thead><tbody>'
     + row('十神', p => '<td>' + esc(p.ss) + '</td>')
     + row('天干', p => '<td class="ba-gan">' + esc(p.gan) + '</td>')
     + row('地支', p => '<td class="ba-zhi">' + esc(p.zhi) + '</td>')
     + row('藏干', p => '<td>' + hide(p) + '</td>')
     + row('纳音', p => '<td class="ba-small">' + esc(p.nayin) + '</td>')
     + row('空亡', p => '<td class="ba-small">' + esc(p.xk) + '</td>')
-    + '</tbody></table></div>'
+    + '</tbody></table></div>';
+}
+
+const HP_WX_CYCLE = ['木','火','土','金','水'];
+const HP_GAN_HE = { 甲:'己', 己:'甲', 乙:'庚', 庚:'乙', 丙:'辛', 辛:'丙', 丁:'壬', 壬:'丁', 戊:'癸', 癸:'戊' };
+const HP_GAN_CHONG = new Set(['甲庚','庚甲','乙辛','辛乙','丙壬','壬丙','丁癸','癸丁']);
+const HP_ZHI_LIUHE = { 子:'丑', 丑:'子', 寅:'亥', 亥:'寅', 卯:'戌', 戌:'卯', 辰:'酉', 酉:'辰', 巳:'申', 申:'巳', 午:'未', 未:'午' };
+const HP_ZHI_CHONG = { 子:'午', 午:'子', 丑:'未', 未:'丑', 寅:'申', 申:'寅', 卯:'酉', 酉:'卯', 辰:'戌', 戌:'辰', 巳:'亥', 亥:'巳' };
+const HP_ZHI_HAI = { 子:'未', 未:'子', 丑:'午', 午:'丑', 寅:'巳', 巳:'寅', 卯:'辰', 辰:'卯', 申:'亥', 亥:'申', 酉:'戌', 戌:'酉' };
+const HP_ZHI_PO = { 子:'酉', 酉:'子', 丑:'辰', 辰:'丑', 寅:'亥', 亥:'寅', 卯:'午', 午:'卯', 巳:'申', 申:'巳', 未:'戌', 戌:'未' };
+const HP_SANHE = [['申','子','辰'], ['亥','卯','未'], ['寅','午','戌'], ['巳','酉','丑']];
+const HP_ZHI_XING = new Set(['寅巳','巳申','申寅','丑戌','戌未','未丑','子卯','卯子','辰辰','午午','酉酉','亥亥']);
+
+function hpGanRels(a, b){
+  const out = [];
+  if (HP_GAN_HE[a] === b) out.push('五合');
+  if (HP_GAN_CHONG.has(a + b)) out.push('相冲');
+  return out;
+}
+
+function hpBranchRels(a, b){
+  const out = [];
+  if (HP_ZHI_LIUHE[a] === b) out.push('六合');
+  if (HP_ZHI_CHONG[a] === b) out.push('六冲');
+  if (HP_ZHI_HAI[a] === b) out.push('相害');
+  if (HP_ZHI_PO[a] === b) out.push('相破');
+  if (a !== b && HP_SANHE.some(g => g.includes(a) && g.includes(b))) out.push('三合');
+  if (HP_ZHI_XING.has(a + b)) out.push('相刑');
+  return out;
+}
+
+function hpDayRel(a, b){
+  const ia = HP_WX_CYCLE.indexOf(a.dayWx), ib = HP_WX_CYCLE.indexOf(b.dayWx);
+  if (ia === ib) return { key:'比和', text:'两方同气（都属' + a.dayWx + '）' };
+  if ((ia + 1) % 5 === ib) return { key:'相生', text:'你的' + a.dayWx + '生对方的' + b.dayWx };
+  if ((ib + 1) % 5 === ia) return { key:'相生', text:'对方的' + b.dayWx + '生你的' + a.dayWx };
+  if ((ia + 2) % 5 === ib) return { key:'相克', text:'你的' + a.dayWx + '克对方的' + b.dayWx };
+  return { key:'相克', text:'对方的' + b.dayWx + '克你的' + a.dayWx };
+}
+
+function hpHarmonyWx(a, b){
+  const comp = [], lack = [], strong = [];
+  for (const k of HP_WX_CYCLE){
+    const x = a.wx[k], y = b.wx[k];
+    if ((x === 0 && y > 0) || (y === 0 && x > 0)) comp.push(k);
+    else if (x === 0 && y === 0) lack.push(k);
+    else if (x >= 4 && y >= 4) strong.push(k);
+  }
+  return { comp, lack, strong };
+}
+
+function hpYearGz(year){
+  return BA_GAN[((year - 4) % 10 + 10) % 10] + BA_ZHI[((year - 4) % 12 + 12) % 12];
+}
+
+function hpCurrent(d){
+  const gz = hpYearGz(d.nowYear);
+  const dy = d.dayun[d.selected];
+  return { year:d.nowYear, gz, ss:baShiShen(d.dayGan, gz[0]), dayun:dy ? dy.gz : '', dayunSS:dy ? dy.ss : '' };
+}
+
+function hpCalc(a, b){
+  const day = hpDayRel(a, b);
+  const zodiac = hpBranchRels(a.pillars[0].zhi, b.pillars[0].zhi);
+  const dayZhi = hpBranchRels(a.pillars[2].zhi, b.pillars[2].zhi);
+  const pairs = [];
+  for (const pa of a.pillars) for (const pb of b.pillars){
+    hpGanRels(pa.gan, pb.gan).forEach(rel => pairs.push({ kind:'天干', rel, text:'你' + pa.name + pa.gan + ' × 对方' + pb.name + pb.gan }));
+    hpBranchRels(pa.zhi, pb.zhi).forEach(rel => pairs.push({ kind:'地支', rel, text:'你' + pa.name + pa.zhi + ' × 对方' + pb.name + pb.zhi }));
+  }
+  const wxH = hpHarmonyWx(a, b);
+  let score = 55;
+  score += day.key === '相生' ? 8 : day.key === '比和' ? 5 : -8;
+  const zc = { 六合:8, 三合:5, 六冲:-8, 相刑:-5, 相害:-4, 相破:-2 };
+  const dc = { 六合:10, 三合:6, 六冲:-10, 相刑:-6, 相害:-5, 相破:-3 };
+  zodiac.forEach(r => score += zc[r] || 0);
+  dayZhi.forEach(r => score += dc[r] || 0);
+  const pc = { 天干五合:2, 天干相冲:-2, 地支六合:2, 地支三合:2, 地支六冲:-3, 地支相刑:-2, 地支相害:-1.5, 地支相破:-1 };
+  pairs.forEach(p => score += pc[p.kind + p.rel] || 0);
+  score += wxH.comp.length * 3 - wxH.lack.length * 2 - wxH.strong.length;
+  score = Math.max(0, Math.min(96, Math.round(score)));
+  const band = score >= 80 ? ['颇为相合', '合多于冲，彼此容易互相成全；也别把默契当成不需要沟通。']
+    : score >= 65 ? ['较多助力', '整体偏合，日常磨合多在节奏与表达上。']
+    : score >= 50 ? ['平稳相处', '有合有冲，关系靠沟通和边界经营。']
+    : score >= 35 ? ['磨合偏多', '差异与摩擦不少，重要分歧先停一停再谈。']
+    : ['需要多包容', '冲克较多，先求同存异，别急着给关系下结论。'];
+  return { day, zodiac, dayZhi, pairs, wxH, score, band };
+}
+
+function hpRender(){
+  const a = baState.data, b = baState.other;
+  if (!a || !b) return;
+  const r = hpCalc(a, b);
+  const curA = hpCurrent(a), curB = hpCurrent(b);
+  const rel = (x, empty = '无明显合冲') => x.length ? x.join('、') : empty;
+  const gzLine = d => d.pillars.map(p => p.gz).join(' ');
+  const flow = [];
+  flow.push('你：当前大运 ' + (curA.dayun || '—') + (curA.dayunSS ? '（' + curA.dayunSS + '）' : '') + '；' + curA.year + ' 年流年 ' + curA.gz + '（' + curA.ss + '）');
+  flow.push('对方：当前大运 ' + (curB.dayun || '—') + (curB.dayunSS ? '（' + curB.dayunSS + '）' : '') + '；' + curB.year + ' 年流年 ' + curB.gz + '（' + curB.ss + '）');
+  flow.push('你的流年支 ' + curA.gz[1] + ' 对对方日支 ' + b.pillars[2].zhi + '：' + rel(hpBranchRels(curA.gz[1], b.pillars[2].zhi)));
+  flow.push('对方流年支 ' + curB.gz[1] + ' 对你的日支 ' + a.pillars[2].zhi + '：' + rel(hpBranchRels(curB.gz[1], a.pillars[2].zhi)));
+  if (curA.dayun) flow.push('你的当前大运支 ' + curA.dayun[1] + ' 对对方日支 ' + b.pillars[2].zhi + '：' + rel(hpBranchRels(curA.dayun[1], b.pillars[2].zhi)));
+  if (curB.dayun) flow.push('对方当前大运支 ' + curB.dayun[1] + ' 对你的日支 ' + a.pillars[2].zhi + '：' + rel(hpBranchRels(curB.dayun[1], a.pillars[2].zhi)));
+  const tips = [];
+  if (r.day.key === '相克') tips.push('日主五行相克：做事方式与节奏容易互不相让，分歧时先复述对方的意思，再表达自己。');
+  else if (r.day.key === '相生') tips.push('日主五行相生：一方更容易给另一方助力，长期也要有对等的回应，别让付出变成单方面消耗。');
+  else tips.push('日主同气：想法容易一致，也可能一起钻牛角尖，意见不同时先约定怎么定。');
+  if (r.dayZhi.includes('六冲')) tips.push('日支相冲：生活习惯与日常节奏容易不同，钱、时间、家务或分工等细节先说明白。');
+  if (r.dayZhi.includes('六合') || r.dayZhi.includes('三合')) tips.push('日支相合：彼此容易有默契和照顾，别把默契当成不需要沟通。');
+  if ([...r.dayZhi, ...r.zodiac].some(x => ['相刑', '相害', '相破'].includes(x))) tips.push('有相刑、相害或相破：容易因旧事、误解或边界不清起摩擦，争执时先暂停，重要承诺落到明处。');
+  if (r.zodiac.includes('六冲')) tips.push('生肖相冲：成长环境与家庭观念可能差异较大，逢年过节、家人往来提前商量。');
+  else if (r.zodiac.includes('六合') || r.zodiac.includes('三合')) tips.push('生肖相合：在人情往来与家庭事务上较容易达成一致，是关系的助力。');
+  if (r.wxH.comp.length) tips.push('五行有互补（' + r.wxH.comp.join('、') + '）：一方缺的一面，另一方有，能彼此补足；别把对方的补位当作理所当然。');
+  if (r.wxH.lack.length) tips.push('两人都缺' + r.wxH.lack.join('、') + '：这方面都不太在行，遇到相关的事一起补课或请专业人士帮忙。');
+  if (r.wxH.strong.length) tips.push('两人' + r.wxH.strong.join('、') + '都偏旺：碰到这类议题容易一起急或固执，先冷却再讨论。');
+  if (r.pairs.length) tips.push('四柱之间共有 ' + r.pairs.length + ' 处合冲刑害（见上），相合处多用来建立默契，相冲处提前约定底线与退路。');
+  const html = ''
+    + '<div class="card-head"><h2>合盘结果</h2><span class="sub">仅供参考</span></div>'
+    + '<div class="hp-score"><b>' + r.score + '</b><span class="hp-band">' + esc(r.band[0]) + '</span></div>'
+    + '<p class="hp-sub">' + esc(r.band[1]) + '（参考分按本页合冲数量加权，不是命理定论。）</p>'
+    + '<p class="ba-note">你：' + esc(gzLine(a)) + '（日主 ' + esc(a.dayGan + a.dayWx) + '）；对方：' + esc(gzLine(b)) + '（日主 ' + esc(b.dayGan + b.dayWx) + '）。</p>'
+    + '<h3 class="ba-h3">对方八字</h3>'
+    + '<div class="ba-summary"><span class="ba-chip">日主<b>' + esc(b.dayGan + b.dayWx) + '（' + esc(b.dayYy) + '）</b></span><span class="ba-chip">生肖<b>' + esc(b.zodiac) + '</b></span></div>'
+    + '<p class="ba-lunar">农历：' + esc(b.lunarText) + '</p>'
+    + baPillarsHTML(b)
+    + '<div class="ba-summary">' + baWxChipsHTML(b) + '</div>'
+    + '<h3 class="ba-h3">日主 · 生肖 · 日支</h3><ul class="hp-list">'
+    + '<li>日主五行：' + esc(r.day.text) + '</li>'
+    + '<li>生肖（年支）：你 ' + a.pillars[0].zhi + ' × 对方 ' + b.pillars[0].zhi + ' → ' + esc(rel(r.zodiac)) + '</li>'
+    + '<li>日支（夫妻宫）：你 ' + a.pillars[2].zhi + ' × 对方 ' + b.pillars[2].zhi + ' → ' + esc(rel(r.dayZhi)) + '</li>'
+    + '<li>五行：互补 ' + (r.wxH.comp.length ? esc(r.wxH.comp.join('、')) : '无') + '；同缺 ' + (r.wxH.lack.length ? esc(r.wxH.lack.join('、')) : '无') + '；同旺 ' + (r.wxH.strong.length ? esc(r.wxH.strong.join('、')) : '无') + '</li></ul>'
+    + '<h3 class="ba-h3">四柱合冲明细</h3>'
+    + (r.pairs.length ? '<ul class="hp-list">' + r.pairs.map(p => '<li>' + esc(p.text) + '：' + esc(p.rel) + '</li>').join('') + '</ul>' : '<p class="hp-sub">四柱之间没有明显的合、冲、刑、害、破。</p>')
+    + '<h3 class="ba-h3">大运与流年</h3><ul class="hp-list">' + flow.map(s => '<li>' + esc(s) + '</li>').join('') + '</ul>'
+    + '<h3 class="ba-h3">相处提醒</h3><ul class="hp-list">' + tips.map(s => '<li>' + esc(s) + '</li>').join('') + '</ul>'
+    + '<p class="ba-note">合盘按两人生日的四柱五行、生肖、日支与四柱之间的合冲刑害等传统规则加权，参考分只按本页规则得出，并非命理定论；关系如何，更在于真实的沟通、尊重与共同承担。</p>';
+  const el = $('#hpResult');
+  el.innerHTML = html;
+  el.hidden = false;
+  el.focus({ preventScroll: true });
+  el.scrollIntoView({ behavior: 'instant', block: 'start' });
+}
+
+function hpSubmit(){
+  const tip = $('#hpTip');
+  const fail = text => { tip.textContent = text; tip.hidden = false; };
+  if (!baState.data) return fail('请先在上方排出自己的八字，再填对方生辰。');
+  const date = $('#hpDate').value, time = $('#hpTime').value;
+  if (!date) return fail('请选择对方的公历生日。');
+  if (!time) return fail('请填写对方的出生时间。');
+  if (!baState.hpSex) return fail('请选择对方的性别。');
+  const md = date.match(/^(\d{4})-(\d{2})-(\d{2})$/), mt = time.match(/^(\d{2}):(\d{2})$/);
+  if (!md || !mt) return fail('日期或时间的格式不正确。');
+  const y = +md[1], mo = +md[2], d = +md[3], h = +mt[1], mi = +mt[2];
+  if (y < 1900 || y > 2100 || mo < 1 || mo > 12 || d < 1 || d > 31 || h > 23 || mi > 59) return fail('请填写有效的出生日期与时间（1900–2100 年）。');
+  const other = baCalc(y, mo, d, h, mi, baState.hpSex);
+  if (!other) return fail('对方排盘失败，请检查生日与出生时间。');
+  tip.hidden = true;
+  baState.other = other;
+  hpRender();
+}
+
+function baPaint(){
+  const d = baState.data;
+  if (!d) return;
+  const html = ''
+    + '<div class="card-head"><h2>排盘结果</h2></div>'
+    + '<div class="ba-summary"><span class="ba-chip">日主<b>' + esc(d.dayGan + d.dayWx) + '（' + esc(d.dayYy) + '）</b></span><span class="ba-chip">生肖<b>' + esc(d.zodiac) + '</b></span></div>'
+    + '<p class="ba-lunar">农历：' + esc(d.lunarText) + '</p>'
+    + '<h3 class="ba-h3">四柱</h3>'
+    + baPillarsHTML(d)
     + '<h3 class="ba-h3">五行统计 <span class="ba-sub">天干与地支</span></h3>'
-    + '<div class="ba-summary">' + wxChips + '</div>'
+    + '<div class="ba-summary">' + baWxChipsHTML(d) + '</div>'
     + '<h3 class="ba-h3">大运</h3>'
     + '<p class="ba-note">出生后 ' + d.yun.startYear + ' 年 ' + d.yun.startMonth + ' 个月 ' + d.yun.startDay + ' 天起运，公历 ' + esc(d.yun.startDate) + ' 交运；大运' + (d.yun.forward ? '顺排' : '逆排') + '。</p>'
     + '<div id="baDayunWrap">' + baDayunHTML(d) + '</div>'
@@ -2867,6 +3054,9 @@ function baSubmit(){
   if (!data) return fail('排盘失败，请检查生日与出生时间。');
   tip.hidden = true;
   baState.data = data;
+  baState.other = null;
+  const hpEl = $('#hpResult');
+  if (hpEl) { hpEl.hidden = true; hpEl.replaceChildren(); }
   baPaint();
 }
 
@@ -2876,6 +3066,11 @@ function initBazi(){
     $$('#viewBazi [data-sex]').forEach(b => setPressed(b, b === btn));
   }));
   click('#btnBaCalc', baSubmit);
+  $$('#viewBazi [data-hp-sex]').forEach(btn => btn.addEventListener('click', () => {
+    baState.hpSex = btn.dataset.hpSex;
+    $$('#viewBazi [data-hp-sex]').forEach(b => setPressed(b, b === btn));
+  }));
+  click('#btnHpCalc', hpSubmit);
   on('#baResult', 'click', e => {
     const btn = e.target.closest('[data-dy]');
     if (!btn || !baState.data) return;
