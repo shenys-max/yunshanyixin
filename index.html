@@ -568,11 +568,7 @@ input[type="date"]{height:45px;min-width:0}
 .ba-dy-btn.on{background:var(--rose);border:1px solid #bf8272}
 .ba-table tbody tr.on{background:var(--soft)}
 .ba-note{font-size:12.5px;color:var(--muted);line-height:1.7;margin:2px 0 6px}
-.ba-plain{font-size:13.5px;line-height:1.85;color:var(--body);margin-top:4px}
-.ba-plain p{margin:4px 0 8px}
-.ba-h4{margin:15px 0 5px;font:600 14px/1.5 var(--serif);color:var(--tea);letter-spacing:.03em}
-.ba-plain-list{margin:4px 0 8px;padding-left:1.2em}
-.ba-plain-list li{margin:5px 0}
+.ba-summary-paragraph{font-size:14px;line-height:1.9;color:var(--body);background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:12px 13px;margin:2px 0 10px}
 
 /* 通用卦意 */
 .gua-meaning{margin-top:14px}
@@ -2809,60 +2805,6 @@ const BA_BRANCH_PLAIN = {
   '戌':'戌属土，像看门的墙，忠诚、守原则、重安全感。',
   '亥':'亥属水，像晚上的江海，包容、想象丰富、情感深。'
 };
-const BA_WX_PLAIN = {
-  '木':'春天和生长，常用来形容计划、学习、仁慈和向上伸展',
-  '火':'夏天和阳光，常用来形容表达、热情、行动和照亮别人',
-  '土':'大地和季节交替，常用来形容承载、信任、稳定和照顾',
-  '金':'秋风和利器，常用来形容原则、判断、效率和收束',
-  '水':'冬天和河流，常用来形容观察、思考、灵活和感受'
-};
-const BA_NAYIN_PLAIN = {
-  '海中金':'藏在海里的金，像潜力还没被看见，需要时间打磨。',
-  '炉中火':'炉里的火，热度集中，有柴才能烧得久。',
-  '大林木':'成片的大树，根基广、能遮风挡雨，重在担当。',
-  '路旁土':'大路边的土，陪人往来，平实、能承载。',
-  '剑锋金':'打磨过的利剑，锋芒明显，重行动与判断。',
-  '山头火':'山顶上的火，明亮外放，但火势容易一阵一阵。',
-  '涧下水':'山涧里的细流，看着不猛，却持续有后劲。',
-  '城头土':'城墙上的土，重视防护、边界与安全感。',
-  '白蜡金':'刚成形的金属，像还待雕琢的材质，重质地与打磨。',
-  '杨柳木':'杨柳随风，柔韧、好相处、适应力强。',
-  '泉中水':'泉眼里的水，清澈、有源头，灵感往往从内里来。',
-  '屋上土':'屋顶的土，挡风雨、重责任，也提醒别把担子全揽下。',
-  '霹雳火':'雷电之火，来得快、爆发强，适合短促有力地行动。',
-  '松柏木':'松柏耐寒，坚韧、稳得住，越在压力里越看得出底色。',
-  '长流水':'长流的水，持续、见得多，做事更看重后劲。',
-  '沙中金':'混在沙里的金，需要筛选，优点常藏在细节里。',
-  '山下火':'山脚下的火，温和不张扬，更像照亮身边人。',
-  '平地木':'平地上的树，有空间生长，重视根基与成长环境。',
-  '壁上土':'墙上的土，依附结构、重秩序与安全，也需自己的支点。',
-  '金箔金':'很薄的金箔，精致、重形象与体面，心思细。',
-  '覆灯火':'灯罩里的火，光不大但专注，适合细致而长久的事。',
-  '天河水':'天上的水，想法大、视野远，注意把想法落到地面。',
-  '大驿土':'大道上的土，连接四方，行动与交往多，重通达。',
-  '钗钏金':'头钗手镯的金，精巧、重感情与仪态，讲究体面。',
-  '桑柘木':'桑柘木可养蚕织衣，实用、耐劳，重视家庭与成果。',
-  '大溪水':'大溪水，水势宽、行动强，人生节奏容易比较快。',
-  '沙中土':'沙里的土，质地松、需要凝聚，擅长适应变化。',
-  '天上火':'天上的火，像太阳，外显、有光热，也需留出休息。',
-  '石榴木':'石榴木，多籽多果，重视家庭、成果与传承。',
-  '大海水':'大海水，包容、心宽、想法深，也要有边界。'
-};
-const BA_PILLAR_ROLE = {
-  '年柱':'像树根，常用来对照祖辈、童年与早期成长环境。',
-  '月柱':'像树苗，常用来对照父母、读书与进入社会的环境，在传统排盘里分量很重。',
-  '日柱':'像花，天干是“你自己”，地支是夫妻宫，也常用来对照亲密关系与日常状态。',
-  '时柱':'像果实，常用来对照子女、晚辈、后半生和你想留下的成果。'
-};
-const BA_REL_PLAIN = {
-  '六合':'彼此有牵引、容易互相配合',
-  '三合':'同一组三合，像同一股势能，容易走到一起',
-  '六冲':'方向相反，容易带来变化与拉扯',
-  '相刑':'容易较劲、内耗或反复',
-  '相害':'容易有暗中的不舒服或误会',
-  '相破':'小摩擦、消耗，传统里看得较轻'
-};
-
 function baShiShen(dayGan, gan){
   const d = BA_GAN.indexOf(dayGan), o = BA_GAN.indexOf(gan);
   if (d < 0 || o < 0) return '';
@@ -2932,81 +2874,25 @@ function baShishenCounts(d){
   for(const p of d.pillars){add(p.ss);for(const ss of p.hideSS||[])add(ss);}
   return counts;
 }
-function baChartRelations(d){
-  const out=[];
-  for(let i=0;i<d.pillars.length;i++)for(let j=i+1;j<d.pillars.length;j++){
-    const a=d.pillars[i],b=d.pillars[j];
-    const gr=hpGanRels(a.gan,b.gan);
-    if(gr.length)out.push(a.name+'天干'+a.gan+' × '+b.name+'天干'+b.gan+'：'+gr.map(x=>x+'（'+(x==='五合'?'有合作与牵绊的意味':'方向相反，容易有变动')+'）').join('、'));
-    const br=hpBranchRels(a.zhi,b.zhi);
-    if(br.length)out.push(a.name+'地支'+a.zhi+' × '+b.name+'地支'+b.zhi+'：'+br.map(x=>x+'（'+(BA_REL_PLAIN[x]||'')+'）').join('、'));
-  }
-  return out;
-}
-function baPillarPlain(p){
-  const day=p.name==='日柱';
-  const ganLine=day
-    ? `天干${esc(p.gan)}是日主本身：${esc(BA_GAN_PLAIN[p.gan]||'')}`
-    : `天干${esc(p.gan)}对应的十神是「${esc(p.ss)}」：${esc(BA_SHISHEN_SHORT[p.ss]||'')}，${esc(BA_SHISHEN_PLAIN[p.ss]||'')}`;
-  const hides=(p.hide||[]).map((g,i)=>esc(g)+'（'+esc((p.hideSS||[])[i]||'')+'）').join('、')||'无';
-  return `<li><b>${esc(p.name)} ${esc(p.gz)}</b>：${esc(BA_PILLAR_ROLE[p.name]||'')}${ganLine}。地支${esc(p.zhi)}：${esc(BA_BRANCH_PLAIN[p.zhi]||'')}藏干有 ${hides}，可以想成表面之下还有这一层性格或余地。纳音「${esc(p.nayin)}」：${esc(BA_NAYIN_PLAIN[p.nayin]||'传统上给这一柱一个意象。')}空亡 ${esc(p.xk)}：传统里当作偏虚、容易落空的参考位置，不是缺什么，也不用紧张。</li>`;
-}
-function baPlainHTML(d){
+function baSummaryHTML(d){
   const counts=baShishenCounts(d);
-  const ssOrder=['比肩','劫财','食神','伤官','偏财','正财','七杀','正官','偏印','正印'];
-  const ssList=ssOrder.map(ss=>`<li><b>${ss}${counts[ss]?' × '+counts[ss]:'（未出现）'}</b>：${esc(BA_SHISHEN_PLAIN[ss])}</li>`).join('');
-  const pillars=d.pillars.map(baPillarPlain).join('');
-  const rels=baChartRelations(d);
-  const relHtml=rels.length?`<ul class="ba-plain-list">${rels.map(s=>'<li>'+esc(s)+'</li>').join('')}</ul>`:'<p>四柱表面没有明显的天干五合、相冲，也没有地支六合、六冲、三合、相刑、相害、相破；按传统说法，就是几个位置之间比较各管各的。</p>';
-  const cycle=['木','火','土','金','水'];
-  const di=cycle.indexOf(d.dayWx);
-  const gen=cycle[(di+4)%5];
-  const support=d.wx[d.dayWx]+d.wx[gen], other=8-support;
-  const missing=BA_WX_ORDER.filter(k=>!d.wx[k]);
+  const order=['比肩','劫财','食神','伤官','偏财','正财','七杀','正官','偏印','正印'];
+  const present=order.filter(s=>counts[s]).sort((a,b)=>counts[b]-counts[a]);
+  const top=present.slice(0,2).map(s=>s+'（'+BA_SHISHEN_SHORT[s]+'，'+counts[s]+'次）').join('、')||'分布较平均';
+  const has=BA_WX_ORDER.filter(k=>d.wx[k]).map(k=>k+' '+d.wx[k]).join('、');
+  const miss=BA_WX_ORDER.filter(k=>!d.wx[k]);
   const max=Math.max(...BA_WX_ORDER.map(k=>d.wx[k]));
-  const top=BA_WX_ORDER.filter(k=>d.wx[k]===max);
-  const wxList=BA_WX_ORDER.map(k=>k+' '+d.wx[k]).join('、');
-  const present=ssOrder.filter(s=>counts[s]).sort((a,b)=>counts[b]-counts[a]);
-  const sumTop=present.slice(0,3).map(s=>'「'+s+'」×'+counts[s]+'（'+BA_SHISHEN_SHORT[s]+'）').join('、');
-  return `<div class="ba-plain">
-   <h3 class="ba-h3">大白话解读</h3>
-   <p class="ba-note">下面把盘里的术语翻成日常话。八字是传统文化的一种看人和看阶段的方式，不是科学预测；同一张盘，环境和自己的选择更关键。</p>
-   <h4 class="ba-h4">先看自己：日主 ${esc(d.dayGan)}${esc(d.dayWx)}（${esc(d.dayYy)}）</h4>
-   <p>${esc(BA_GAN_PLAIN[d.dayGan]||'')}八字里的“日主”就是你自己这个字，下面的“十神”都围着它来分关系。</p>
-   <p>你的日柱是 ${esc(d.pillars[2].gz)}，日支 ${esc(d.pillars[2].zhi)} 是夫妻宫（也代表日常状态）：${esc(BA_BRANCH_PLAIN[d.pillars[2].zhi]||'')}</p>
-   <h4 class="ba-h4">四柱分别像什么</h4>
-   <ul class="ba-plain-list">${pillars}</ul>
-   <h4 class="ba-h4">十神：盘里都出现了什么</h4>
-   <p class="tiny">十神是以日主为“我”，看其他天干和藏干跟我的关系；只表示作用和倾向，没有高低好坏。</p>
-   <ul class="ba-plain-list">${ssList}</ul>
-   <h4 class="ba-h4">五行数量（只数天干、地支八个字）</h4>
-   <p>${esc(wxList)}。${missing.length?'没有出现的是：'+esc(missing.join('、'))+'。':'金木水火土都出现了。'}数量最多的是：${esc(top.join('、'))}（各 ${max} 个）。</p>
-   <p>按这个表面数量粗看，和日主${esc(d.dayWx)}同气或生助它的（${esc(d.dayWx)}、${esc(gen)}）一共 ${support} 个，其余 ${other} 个。传统看旺衰还要看月令、通根等，单凭个数不能下结论。</p>
-   <p>五行的基本关系：木生火、火生土、土生金、金生水、水生木；木克土、土克水、水克火、火克金、金克木。各行的日常意思：${BA_WX_ORDER.map(k=>esc(k)+'——'+esc(BA_WX_PLAIN[k])).join('；')}。八字里“缺什么”不等于就要补什么，先看整体是否协调。</p>
-   <h4 class="ba-h4">四柱之间的小互动</h4>
-   ${relHtml}
-   <h4 class="ba-h4">起运、大运和流年怎么看</h4>
-   <p>起运是“出生后多久进入第一步大运”：本盘是出生后 ${d.yun.startYear} 年 ${d.yun.startMonth} 个月 ${d.yun.startDay} 天起运，公历 ${esc(d.yun.startDate)} 交运；之后大约每十年换一步。大运${d.yun.forward?'顺排':'逆排'}——顺排或逆排只是排法，不是好坏。</p>
-   <p>大运可以理解成“十年的阶段环境”，流年是“其中每一年的小主题”。每一步大运、每一年的流年，本页用天干对应的十神标出主题；下面大运表与流年表下方有当前所看大运与今年的白话解释，点大运可切换。</p>
-   <h4 class="ba-h4">盘面小结</h4>
-   <p>这张盘日主是${esc(d.dayGan)}${esc(d.dayWx)}（${esc(d.dayYy)}），属${esc(d.zodiac)}；${present.length?'十神里按出现次数排前的是 '+esc(sumTop)+'。':'十神没有明显集中。'}日支是${esc(d.pillars[2].zhi)}：${esc(BA_BRANCH_PLAIN[d.pillars[2].zhi]||'')}</p>
-   <p>传统上这些词只是帮你换个角度看性格、关系和阶段，不是给人生贴标签。真正要拿主意时，请结合现实事实、身体状况与专业意见。</p>
-  </div>`;
-}
-function baDayunPlain(d){
+  const strong=BA_WX_ORDER.filter(k=>d.wx[k]===max).join('、');
   const x=d.dayun[d.selected];
-  if(!x)return '';
-  return `<p class="ba-note"><b>这步大运的大白话</b>：${esc(x.gz)}（十神「${esc(x.ss)}」），大约 ${x.startAge}–${x.endAge} 岁、${x.startYear}–${x.endYear} 年。大运像这十年的大环境；「${esc(x.ss)}」常被拿来形容这段时间更常面对的主题：${esc(BA_SHISHEN_PLAIN[x.ss]||'')}</p>`;
-}
-function baLiunianPlain(d,x){
-  if(!x)return '';
-  const cur=(x.ln||[]).find(y=>y.year===d.nowYear);
-  const uniq=[];
-  for(const y of x.ln||[])if(y.ss&&!uniq.includes(y.ss))uniq.push(y.ss);
-  let h='<p class="ba-note"><b>流年的大白话</b>：流年像每一年的小主题，主要看这一年的天干十神。这十年出现的有：'+esc(uniq.map(s=>s+'（'+(BA_SHISHEN_SHORT[s]||'')+'）').join('、'))+'。';
-  if(cur)h+=' 今年 '+cur.year+' 年是 '+esc(cur.gz)+' 年（「'+esc(cur.ss)+'」）：'+esc(BA_SHISHEN_PLAIN[cur.ss]||'');
-  h+=' 十神只表示主题，不是对具体事件的预测。</p>';
-  return h;
+  const cur=hpCurrent(d);
+  return '<h3 class="ba-h3">一段话总结</h3><p class="ba-summary-paragraph">'
+    + '你是' + esc(d.dayGan+d.dayWx) + '（' + esc(d.dayYy) + '），' + esc(BA_GAN_PLAIN[d.dayGan]||'')
+    + '日支是' + esc(d.pillars[2].zhi) + '：' + esc(BA_BRANCH_PLAIN[d.pillars[2].zhi]||'') + '生肖属' + esc(d.zodiac) + '。'
+    + '八个字里' + esc(has) + '，' + esc(miss.length?'缺 '+miss.join('、')+'；':'五行都有；') + '最多的是' + esc(strong) + '。这只是表面个数，看旺衰还要看月令、通根。'
+    + '十神以' + esc(top) + '较多。' + esc(present.length?BA_SHISHEN_PLAIN[present[0]]:'')
+    + (x?('现在看的第 '+(d.selected+1)+' 步大运是 '+esc(x.gz)+'（'+esc(x.ss)+'，'+x.startAge+'–'+x.endAge+' 岁），主题偏'+esc(BA_SHISHEN_SHORT[x.ss]||'')+'。'):'')
+    + '今年 ' + cur.year + ' 年是 ' + esc(cur.gz) + ' 年（' + esc(cur.ss) + '），主题偏' + esc(BA_SHISHEN_SHORT[cur.ss]||'') + '。'
+    + '整体看，优势是把这些特点用在合适的地方，提醒是别让它们走过头。以上是传统文化参考，不是预测；拿主意还要看现实事实与专业意见。</p>';
 }
 
 function baDayunHTML(d){
@@ -3018,7 +2904,7 @@ function baDayunHTML(d){
     + '<td>' + x.startAge + '–' + x.endAge + '</td>'
     + '<td>' + x.startYear + '–' + x.endYear + '</td>'
     + '</tr>').join('');
-  return '<table class="ba-table ba-dy-table"><thead><tr><th>步</th><th>大运</th><th>十神</th><th>年龄</th><th>年份</th></tr></thead><tbody>' + rows + '</tbody></table>' + baDayunPlain(d);
+  return '<table class="ba-table ba-dy-table"><thead><tr><th>步</th><th>大运</th><th>十神</th><th>年龄</th><th>年份</th></tr></thead><tbody>' + rows + '</tbody></table>';
 }
 
 function baLiunianHTML(d){
@@ -3029,7 +2915,7 @@ function baLiunianHTML(d){
     + '<td>' + y.year + '</td><td>' + y.age + '</td>'
     + '<td class="ba-gz-small">' + esc(y.gz) + '</td><td>' + esc(y.ss) + '</td>'
     + '</tr>').join('');
-  return '<table class="ba-table"><thead><tr><th>年份</th><th>年龄</th><th>流年</th><th>十神</th></tr></thead><tbody>' + rows + '</tbody></table>' + baLiunianPlain(d, x);
+  return '<table class="ba-table"><thead><tr><th>年份</th><th>年龄</th><th>流年</th><th>十神</th></tr></thead><tbody>' + rows + '</tbody></table>';
 }
 
 function baWxChipsHTML(d){
@@ -3220,12 +3106,12 @@ function baPaint(){
     + baPillarsHTML(d)
     + '<h3 class="ba-h3">五行统计 <span class="ba-sub">天干与地支</span></h3>'
     + '<div class="ba-summary">' + baWxChipsHTML(d) + '</div>'
-    + baPlainHTML(d)
     + '<h3 class="ba-h3">大运</h3>'
     + '<p class="ba-note">出生后 ' + d.yun.startYear + ' 年 ' + d.yun.startMonth + ' 个月 ' + d.yun.startDay + ' 天起运，公历 ' + esc(d.yun.startDate) + ' 交运；大运' + (d.yun.forward ? '顺排' : '逆排') + '。</p>'
     + '<div id="baDayunWrap">' + baDayunHTML(d) + '</div>'
     + '<h3 class="ba-h3">流年 <span class="ba-sub">点上面的大运可切换</span></h3>'
     + '<div id="baLiuNianWrap">' + baLiunianHTML(d) + '</div>'
+    + '<div id="baSummaryWrap">' + baSummaryHTML(d) + '</div>'
     + '<p class="ba-note">按公历、北京时间排盘：立春换年、节气换月，23:00 后按次日子时；甲子年龄为传统虚岁，未做真太阳时校正。仅供传统文化参考。</p>';
   const el = $('#baResult');
   el.innerHTML = html;
@@ -3274,6 +3160,7 @@ function initBazi(){
     baState.data.selected = i;
     $('#baDayunWrap').innerHTML = baDayunHTML(baState.data);
     $('#baLiuNianWrap').innerHTML = baLiunianHTML(baState.data);
+    $('#baSummaryWrap').innerHTML = baSummaryHTML(baState.data);
   });
 }
 
