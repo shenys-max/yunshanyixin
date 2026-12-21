@@ -260,6 +260,9 @@ summary:has(.trail):after,summary:has(.status):after{margin-left:0}
 .line-label{display:flex;align-items:center;gap:7px;color:var(--red);font:700 15px/1.55 var(--serif)}
 .line-label span{font-size:11.5px}
 .book-summary{margin-bottom:13px}
+.classic-panel{border-top:1px solid var(--line);padding-top:10px}
+.classic-head{display:flex;align-items:baseline;gap:8px;margin:0 0 8px;font:600 15px/1.5 var(--serif);color:var(--ink);letter-spacing:.03em}
+.classic-head .trail{margin-left:auto;font:400 12px/1.5 var(--sans);color:var(--muted);letter-spacing:0}
 .bottom-actions{display:flex;align-items:center;justify-content:space-around;border-top:1px solid var(--line);padding-top:7px;margin-bottom:-6px}
 .bottom-actions .plain{flex:1;font-size:13.5px}
 .bottom-actions .plain:first-child{color:#685948}
@@ -682,7 +685,7 @@ input[type="date"]{height:45px;min-width:0}
   <section id="askCard" class="card" hidden tabindex="-1">
    <div class="card-head"><span class="step-no">二</span><h2>问事</h2><button class="plain right sm" id="btnCancelEdit" hidden>返回原解</button></div>
    <div id="askSlot"></div>
-   <label class="checkline"><input id="saveHistory" type="checkbox" checked>保存到本机记录</label>
+   <label class="checkline"><input id="saveHistory" type="checkbox">保存到本机记录</label>
    <p id="askTip" class="tiny"></p>
    <button id="btnAsk" class="btn block primary">得解</button>
   </section>
@@ -2119,7 +2122,8 @@ const settings=(()=>{
     key,remember:!!key,
     model:old==='deepseek-v4-pro'?old:'deepseek-flash',
     thinking:old==='deepseek-chat'?'disabled':old==='deepseek-reasoner'?'enabled':(pref.thinking==='disabled'?'disabled':'enabled'),
-    lessMotion:!!pref.lessMotion,privateDefault:!!pref.privateDefault
+    lessMotion:!!pref.lessMotion,
+    privateDefault:pref.privateV2===true?!!pref.privateDefault:true
   };
 })();
 const cleanStr=(v,n)=>typeof v==='string'?v.slice(0,n):'';
@@ -2206,7 +2210,7 @@ function saveSettings(){
   const savedKey=remember?LS.set('yijing.key',key):LS.del('yijing.key');
   settings.remember=savedKey?remember:!!LS.get('yijing.key');
   const savedPrefs=LS.set('yijing.prefs',JSON.stringify({
-    thinking:settings.thinking,lessMotion:settings.lessMotion,privateDefault:settings.privateDefault
+    thinking:settings.thinking,lessMotion:settings.lessMotion,privateDefault:settings.privateDefault,privateV2:true
   }));
   const savedModel=LS.set('yijing.model',settings.model);
   updateMotion();
@@ -2526,11 +2530,12 @@ function bookSummary(h,highlight=x=>esc(x)){
 function classicPanel(r,d,h,which){
   const primary=d.reading.hex===h?d.reading.index:-1;
   const isBen=h===d.ben;
-  return `<details class="fold"><summary>${which} · ${esc(fullName(h))}<span class="trail">卦辞与六爻</span></summary>
+  return `<section class="classic-panel" aria-label="${which} ${esc(fullName(h))}">
+    <h3 class="classic-head">${which} · ${esc(fullName(h))}<span class="trail">卦辞与六爻</span></h3>
     <div class="fold-body">${bookSummary(h)}
     ${h.L.map((l,i)=>quoteHTML(h,i,undefined,isBen&&d.moves.includes(i),primary===i+1)).join('')}
     ${specialLine(h,undefined,primary===7)}
-    <button class="btn ghost block sm" data-read="${h.b}">在卦库查看全文与图鉴</button></div></details>`;
+    <button class="btn ghost block sm" data-read="${h.b}">在卦库查看全文与图鉴</button></div></section>`;
 }
 function renderAnswer(){
   const r=state.current;
