@@ -108,7 +108,7 @@ hr{margin:17px 0;border:0;border-top:1px solid var(--line)}
 .brand{display:flex;align-items:center;gap:10px;min-width:0}
 .seal{display:flex;align-items:center;justify-content:center;flex:none;width:36px;height:36px;font:700 13px/1 var(--serif);color:#fffdf4;letter-spacing:.025em;background:#a13b2c;border-radius:9px 8px 10px 7px;box-shadow:inset 0 0 0 2px #a13b2c,inset 0 0 0 3px #fbe8d270,0 2px 4px #7732221b}
 .brand h1{font-size:18px;font-weight:700;letter-spacing:.12em;white-space:nowrap}
-.tagline{display:none}
+.tagline{display:inline-block;font-family:var(--serif);color:var(--muted);font-size:13px;letter-spacing:.14em}
 .top-actions{display:flex;align-items:center;gap:9px;flex:none}
 .text-btn{font-size:13.5px;color:#675b4c;gap:4px;padding:0 3px;position:relative}
 .text-btn .ico{width:16px;height:16px}
@@ -128,6 +128,7 @@ main{max-width:var(--width);padding:4px var(--gap) calc(30px + env(safe-area-ins
 .sub{font-size:13px;letter-spacing:.04em;font-variant-numeric:tabular-nums}
 .card-head .sub{text-align:right}
 .foot{text-align:center;font-size:12.5px;line-height:1.85;color:var(--muted);padding:2px 5px 0}
+.foot .signature{font-family:var(--serif);color:var(--red);font-size:13.5px;letter-spacing:.14em;margin-bottom:2px}
 .foot .motto{font-family:var(--serif);font-size:14px;letter-spacing:.14em;color:#665744;margin-top:3px}
 .motto em{color:#926322;font-style:normal;font-weight:700}
 .intro{display:grid;grid-template-columns:73px 1fr auto;gap:9px;align-items:center;padding:1px 5px 0 0}
@@ -690,7 +691,7 @@ input[type="date"]{height:45px;min-width:0}
     <button id="btnRestart2" class="plain"><svg class="ico" aria-hidden="true"><use href="#icAgain"/></svg>重新起卦</button>
    </div>
   </section>
-  <footer class="foot"><p id="footHint">连摇六次，自下而上成卦。</p><p class="motto">成败<em>有</em>时，不可丧<em>志</em>。</p></footer>
+  <footer class="foot"><p class="signature">云山易心</p><p>卦象是一面镜子，供你审视局势、观照内心。现实中的决定，请结合事实与专业意见。</p><p class="motto">成败<em>有</em>时，不可丧<em>志</em>。</p></footer>
  </div>
  <div class="view" id="viewLibrary" hidden>
    <section class="card library" id="libHome">
@@ -1909,9 +1910,6 @@ function showPhase(phase,focus=true){
   $('#guaCard').hidden=!ask;
   $('#askCard').hidden=!ask;
   $('#answerCard').hidden=phase!=='answer';
-  $('#footHint').textContent=cast?({
-    coin:'连摇六次，自下而上成卦。',manual:'从初爻到上爻，按实际结果录入。',time:'以本机时间为准，点击时重新取时。'
-  })[state.method]:'卦象供自省。做决定时，请结合事实与专业意见。';
   if(focus && state.view==='divine'){
     window.scrollTo({top:0,behavior:'instant'});
     const target=$(cast?'#castCard':ask?'#guaCard':'#answerCard');
