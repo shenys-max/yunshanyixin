@@ -120,7 +120,7 @@ hr{margin:17px 0;border:0;border-top:1px solid var(--line)}
 main{max-width:var(--width);padding:4px var(--gap) calc(30px + env(safe-area-inset-bottom));margin:auto}
 .view{display:flex;flex-direction:column;gap:13px;min-width:0}
 .view>*,.fold-body>*{min-width:0}
-.card{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:clamp(14px,4.4vw,23px);box-shadow:0 5px 19px #67502d09}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:clamp(14px,4.4vw,23px);box-shadow:0 5px 19px #67502d09;background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M1.5%2022.5V7A5.5%205.5%200%200%201%207%201.5h15.5%22%20fill%3D%22none%22%20stroke%3D%22%23b4925c%22%20stroke-width%3D%221.2%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M5.5%2022.5V11a5.5%205.5%200%200%201%205.5-5.5h11%22%20fill%3D%22none%22%20stroke%3D%22%23c8ac7c%22%20stroke-width%3D%22.9%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M9.5%2014.5v-2a3%203%200%200%201%203-3h2%22%20fill%3D%22none%22%20stroke%3D%22%23c8ac7c%22%20stroke-width%3D%221%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E"),url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cg%20transform%3D%22rotate%28180%2012%2012%29%22%3E%3Cpath%20d%3D%22M1.5%2022.5V7A5.5%205.5%200%200%201%207%201.5h15.5%22%20fill%3D%22none%22%20stroke%3D%22%23b4925c%22%20stroke-width%3D%221.2%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M5.5%2022.5V11a5.5%205.5%200%200%201%205.5-5.5h11%22%20fill%3D%22none%22%20stroke%3D%22%23c8ac7c%22%20stroke-width%3D%22.9%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M9.5%2014.5v-2a3%203%200%200%201%203-3h2%22%20fill%3D%22none%22%20stroke%3D%22%23c8ac7c%22%20stroke-width%3D%221%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");background-position:7px 7px,calc(100% - 7px) calc(100% - 7px);background-repeat:no-repeat;background-size:24px 24px}
 .card-head{display:flex;align-items:center;gap:9px;margin-bottom:14px;min-height:29px}
 .card-head .plain{margin-top:-7px;margin-bottom:-7px}
 .card-head h2{white-space:nowrap}
@@ -128,10 +128,14 @@ main{max-width:var(--width);padding:4px var(--gap) calc(30px + env(safe-area-ins
 .sub{font-size:13px;letter-spacing:.04em;font-variant-numeric:tabular-nums}
 .card-head .sub{text-align:right}
 .foot{text-align:center;font-size:12.5px;line-height:1.85;color:var(--muted);padding:2px 5px 0}
+.foot:before{content:"";display:block;height:12px;margin:0 auto 3px;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2236%22%20height%3D%2212%22%20viewBox%3D%220%200%2036%2012%22%3E%3Cpath%20d%3D%22M0%2010q4.5-7%209%200t9%200t9%200t9%200%22%20fill%3D%22none%22%20stroke%3D%22%23b4945f%22%20stroke-width%3D%221%22%2F%3E%3Cpath%20d%3D%22M0%205.5q4.5-6%209%200t9%200t9%200t9%200%22%20fill%3D%22none%22%20stroke%3D%22%23c9b185%22%20stroke-width%3D%22.9%22%20opacity%3D%22.7%22%2F%3E%3C%2Fsvg%3E") center/36px 12px repeat-x;opacity:.6}
 .foot .signature{font-family:var(--serif);color:var(--red);font-size:13.5px;letter-spacing:.14em;margin-bottom:2px}
+.foot .stamp{display:inline-flex;align-items:center;justify-content:center;width:17px;height:17px;margin-left:6px;vertical-align:1px;background:var(--red);color:#fffdf4;border-radius:3px;font:700 11px/1 var(--serif);letter-spacing:0}
 .foot .motto{font-family:var(--serif);font-size:14px;letter-spacing:.14em;color:#665744;margin-top:3px}
 .motto em{color:#926322;font-style:normal;font-weight:700}
-.intro{display:grid;grid-template-columns:73px 1fr auto;gap:9px;align-items:center;padding:1px 5px 0 0}
+.intro{display:grid;grid-template-columns:73px 1fr auto;gap:9px;align-items:center;padding:1px 5px 0 0;position:relative;overflow:hidden}
+.intro>*:not(.orn-dragon){position:relative;z-index:1}
+.orn-dragon{position:absolute;right:4px;bottom:-14px;width:148px;height:80px;color:#9c7b45;opacity:.16;pointer-events:none;z-index:0}
 .intro h2{font-size:16.5px;letter-spacing:.05em}
 .intro p{font-size:12.5px;color:var(--muted);margin-top:3px}
 .intro .btn{padding:7px 10px;font-size:13px;white-space:nowrap;background:transparent;border-color:#ceafa0}
@@ -618,6 +622,7 @@ input[type="date"]{height:45px;min-width:0}
 </button>
    <div><h2>静心想一件事</h2><p>默想，或先把问题写下来</p></div>
    <button class="btn ghost sm" id="btnBreath" aria-haspopup="dialog">静心 30 秒</button>
+   <svg class="orn-dragon" viewBox="0 0 240 130" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M58 78 C 82 40 112 92 146 62 C 168 42 198 46 216 72"/><path d="M64 90 C 88 52 118 104 152 74 C 172 58 200 58 220 82"/><path d="M84 76 q5 5 10 1 M96 76 q5 5 10 1 M108 78 q5 5 10 1 M120 80 q5 5 10 1 M132 78 q5 5 10 1 M144 72 q5 5 10 1 M156 66 q5 5 10 1 M168 60 q5 5 10 1 M180 58 q5 5 10 1 M192 60 q5 5 10 1"/><path d="M58 78 C 44 78 30 72 20 60 C 30 52 44 52 58 66"/><path d="M20 60 C 16 66 18 72 26 74 C 36 80 46 82 58 78"/><path d="M40 56 C 40 42 48 32 60 26"/><path d="M50 58 C 52 44 60 34 72 30"/><path d="M20 60 C 8 58 2 66 6 76 C 10 82 18 82 22 76"/><circle cx="40" cy="64" r="2.2" fill="currentColor" stroke="none"/><path d="M60 70 C 64 60 74 54 84 54 M64 74 C 72 70 82 66 92 66"/><path d="M120 94 C 118 102 112 108 104 110 M104 110 l-6 -3 M104 110 l-6 4 M104 110 l0 6"/><path d="M176 88 C 180 98 178 108 170 112 M170 112 l-6 -2 M170 112 l-4 5 M170 112 l4 4"/><path d="M200 104 q-4 -10 6 -12 q8 -2 10 6 q2 8 -6 10 q-8 1 -8 -6 q1 -4 4 -3"/><path d="M96 32 q-2 -10 6 -12 q8 -2 10 5 q2 8 -5 9 q-8 1 -8 -5 q1 -4 4 -3"/><path d="M214 30 q-2 -8 4 -9 q6 -1 7 4 q1 6 -4 7 q-6 1 -6 -4 q1 -3 3 -2"/></g></svg>
   </section>
   <section class="card" id="castCard" tabindex="-1">
    <div class="card-head"><span class="step-no">一</span><h2>起卦</h2><span class="sub" id="castCount" aria-live="polite">0 / 6</span><button id="btnResetCast" class="plain sm" hidden>重置</button></div>
@@ -699,7 +704,7 @@ input[type="date"]{height:45px;min-width:0}
     <button id="btnRestart2" class="plain"><svg class="ico" aria-hidden="true"><use href="#icAgain"/></svg>重新起卦</button>
    </div>
   </section>
-  <footer class="foot"><p class="signature">云山易心</p><p>卦象是一面镜子，供你审视局势、观照内心。现实中的决定，请结合事实与专业意见。</p><p class="motto">成败<em>有</em>时，不可丧<em>志</em>。</p></footer>
+  <footer class="foot"><p class="signature">云山易心<span class="stamp" aria-hidden="true">易</span></p><p>卦象是一面镜子，供你审视局势、观照内心。现实中的决定，请结合事实与专业意见。</p><p class="motto">成败<em>有</em>时，不可丧<em>志</em>。</p></footer>
  </div>
  <div class="view" id="viewLibrary" hidden>
    <section class="card library" id="libHome">
@@ -3587,6 +3592,7 @@ function buildShareImage(r,opts={}){
   }
   function title(str){one(str,pad,y,26,seal,sans,true);y+=50;}
   function rule(){y+=14;rect(pad,y,width,2,line);y+=35;}
+  const ornGold='#b69660';
   function drawHex(h,x,changed){
     const top=y;
     one((changed?'变卦':'本卦')+' · 第 '+h.o+' 卦',x+125,top+5,23,gray,sans);
@@ -3598,6 +3604,29 @@ function buildShareImage(r,opts={}){
       if(v%2===1)rect(x,ty,96,10,color);
       else{rect(x,ty,42,10,color);rect(x+54,ty,42,10,color);}
     }
+  }
+  if(typeof Path2D!=='undefined'){
+    const dragon=[
+      'M58 78 C 82 40 112 92 146 62 C 168 42 198 46 216 72',
+      'M64 90 C 88 52 118 104 152 74 C 172 58 200 58 220 82',
+      'M84 76 q5 5 10 1 M96 76 q5 5 10 1 M108 78 q5 5 10 1 M120 80 q5 5 10 1 M132 78 q5 5 10 1 M144 72 q5 5 10 1 M156 66 q5 5 10 1 M168 60 q5 5 10 1 M180 58 q5 5 10 1 M192 60 q5 5 10 1',
+      'M58 78 C 44 78 30 72 20 60 C 30 52 44 52 58 66',
+      'M20 60 C 16 66 18 72 26 74 C 36 80 46 82 58 78',
+      'M40 56 C 40 42 48 32 60 26', 'M50 58 C 52 44 60 34 72 30',
+      'M20 60 C 8 58 2 66 6 76 C 10 82 18 82 22 76',
+      'M60 70 C 64 60 74 54 84 54 M64 74 C 72 70 82 66 92 66',
+      'M120 94 C 118 102 112 108 104 110 M104 110 l-6 -3 M104 110 l-6 4 M104 110 l0 6',
+      'M176 88 C 180 98 178 108 170 112 M170 112 l-6 -2 M170 112 l-4 5 M170 112 l4 4',
+      'M200 104 q-4 -10 6 -12 q8 -2 10 6 q2 8 -6 10 q-8 1 -8 -6 q1 -4 4 -3',
+      'M96 32 q-2 -10 6 -12 q8 -2 10 5 q2 8 -5 9 q-8 1 -8 -5 q1 -4 4 -3',
+      'M214 30 q-2 -8 4 -9 q6 -1 7 4 q1 6 -4 7 q-6 1 -6 -4 q1 -3 3 -2'
+    ];
+    tasks.push(()=>{
+      ctx.save();ctx.translate(w-292,10);ctx.globalAlpha=.16;ctx.strokeStyle=ornGold;ctx.fillStyle=ornGold;ctx.lineWidth=1.6;ctx.lineCap='round';ctx.lineJoin='round';
+      dragon.forEach(d=>ctx.stroke(new Path2D(d)));
+      ctx.beginPath();ctx.arc(40,64,2.2,0,Math.PI*2);ctx.fill();
+      ctx.restore();
+    });
   }
   const sealEl=$('.brand .seal');
   const sealTop=y;
@@ -3638,6 +3667,17 @@ function buildShareImage(r,opts={}){
     }
   }
   rule();
+  const waveTop=y;
+  tasks.push(()=>{
+    ctx.save();ctx.strokeStyle=ornGold;ctx.globalAlpha=.55;ctx.lineWidth=2;
+    for(let k=0;k<2;k++){
+      const yy=waveTop+k*10;ctx.beginPath();
+      for(let x=pad+120;x<w-pad-120;x+=18){ctx.moveTo(x,yy);ctx.quadraticCurveTo(x+9,yy-9,x+18,yy);}
+      ctx.stroke();
+    }
+    ctx.restore();
+  });
+  y+=28;
   one('卦象供自省，做决定时请结合事实与专业意见。',w/2,y,24,gray,sans,false,'center');y+=60;
   const motto=[['成败',ink],['有',gold],['时，不可丧',ink],['志',gold],['。',ink]];
   ctx.font='700 30px '+serif;
@@ -3648,6 +3688,12 @@ function buildShareImage(r,opts={}){
   ctx.fillStyle=paper;ctx.fillRect(0,0,w,canvas.height);
   ctx.strokeStyle=line;ctx.lineWidth=2;ctx.strokeRect(23,23,w-46,canvas.height-46);
   tasks.forEach(draw=>draw());
+  ctx.save();
+  ctx.strokeStyle=ornGold;ctx.globalAlpha=.55;ctx.lineWidth=1.2;
+  ctx.strokeRect(31,31,w-62,canvas.height-62);
+  const fret=(x,y,sx,sy)=>{ctx.beginPath();ctx.moveTo(x+sx*15,y);ctx.lineTo(x,y);ctx.lineTo(x,y+sy*15);ctx.moveTo(x+sx*10,y+sy*4);ctx.lineTo(x+sx*4,y+sy*4);ctx.lineTo(x+sx*4,y+sy*10);ctx.stroke();};
+  fret(40,40,1,1);fret(w-40,40,-1,1);fret(40,canvas.height-40,1,-1);fret(w-40,canvas.height-40,-1,-1);
+  ctx.restore();
   const url=canvas.toDataURL('image/png');
   if(!url.startsWith('data:image/png'))throw new Error('canvas size');
   return url;
