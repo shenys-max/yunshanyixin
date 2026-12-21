@@ -1,0 +1,2541 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f6f2ea">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="云山易心">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="description" content="云山易心：周易占卜小工具，六爻铜钱与梅花易数时间起卦、六十四卦文库与卦象图鉴。">
+<title>云山易心</title>
+<!--
+  小名云山。
+  数据说明：
+  - 六十四卦卦爻辞原文与卦意、建议解读：Skywalkerhm/yaogua（MIT License, Copyright (c) 2026 爻卦 contributors）。
+  - 六十四卦卦辞、爻辞、用九用六的白话释义：HarmonicOdyssey/zhouyi（MIT License, Copyright (c) 2026 HarmonicOdyssey）。
+  - 卦爻辞校勘、彖传、大象、小象、文言：Kochere/dsh-yijing（MIT License, Copyright (c) 2026 Kochere），
+    底本为 wangxb96/Classical-Chinese-Text-Dataset（MIT License）。
+  - 农历换算：solarlunar（ISC License, Copyright (c) 2015 yize，许可证全文如下）。
+  本页为单文件离线应用，除在设置里主动使用 DeepSeek 深度解读外不访问网络。
+
+  ISC License (solarlunar)
+  Copyright (c) 2015, yize
+  Permission to use, copy, modify, and/or distribute this software for any
+  purpose with or without fee is hereby granted, provided that the above
+  copyright notice and this permission notice appear in all copies.
+  THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+  WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+  MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+  ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+  WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+  ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+  OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+  MIT License
+  Copyright (c) 2026 爻卦 contributors
+  Copyright (c) 2026 Kochere
+  Copyright (c) 2026 HarmonicOdyssey
+  Permission is hereby granted, free of charge, to any person obtaining a copy
+  of this software and associated documentation files (the "Software"), to deal
+  in the Software without restriction, including without limitation the rights
+  to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+  copies of the Software, and to permit persons to whom the Software is
+  furnished to do so, subject to the following conditions:
+  The above copyright notice and this permission notice shall be included in all
+  copies or substantial portions of the Software.
+  THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+  IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+  FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+  AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+  LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+  OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+  SOFTWARE.
+-->
+<style>
+:root{
+  --bg:#f6f2ea; --card:#fffdf8; --ink:#2b2723; --muted:#7d7468; --line:#e7ded0;
+  --seal:#a63d2f; --seal-soft:#f5e5e0; --gold:#c2a266;
+  --serif:"Songti SC","STSong","Noto Serif SC","Source Han Serif SC","SimSun",serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.7 -apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;min-height:100vh}
+.topwrap{position:sticky;top:0;z-index:20;max-width:560px;margin:0 auto;background:rgba(246,242,234,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:calc(12px + env(safe-area-inset-top)) 18px 6px}
+.tabs{display:flex;gap:6px;padding:2px 16px 8px}
+.tab{flex:1;border:none;background:transparent;color:var(--muted);font:inherit;font-family:var(--serif);font-size:14px;font-weight:600;padding:8px 0;border-radius:10px;letter-spacing:.12em;cursor:pointer}
+.tab.on{color:var(--seal);background:#fff8f3;box-shadow:inset 0 0 0 1px rgba(166,61,47,.18)}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.seal{width:34px;height:34px;flex:none;border-radius:9px;background:var(--seal);color:#fff;display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-size:19px;font-weight:700;box-shadow:0 3px 8px rgba(166,61,47,.25)}
+.seal.two{font-size:12px;letter-spacing:0;line-height:1.25;text-align:center}
+.brand h1{margin:0;font-size:17px;letter-spacing:.14em;font-family:var(--serif);font-weight:700}
+.tagline{margin:1px 0 0;font-size:11px;color:var(--muted);letter-spacing:.1em}
+.top-actions{display:flex;gap:2px;flex:none}
+.text-btn{background:none;border:none;color:var(--muted);font:inherit;font-size:13px;padding:6px 7px;cursor:pointer;letter-spacing:.04em}
+main{max-width:560px;margin:0 auto;padding:6px 16px 40px;display:flex;flex-direction:column;gap:0}
+.view{display:flex;flex-direction:column;gap:14px}
+.view[hidden]{display:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 16px;box-shadow:0 6px 20px rgba(80,60,30,.045)}
+.card{scroll-margin-top:118px}
+.card-head{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.card-head .right{margin-left:auto}
+.step-no{width:24px;height:24px;flex:none;border-radius:50%;border:1px solid var(--seal);color:var(--seal);font-size:12px;display:flex;align-items:center;justify-content:center;font-family:var(--serif)}
+.card-head h2{font-size:17px;margin:0;letter-spacing:.08em;font-family:var(--serif);font-weight:700}
+.card-head .sub{margin-left:auto;font-size:12px;color:var(--muted)}
+.lead{font-size:13.5px;color:var(--muted);margin:0 0 12px;line-height:1.7}
+.hint{font-size:12px;color:var(--muted);line-height:1.65;margin:8px 0 0}
+
+/* 起卦 */
+.cast-grid{display:flex;flex-direction:column;gap:9px;margin:10px 0 16px}
+.yao-row{display:flex;align-items:center;gap:10px;height:22px}
+.yao-row .pos{width:34px;flex:none;text-align:right;font-size:12px;color:var(--muted)}
+.yao-row .val{width:72px;flex:none;font-size:12px;color:var(--muted);white-space:nowrap}
+.yao-row .yao{flex:1;display:flex;align-items:center;justify-content:space-between;gap:9px;height:10px}
+.yao-row .yao i{display:block;flex:1;height:10px;border-radius:3px;background:var(--ink)}
+.yao-row .yao.yin i{flex:0 0 calc(50% - 4.5px)}
+.yao-row .yao.moving i{background:var(--seal)}
+.yao-empty{flex:1;height:10px;border:1px dashed #d8cdbb;border-radius:3px}
+.coins{display:flex;justify-content:center;gap:20px;height:56px;margin:4px 0 14px}
+.coin{width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-size:20px;font-weight:700;color:#6b4f1d;background:radial-gradient(circle at 32% 28%,#fbecc0,#e2c27d 55%,#c39b52);box-shadow:inset 0 0 0 3px rgba(255,248,220,.55),inset 0 0 0 5px rgba(139,104,40,.25),0 2px 5px rgba(120,90,30,.25);user-select:none;will-change:transform}
+.coin.shaking{animation:coinFlip .5s ease both}
+@keyframes coinFlip{0%{transform:rotateY(0) translateY(0)}25%{transform:rotateY(180deg) translateY(-10px)}50%{transform:rotateY(360deg) translateY(0)}75%{transform:rotateY(540deg) translateY(-6px)}100%{transform:rotateY(720deg) translateY(0)}}
+.cast-actions{display:flex}
+.btn{appearance:none;border:none;background:var(--seal);color:#fff;font:inherit;font-size:15px;font-weight:600;letter-spacing:.08em;padding:12px 22px;border-radius:12px;cursor:pointer;box-shadow:0 4px 12px rgba(166,61,47,.22);transition:transform .1s,opacity .2s}
+.btn:active{transform:scale(.98)}
+.btn:disabled{opacity:.5;box-shadow:none}
+.btn.block{width:100%}
+.btn.ghost{background:transparent;color:var(--seal);border:1px solid rgba(166,61,47,.35);box-shadow:none;font-weight:500}
+.btn.sm{padding:8px 12px;font-size:13px;letter-spacing:.02em;border-radius:10px}
+.btn.plain{background:transparent;color:var(--muted);box-shadow:none}
+
+/* 卦象 */
+.gua-head{display:flex;gap:16px;align-items:center}
+.gua-figure{width:96px;flex:none;display:flex;flex-direction:column;gap:7px}
+.gua-figure .yao{display:flex;height:9px;justify-content:space-between;gap:8px}
+.gua-figure .yao i{display:block;flex:1;height:9px;border-radius:2px;background:var(--ink)}
+.gua-figure .yao.yin i{flex:0 0 calc(50% - 4px)}
+.gua-figure .yao.moving i{background:var(--seal)}
+.gua-meta{min-width:0}
+.kicker{font-size:11.5px;letter-spacing:.14em;color:var(--muted)}
+.gua-meta h2{margin:2px 0 7px;font-family:var(--serif);font-size:23px;letter-spacing:.08em;font-weight:700}
+.gua-meta h2 .glyph{font-size:21px;color:var(--gold);margin-left:5px;font-weight:400;letter-spacing:0}
+.pill{display:inline-flex;align-items:center;font-size:12px;padding:2px 9px;border-radius:999px;letter-spacing:.03em;line-height:1.6}
+.pill.great{background:#f5e5e0;color:#a63d2f}
+.pill.good{background:#e8f1ea;color:#356b4f}
+.pill.mid{background:#f0ece0;color:#7d6a45}
+.pill.low{background:#f5efdc;color:#8f6d22}
+.pill.bad{background:#f1e1df;color:#9c3b34}
+.gua-text{font-family:var(--serif);font-size:15.5px;margin:14px 0 6px;padding:10px 12px;background:#fbf7ef;border-left:3px solid var(--gold);border-radius:0 8px 8px 0;line-height:1.8;word-break:break-word}
+.gua-omen{font-size:13.5px;color:#5c5449;margin:6px 0 0;line-height:1.8}
+.moves-line{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;font-size:12.5px;color:var(--muted);align-items:center}
+.move-chip{padding:1px 9px;border-radius:999px;background:var(--seal-soft);color:var(--seal);font-size:12px}
+.gua-change{margin-top:14px;padding-top:14px;border-top:1px dashed var(--line)}
+
+/* 问事 */
+.ask-label{font-size:13px;color:var(--muted);margin:0 0 6px}
+textarea{width:100%;border:1px solid var(--line);background:#fff;border-radius:12px;padding:11px 12px;font:inherit;font-size:15px;color:var(--ink);resize:vertical;min-height:78px;outline:none;line-height:1.7}
+textarea:focus{border-color:var(--seal);box-shadow:0 0 0 3px rgba(166,61,47,.08)}
+#askTip{color:var(--seal);margin:6px 0 0;min-height:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 14px}
+.chip{border:1px solid var(--line);background:#fff;color:#5c5449;font:inherit;font-size:13px;padding:6px 12px;border-radius:999px;cursor:pointer}
+.chip.on{background:var(--seal);border-color:var(--seal);color:#fff}
+
+/* 解答 */
+.tend-tag{font-size:12px;padding:3px 10px;border-radius:999px;letter-spacing:.04em;display:inline-flex;align-items:center;line-height:1.6}
+.card-head .tend-tag{margin-left:auto}
+.tend-tag.go{background:#e6f1ea;color:#2f6a4b}
+.tend-tag.wait{background:#f3eddf;color:#8a6c2e}
+.tend-tag.hold{background:#f3e8e2;color:#9a5a34}
+.tend-tag.stop{background:#f1e1df;color:#93382f}
+.answer .sect{padding:2px 0 14px;border-bottom:1px dashed var(--line);margin-bottom:14px}
+.answer .sect:last-child{border-bottom:none;margin-bottom:0;padding-bottom:0}
+.answer h3{font-family:var(--serif);font-size:15.5px;margin:0 0 8px;letter-spacing:.06em;color:#3a342d}
+.answer h3 span{color:var(--seal);margin-right:6px}
+.answer p{margin:6px 0;font-size:14.5px;line-height:1.85;color:#4a433a}
+.answer .orig{font-family:var(--serif);background:#fbf7ef;border-left:3px solid var(--gold);padding:8px 12px;border-radius:0 8px 8px 0;font-size:15px;line-height:1.8;word-break:break-word}
+.answer .muted{color:var(--muted);font-size:13px}
+.answer ol,.answer ul{margin:6px 0;padding-left:20px;font-size:14.5px;line-height:1.85;color:#4a433a}
+.answer li{margin:3px 0}
+.yao-detail{padding:10px 0;border-top:1px dashed var(--line)}
+.yao-detail:first-of-type{border-top:none}
+.yao-detail-head{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.yao-move-tag{font-size:11px;padding:1px 8px;border-radius:999px;background:var(--seal);color:#fff;letter-spacing:.08em}
+.more-lines{margin-top:10px;border-top:1px dashed var(--line);padding-top:8px}
+.more-lines summary{font-family:var(--serif);font-size:13.5px;color:var(--seal);cursor:pointer;letter-spacing:.04em;margin-bottom:4px}
+.ai-box{margin-top:16px;padding-top:14px;border-top:1px dashed var(--line)}
+.ai-head{display:flex;gap:10px;align-items:center;justify-content:space-between}
+.ai-head .btn{flex:none;white-space:nowrap}
+.ai-head h3{margin:0 0 2px;font-family:var(--serif);font-size:15px}
+.ai-head .hint{margin:0}
+.ai-out{margin-top:12px;background:#faf6ee;border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:14px;line-height:1.8}
+.ai-out p{margin:6px 0;font-size:14px;color:#4a433a;line-height:1.85}
+.ai-out h4{font-family:var(--serif);font-size:15px;margin:12px 0 4px;color:var(--seal)}
+.ai-out ul{margin:6px 0;padding-left:20px}
+.ai-out li{margin:3px 0;color:#4a433a}
+.ai-out .loading{color:var(--muted);margin:4px 0}
+.ai-err{color:#9c3b34;font-size:13px;margin:6px 0 0}
+.answer-actions{display:flex;gap:10px;margin-top:16px;justify-content:flex-end}
+.foot{font-size:11.5px;color:#a79c8b;text-align:center;padding:6px 16px 10px;line-height:1.8}
+.foot .signature{font-family:var(--serif);color:var(--seal);font-size:12.5px;letter-spacing:.14em;margin:0 0 4px}
+.foot .motto{display:block;font-family:var(--serif);font-size:13px;letter-spacing:.14em;color:#8a8172;margin-top:4px}
+.foot .motto em{font-style:normal;color:#b98a2f;font-weight:700}
+
+/* 八卦图 */
+.bagua-card{padding:16px 16px 14px;display:flex;flex-direction:column;align-items:center;background:linear-gradient(180deg,#fffdf8,#faf5ea)}
+.bagua{position:relative;width:196px;height:196px;margin:2px 0 8px}
+.bagua svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.bagua-ring{animation:baguaSpin 40s linear infinite;transform-origin:50% 50%;will-change:transform}
+@keyframes baguaSpin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion: reduce){.bagua-ring{animation:none}}
+.bagua-caption{font-family:var(--serif);font-size:13.5px;color:#5c5449;letter-spacing:.05em;margin:2px 0 0;text-align:center;line-height:1.8}
+
+/* 起卦方式与时间起卦 */
+.method-switch{display:flex;gap:8px;margin:0 0 12px}
+.m-chip{flex:1;border:1px solid var(--line);background:#fff;color:#5c5449;font:inherit;font-size:13px;padding:8px 0;border-radius:10px;cursor:pointer}
+.m-chip.on{background:var(--seal);border-color:var(--seal);color:#fff}
+.time-info{background:#fbf7ef;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.8;color:#4a433a;margin:2px 0 12px}
+.time-info .ti-row{display:flex;gap:10px;justify-content:space-between}
+.time-info .ti-row b{font-family:var(--serif);color:var(--seal);font-weight:600;flex:none}
+.time-info .ti-row span{text-align:right}
+.breath-row{display:flex;justify-content:center;margin-top:10px}
+.cast-note{font-size:12.5px;color:var(--muted);margin:0 0 10px;line-height:1.7}
+
+/* 卦库 */
+.search{width:100%;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit;font-size:14px;background:#fff;color:var(--ink);outline:none;margin:2px 0 12px}
+.search:focus{border-color:var(--seal);box-shadow:0 0 0 3px rgba(166,61,47,.08)}
+.lib-list{display:flex;flex-direction:column;gap:8px}
+.hex-item{display:grid;grid-template-columns:36px 1fr;gap:2px 10px;text-align:left;border:1px solid var(--line);background:#fff;border-radius:14px;padding:9px 12px;cursor:pointer;font:inherit;color:var(--ink)}
+.hex-item:active{background:#faf5ea}
+.hex-item .h-sym{grid-row:1 / span 4;font-size:26px;color:var(--gold);text-align:center;font-family:var(--serif);align-self:center}
+.hex-item .h-name{font-family:var(--serif);font-size:16px;font-weight:700;letter-spacing:.05em}
+.hex-item .h-dui{font-family:var(--serif);font-size:13px;color:var(--seal);letter-spacing:.05em}
+.hex-item .h-sub{font-size:11.5px;color:var(--muted)}
+.hex-item .h-j{font-size:12px;color:#6b6256;line-height:1.6;word-break:break-all}
+.lib-line{padding:10px 0;border-top:1px dashed var(--line)}
+.lib-line:first-of-type{border-top:none}
+.yao-tag{display:inline-block;font-family:var(--serif);font-size:12.5px;color:var(--seal);border:1px solid rgba(166,61,47,.3);border-radius:6px;padding:1px 8px;margin-bottom:5px}
+.tj-list{display:flex;flex-direction:column;gap:8px;margin-top:4px}
+.tj-item{background:#fbf7ef;border:1px solid var(--line);border-radius:12px;padding:9px 12px}
+.tj-item b{display:block;font-family:var(--serif);font-size:14px;margin-bottom:2px}
+.tj-item small{display:block;color:var(--muted);font-size:12px;line-height:1.75}
+
+/* 呼吸引导 */
+.breath{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;background:rgba(35,28,20,.55);padding:20px}
+.breath[hidden]{display:none}
+.breath-panel{width:100%;max-width:360px;background:var(--card);border-radius:22px;padding:24px 20px 18px;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.2)}
+.breath-circle{width:168px;height:168px;margin:6px auto 16px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fbecc0,#e2c27d 60%,#c39b52);display:flex;align-items:center;justify-content:center;color:#5a4318;font-family:var(--serif);font-size:18px;letter-spacing:.16em;animation:breathPulse 10s ease-in-out infinite;will-change:transform}
+@keyframes breathPulse{0%{transform:scale(.86)}40%{transform:scale(1.12)}62%{transform:scale(1.12)}100%{transform:scale(.86)}}
+@media (prefers-reduced-motion: reduce){.breath-circle{animation:none}}
+.breath-round{font-size:13px;color:var(--muted);margin:0 0 4px}
+
+/* 解卦长图 */
+.share-wrap{margin:8px 0 14px;background:#f6f2ea;border-radius:12px;padding:8px}
+.share-wrap img{width:100%;display:block;border-radius:10px;border:1px solid var(--line)}
+.answer-actions{flex-wrap:wrap}
+.dui-line{font-family:var(--serif);font-size:15px;color:var(--seal);letter-spacing:.08em;margin:10px 0 0;text-align:center}
+
+/* 弹层 */
+.sheet{position:fixed;inset:0;z-index:50;display:flex;align-items:flex-end;justify-content:center}
+.sheet[hidden]{display:none}
+.sheet-mask{position:absolute;inset:0;background:rgba(35,28,20,.35)}
+.sheet-panel{position:relative;width:100%;max-width:560px;max-height:86vh;overflow:auto;background:var(--card);border-radius:20px 20px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -8px 30px rgba(0,0,0,.15)}
+@media(min-width:600px){.sheet{align-items:center}.sheet-panel{border-radius:20px}}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.sheet-head h3{margin:0;font-family:var(--serif);font-size:18px;letter-spacing:.06em}
+.icon-btn{background:none;border:none;color:var(--muted);font:inherit;font-size:14px;padding:6px 8px;cursor:pointer}
+.field{margin:12px 0}
+.field label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+.field input,.field select{width:100%;font:inherit;font-size:15px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);outline:none}
+.field input:focus,.field select:focus{border-color:var(--seal)}
+.key-wrap{display:flex;gap:8px;align-items:center}
+.key-wrap input{flex:1;min-width:0}
+.field-actions{display:flex;gap:10px;margin-top:14px}
+.hist-item{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
+.hist-item:last-child{border-bottom:none}
+.hist-main{flex:1;min-width:0}
+.hist-q{font-size:14.5px;margin:0;color:var(--ink);word-break:break-all;line-height:1.6}
+.hist-meta{font-size:12px;color:var(--muted);margin-top:2px;line-height:1.6}
+.hist-actions{display:flex;gap:6px;flex:none}
+#toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,10px);background:#2b2723;color:#fff;font-size:13px;padding:8px 15px;border-radius:999px;opacity:0;pointer-events:none;transition:.25s;z-index:60;white-space:nowrap;max-width:90vw}
+#toast.show{opacity:.92;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<div class="topwrap">
+  <header class="top">
+    <div class="brand">
+      <span class="seal two">云山</span>
+      <div><h1>云山易心</h1><p class="tagline">观心问事</p></div>
+    </div>
+    <div class="top-actions">
+      <button id="btnHistory" class="text-btn" type="button">记录</button>
+      <button id="btnSettings" class="text-btn" type="button">设置</button>
+    </div>
+  </header>
+  <nav class="tabs" id="tabs" aria-label="页面切换">
+    <button type="button" class="tab on" data-view="divine">占卜</button>
+    <button type="button" class="tab" data-view="library">卦库</button>
+  </nav>
+</div>
+
+<main id="app">
+  <div class="view" id="viewDivine">
+  <!-- 八卦图 -->
+  <section class="card bagua-card" id="baguaCard" aria-label="先天八卦图">
+    <div class="bagua">
+      <svg class="bagua-ring" id="baguaRing" viewBox="0 0 240 240" aria-hidden="true"></svg>
+      <svg class="bagua-taiji" viewBox="0 0 240 240" aria-hidden="true">
+        <circle cx="120" cy="120" r="33" fill="#2b2723"/>
+        <path d="M120 87 A33 33 0 0 1 120 153 A16.5 16.5 0 0 1 120 120 A16.5 16.5 0 0 0 120 87 Z" fill="#fbf7ef"/>
+        <circle cx="120" cy="103.5" r="5" fill="#fbf7ef"/>
+        <circle cx="120" cy="136.5" r="5" fill="#2b2723"/>
+        <circle cx="120" cy="120" r="33" fill="none" stroke="#c2a266" stroke-width="1.2"/>
+      </svg>
+    </div>
+    <p class="bagua-caption">易有太极，是生两仪，两仪生四象，四象生八卦。</p>
+  </section>
+
+  <!-- 一、起卦 -->
+  <section class="card" id="castCard">
+    <div class="card-head"><span class="step-no">一</span><h2>起卦</h2><span class="sub" id="castCount">0 / 6</span></div>
+    <div class="method-switch" id="methodSwitch">
+      <button type="button" class="m-chip on" data-method="coin">铜钱摇卦</button>
+      <button type="button" class="m-chip" data-method="time">时间起卦</button>
+    </div>
+    <div id="coinArea">
+      <p class="lead">静心默想所问之事，连摇六次，自下而上成卦。</p>
+      <div class="cast-grid" id="castRows"></div>
+      <div class="coins" id="coins">
+        <div class="coin">易</div><div class="coin">易</div><div class="coin">易</div>
+      </div>
+      <div class="cast-actions"><button class="btn block" id="btnCast" type="button">摇第 1 爻</button></div>
+      <p class="hint">三枚铜钱：三背为老阳（动），三字为老阴（动）；一背两字为少阳，两背一字为少阴。</p>
+    </div>
+    <div id="timeArea" hidden>
+      <p class="lead">梅花易数：年支数 + 农历月 + 农历日取上卦，再加时支数取下卦与动爻。</p>
+      <div class="time-info" id="timeInfo"></div>
+      <button class="btn block" id="btnTimeCast" type="button">以此刻时间起卦</button>
+      <p class="hint">以本机当前时间换算农历（闰月按本月数计，23 点后按子时）；点击起卦时重新取时。</p>
+    </div>
+    <div class="breath-row"><button class="btn ghost sm" id="btnBreath" type="button">先静心 30 秒</button></div>
+  </section>
+
+  <!-- 成卦 -->
+  <section class="card" id="guaCard" hidden>
+    <div class="card-head"><span class="step-no">得</span><h2>成卦</h2><button class="btn sm ghost right" id="btnRestart" type="button">重新起卦</button></div>
+    <p class="cast-note" id="castNote"></p>
+    <div class="gua-head">
+      <div class="gua-figure" id="benFigure"></div>
+      <div class="gua-meta">
+        <div class="kicker" id="benKicker">本卦</div>
+        <h2 id="benName"></h2>
+        <span class="pill" id="benPill"></span>
+      </div>
+    </div>
+    <p class="dui-line" id="benDui"></p>
+    <div class="gua-text" id="benText"></div>
+    <p class="gua-omen" id="benOmen"></p>
+    <div class="moves-line" id="moveLine" hidden></div>
+    <div class="gua-change" id="guaChange" hidden>
+      <div class="gua-head">
+        <div class="gua-figure" id="bianFigure"></div>
+        <div class="gua-meta">
+          <div class="kicker" id="bianKicker">变卦</div>
+          <h2 id="bianName"></h2>
+          <span class="pill" id="bianPill"></span>
+        </div>
+      </div>
+      <p class="dui-line" id="bianDui"></p>
+      <div class="gua-text" id="bianText"></div>
+      <p class="gua-omen" id="bianOmen"></p>
+    </div>
+  </section>
+
+  <!-- 二、问事 -->
+  <section class="card" id="askCard" hidden>
+    <div class="card-head"><span class="step-no">二</span><h2>问事</h2></div>
+    <p class="ask-label">把此刻最想问的事写下来</p>
+    <textarea id="inpQuestion" rows="3" maxlength="300" placeholder="例如：这个合作要不要接下？我该先做哪一步？"></textarea>
+    <p class="hint" id="askTip"></p>
+    <div class="chips" id="catChips"></div>
+    <button class="btn block" id="btnAsk" type="button">得解</button>
+  </section>
+
+  <!-- 三、得解 -->
+  <section class="card" id="answerCard" hidden>
+    <div class="card-head"><span class="step-no">三</span><h2>得解</h2><span class="tend-tag" id="tendTag"></span></div>
+    <div class="answer" id="answerBody"></div>
+    <div class="answer-actions">
+      <button class="btn ghost sm" id="btnShare" type="button">生成解卦长图</button>
+      <button class="btn ghost sm" id="btnAskAgain" type="button">换个问法</button>
+      <button class="btn ghost sm" id="btnRestart2" type="button">重新起卦</button>
+    </div>
+  </section>
+
+  <footer class="foot"><p class="signature">云山易心</p>卦象是一面镜子，供你审视局势、观照内心。现实中的决定，请结合事实与专业意见。<span class="motto">成败<em>有</em>时，不可丧<em>志</em>。</span></footer>
+  </div>
+
+  <div class="view" id="viewLibrary" hidden>
+    <div class="card" id="libHome">
+      <div class="card-head"><span class="step-no">卦</span><h2>六十四卦</h2><span class="sub" id="libCount">64 卦</span></div>
+      <p class="lead">按卦名、卦序、卦辞或爻辞检索；点开一卦，可读卦辞、彖传、象传、爻辞与卦象图鉴。</p>
+      <input id="libSearch" class="search" type="search" placeholder="搜索：乾、屯、元亨利贞、潜龙……" autocomplete="off" spellcheck="false">
+      <div class="lib-list" id="libList"></div>
+    </div>
+    <div class="card" id="libDetail" hidden></div>
+  </div>
+
+</main>
+
+<!-- 设置 -->
+<div class="sheet" id="sheetSettings" hidden>
+  <div class="sheet-mask" data-close="sheetSettings"></div>
+  <div class="sheet-panel">
+    <div class="sheet-head"><h3>设置</h3><button class="icon-btn" data-close="sheetSettings" type="button">完成</button></div>
+    <div class="field"><label for="inpKey">DeepSeek API Key（备用）</label>
+      <div class="key-wrap"><input id="inpKey" type="password" autocomplete="off" spellcheck="false" placeholder="sk-..."><button class="icon-btn" id="btnEye" type="button">显示</button></div>
+    </div>
+    <div class="field"><label for="selModel">模型</label>
+      <select id="selModel">
+        <option value="deepseek-reasoner">deepseek-reasoner · 深思</option>
+        <option value="deepseek-chat">deepseek-chat · 快速</option>
+      </select>
+    </div>
+    <p class="hint">本地解读不联网也能用。只有点下面的「解读本次结果」才会请求 api.deepseek.com；Key 只保存在这台设备的浏览器里，使用会消耗你账号的调用额度。</p>
+    <div class="field-actions"><button class="btn" id="btnSaveKey" type="button">保存</button><button class="btn ghost" id="btnClearKey" type="button">清除 Key</button></div>
+    <div class="ai-box" id="aiBox">
+      <div class="ai-head">
+        <div><h3>DeepSeek 深度解读</h3><p class="hint">先得解，再点这里；不填 Key 也能用全部本地解读。</p></div>
+      </div>
+      <button class="btn sm" id="btnAI" type="button">解读本次结果</button>
+      <div class="ai-out" id="aiOut" hidden></div>
+    </div>
+  </div>
+</div>
+
+<!-- 记录 -->
+<div class="sheet" id="sheetHistory" hidden>
+  <div class="sheet-mask" data-close="sheetHistory"></div>
+  <div class="sheet-panel">
+    <div class="sheet-head"><h3>占问记录</h3><div><button class="icon-btn" id="btnClearHist" type="button">清空</button><button class="icon-btn" data-close="sheetHistory" type="button">完成</button></div></div>
+    <div id="histList"></div>
+  </div>
+</div>
+
+<!-- 解卦长图 -->
+<div class="sheet" id="sheetShare" hidden>
+  <div class="sheet-mask" data-close="sheetShare"></div>
+  <div class="sheet-panel">
+    <div class="sheet-head"><h3>解卦长图</h3><button class="icon-btn" data-close="sheetShare" type="button">完成</button></div>
+    <div id="shareWrap" class="share-wrap"></div>
+    <div class="field-actions"><button class="btn" id="btnSaveImg" type="button">保存图片</button><button class="btn ghost" data-close="sheetShare" type="button">关闭</button></div>
+    <p class="hint">手机上也可以长按图片保存或转发。</p>
+  </div>
+</div>
+
+<!-- 静心呼吸 -->
+<div class="breath" id="breathOverlay" hidden>
+  <div class="breath-panel">
+    <div class="breath-circle" id="breathCircle"><span id="breathPhase">准备</span></div>
+    <p class="breath-round" id="breathRound">第 1 / 3 轮</p>
+    <p class="hint">跟随圆环：吸气 4 秒 · 屏息 2 秒 · 呼气 4 秒。</p>
+    <div class="field-actions" style="justify-content:center"><button class="btn ghost sm" id="btnBreathClose" type="button">跳过</button></div>
+  </div>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>(function (global, factory) {
+  typeof exports === 'object' && typeof module !== 'undefined' ? factory(exports) :
+  typeof define === 'function' && define.amd ? define(['exports'], factory) :
+  (global = typeof globalThis !== 'undefined' ? globalThis : global || self, factory(global.solarLunar = {}));
+})(this, (function (exports) { 'use strict';
+
+  /**
+   * 农历 1900-2100 的润大小信息表
+   * @return Array
+   */
+  var lunarInfo = [0x04bd8, 0x04ae0, 0x0a570, 0x054d5, 0x0d260, 0x0d950, 0x16554, 0x056a0, 0x09ad0, 0x055d2,//1900-1909
+    0x04ae0, 0x0a5b6, 0x0a4d0, 0x0d250, 0x1d255, 0x0b540, 0x0d6a0, 0x0ada2, 0x095b0, 0x14977,//1910-1919
+    0x04970, 0x0a4b0, 0x0b4b5, 0x06a50, 0x06d40, 0x1ab54, 0x02b60, 0x09570, 0x052f2, 0x04970,//1920-1929
+    0x06566, 0x0d4a0, 0x0ea50, 0x06e95, 0x05ad0, 0x02b60, 0x186e3, 0x092e0, 0x1c8d7, 0x0c950,//1930-1939
+    0x0d4a0, 0x1d8a6, 0x0b550, 0x056a0, 0x1a5b4, 0x025d0, 0x092d0, 0x0d2b2, 0x0a950, 0x0b557,//1940-1949
+    0x06ca0, 0x0b550, 0x15355, 0x04da0, 0x0a5b0, 0x14573, 0x052b0, 0x0a9a8, 0x0e950, 0x06aa0,//1950-1959
+    0x0aea6, 0x0ab50, 0x04b60, 0x0aae4, 0x0a570, 0x05260, 0x0f263, 0x0d950, 0x05b57, 0x056a0,//1960-1969
+    0x096d0, 0x04dd5, 0x04ad0, 0x0a4d0, 0x0d4d4, 0x0d250, 0x0d558, 0x0b540, 0x0b6a0, 0x195a6,//1970-1979
+    0x095b0, 0x049b0, 0x0a974, 0x0a4b0, 0x0b27a, 0x06a50, 0x06d40, 0x0af46, 0x0ab60, 0x09570,//1980-1989
+    0x04af5, 0x04970, 0x064b0, 0x074a3, 0x0ea50, 0x06b58, 0x05ac0, 0x0ab60, 0x096d5, 0x092e0,//1990-1999
+    0x0c960, 0x0d954, 0x0d4a0, 0x0da50, 0x07552, 0x056a0, 0x0abb7, 0x025d0, 0x092d0, 0x0cab5,//2000-2009
+    0x0a950, 0x0b4a0, 0x0baa4, 0x0ad50, 0x055d9, 0x04ba0, 0x0a5b0, 0x15176, 0x052b0, 0x0a930,//2010-2019
+    0x07954, 0x06aa0, 0x0ad50, 0x05b52, 0x04b60, 0x0a6e6, 0x0a4e0, 0x0d260, 0x0ea65, 0x0d530,//2020-2029
+    0x05aa0, 0x076a3, 0x096d0, 0x04afb, 0x04ad0, 0x0a4d0, 0x1d0b6, 0x0d250, 0x0d520, 0x0dd45,//2030-2039
+    0x0b5a0, 0x056d0, 0x055b2, 0x049b0, 0x0a577, 0x0a4b0, 0x0aa50, 0x1b255, 0x06d20, 0x0ada0,//2040-2049
+    /**Add By JJonline@JJonline.Cn**/
+    0x14b63, 0x09370, 0x049f8, 0x04970, 0x064b0, 0x168a6, 0x0ea50, 0x06b20, 0x1a6c4, 0x0aae0,//2050-2059
+    0x092e0, 0x0d2e3, 0x0c960, 0x0d557, 0x0d4a0, 0x0da50, 0x05d55, 0x056a0, 0x0a6d0, 0x055d4,//2060-2069
+    0x052d0, 0x0a9b8, 0x0a950, 0x0b4a0, 0x0b6a6, 0x0ad50, 0x055a0, 0x0aba4, 0x0a5b0, 0x052b0,//2070-2079
+    0x0b273, 0x06930, 0x07337, 0x06aa0, 0x0ad50, 0x14b55, 0x04b60, 0x0a570, 0x054e4, 0x0d160,//2080-2089
+    0x0e968, 0x0d520, 0x0daa0, 0x16aa6, 0x056d0, 0x04ae0, 0x0a9d4, 0x0a4d0, 0x0d150, 0x0f252,//2090-2099
+    0x0d520];//2100;
+
+  /**
+   * 公历每个月份的天数普通表
+   * @Array Of Property
+   * @return Number
+   */
+  var solarMonth = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+
+  /**
+   * 天干地支之天干速查表
+   * @Array Of Property trans['甲','乙','丙','丁','戊','己','庚','辛','壬','癸']
+   * @return Cn string
+   */
+  var gan = [
+    '\u7532',
+    '\u4e59',
+    '\u4e19',
+    '\u4e01',
+    '\u620a',
+    '\u5df1',
+    '\u5e9a',
+    '\u8f9b',
+    '\u58ec',
+    '\u7678'
+  ];
+
+  /**
+   * 天干地支之地支速查表
+   * @Array Of Property
+   * @trans['子','丑','寅','卯','辰','巳','午','未','申','酉','戌','亥']
+   * @return Cn string
+   */
+  var zhi = [
+    '\u5b50',
+    '\u4e11',
+    '\u5bc5',
+    '\u536f',
+    '\u8fb0',
+    '\u5df3',
+    '\u5348',
+    '\u672a',
+    '\u7533',
+    '\u9149',
+    '\u620c',
+    '\u4ea5'
+  ];
+
+  /**
+   * 天干地支之地支速查表<=>生肖
+   * @Array Of Property
+   * @trans['鼠','牛','虎','兔','龙','蛇','马','羊','猴','鸡','狗','猪']
+   * @return Cn string
+   */
+  var animals = [
+    '\u9f20',
+    '\u725b',
+    '\u864e',
+    '\u5154',
+    '\u9f99',
+    '\u86c7',
+    '\u9a6c',
+    '\u7f8a',
+    '\u7334',
+    '\u9e21',
+    '\u72d7',
+    '\u732a'
+  ];
+
+  /**
+   * 24节气速查表
+   * @Array Of Property
+   * @trans['小寒','大寒','立春','雨水','惊蛰','春分','清明','谷雨','立夏','小满','芒种','夏至','小暑','大暑','立秋','处暑','白露','秋分','寒露','霜降','立冬','小雪','大雪','冬至']
+   * @return Cn string
+   */
+  var lunarTerm = [
+    '\u5c0f\u5bd2', '\u5927\u5bd2', '\u7acb\u6625', '\u96e8\u6c34', '\u60ca\u86f0', '\u6625\u5206', '\u6e05\u660e', '\u8c37\u96e8', '\u7acb\u590f', '\u5c0f\u6ee1', '\u8292\u79cd', '\u590f\u81f3', '\u5c0f\u6691', '\u5927\u6691', '\u7acb\u79cb', '\u5904\u6691', '\u767d\u9732', '\u79cb\u5206', '\u5bd2\u9732', '\u971c\u964d', '\u7acb\u51ac', '\u5c0f\u96ea', '\u5927\u96ea', '\u51ac\u81f3'
+  ];
+
+  /**
+   * 1900-2100各年的24节气日期速查表
+   * @Array Of Property
+   * @return 0x string For splice
+   */
+  var lTermInfo = [
+    '9778397bd097c36b0b6fc9274c91aa', '97b6b97bd19801ec9210c965cc920e', '97bcf97c3598082c95f8c965cc920f',
+    '97bd0b06bdb0722c965ce1cfcc920f', 'b027097bd097c36b0b6fc9274c91aa', '97b6b97bd19801ec9210c965cc920e',
+    '97bcf97c359801ec95f8c965cc920f', '97bd0b06bdb0722c965ce1cfcc920f', 'b027097bd097c36b0b6fc9274c91aa',
+    '97b6b97bd19801ec9210c965cc920e', '97bcf97c359801ec95f8c965cc920f', '97bd0b06bdb0722c965ce1cfcc920f',
+    'b027097bd097c36b0b6fc9274c91aa', '9778397bd19801ec9210c965cc920e', '97b6b97bd19801ec95f8c965cc920f',
+    '97bd09801d98082c95f8e1cfcc920f', '97bd097bd097c36b0b6fc9210c8dc2', '9778397bd197c36c9210c9274c91aa',
+    '97b6b97bd19801ec95f8c965cc920e', '97bd09801d98082c95f8e1cfcc920f', '97bd097bd097c36b0b6fc9210c8dc2',
+    '9778397bd097c36c9210c9274c91aa', '97b6b97bd19801ec95f8c965cc920e', '97bcf97c3598082c95f8e1cfcc920f',
+    '97bd097bd097c36b0b6fc9210c8dc2', '9778397bd097c36c9210c9274c91aa', '97b6b97bd19801ec9210c965cc920e',
+    '97bcf97c3598082c95f8c965cc920f', '97bd097bd097c35b0b6fc920fb0722', '9778397bd097c36b0b6fc9274c91aa',
+    '97b6b97bd19801ec9210c965cc920e', '97bcf97c3598082c95f8c965cc920f', '97bd097bd097c35b0b6fc920fb0722',
+    '9778397bd097c36b0b6fc9274c91aa', '97b6b97bd19801ec9210c965cc920e', '97bcf97c359801ec95f8c965cc920f',
+    '97bd097bd097c35b0b6fc920fb0722', '9778397bd097c36b0b6fc9274c91aa', '97b6b97bd19801ec9210c965cc920e',
+    '97bcf97c359801ec95f8c965cc920f', '97bd097bd097c35b0b6fc920fb0722', '9778397bd097c36b0b6fc9274c91aa',
+    '97b6b97bd19801ec9210c965cc920e', '97bcf97c359801ec95f8c965cc920f', '97bd097bd07f595b0b6fc920fb0722',
+    '9778397bd097c36b0b6fc9210c8dc2', '9778397bd19801ec9210c9274c920e', '97b6b97bd19801ec95f8c965cc920f',
+    '97bd07f5307f595b0b0bc920fb0722', '7f0e397bd097c36b0b6fc9210c8dc2', '9778397bd097c36c9210c9274c920e',
+    '97b6b97bd19801ec95f8c965cc920f', '97bd07f5307f595b0b0bc920fb0722', '7f0e397bd097c36b0b6fc9210c8dc2',
+    '9778397bd097c36c9210c9274c91aa', '97b6b97bd19801ec9210c965cc920e', '97bd07f1487f595b0b0bc920fb0722',
+    '7f0e397bd097c36b0b6fc9210c8dc2', '9778397bd097c36b0b6fc9274c91aa', '97b6b97bd19801ec9210c965cc920e',
+    '97bcf7f1487f595b0b0bb0b6fb0722', '7f0e397bd097c35b0b6fc920fb0722', '9778397bd097c36b0b6fc9274c91aa',
+    '97b6b97bd19801ec9210c965cc920e', '97bcf7f1487f595b0b0bb0b6fb0722', '7f0e397bd097c35b0b6fc920fb0722',
+    '9778397bd097c36b0b6fc9274c91aa', '97b6b97bd19801ec9210c965cc920e', '97bcf7f1487f531b0b0bb0b6fb0722',
+    '7f0e397bd097c35b0b6fc920fb0722', '9778397bd097c36b0b6fc9274c91aa', '97b6b97bd19801ec9210c965cc920e',
+    '97bcf7f1487f531b0b0bb0b6fb0722', '7f0e397bd07f595b0b6fc920fb0722', '9778397bd097c36b0b6fc9274c91aa',
+    '97b6b97bd19801ec9210c9274c920e', '97bcf7f0e47f531b0b0bb0b6fb0722', '7f0e397bd07f595b0b0bc920fb0722',
+    '9778397bd097c36b0b6fc9210c91aa', '97b6b97bd197c36c9210c9274c920e', '97bcf7f0e47f531b0b0bb0b6fb0722',
+    '7f0e397bd07f595b0b0bc920fb0722', '9778397bd097c36b0b6fc9210c8dc2', '9778397bd097c36c9210c9274c920e',
+    '97b6b7f0e47f531b0723b0b6fb0722', '7f0e37f5307f595b0b0bc920fb0722', '7f0e397bd097c36b0b6fc9210c8dc2',
+    '9778397bd097c36b0b70c9274c91aa', '97b6b7f0e47f531b0723b0b6fb0721', '7f0e37f1487f595b0b0bb0b6fb0722',
+    '7f0e397bd097c35b0b6fc9210c8dc2', '9778397bd097c36b0b6fc9274c91aa', '97b6b7f0e47f531b0723b0b6fb0721',
+    '7f0e27f1487f595b0b0bb0b6fb0722', '7f0e397bd097c35b0b6fc920fb0722', '9778397bd097c36b0b6fc9274c91aa',
+    '97b6b7f0e47f531b0723b0b6fb0721', '7f0e27f1487f531b0b0bb0b6fb0722', '7f0e397bd097c35b0b6fc920fb0722',
+    '9778397bd097c36b0b6fc9274c91aa', '97b6b7f0e47f531b0723b0b6fb0721', '7f0e27f1487f531b0b0bb0b6fb0722',
+    '7f0e397bd097c35b0b6fc920fb0722', '9778397bd097c36b0b6fc9274c91aa', '97b6b7f0e47f531b0723b0b6fb0721',
+    '7f0e27f1487f531b0b0bb0b6fb0722', '7f0e397bd07f595b0b0bc920fb0722', '9778397bd097c36b0b6fc9274c91aa',
+    '97b6b7f0e47f531b0723b0787b0721', '7f0e27f0e47f531b0b0bb0b6fb0722', '7f0e397bd07f595b0b0bc920fb0722',
+    '9778397bd097c36b0b6fc9210c91aa', '97b6b7f0e47f149b0723b0787b0721', '7f0e27f0e47f531b0723b0b6fb0722',
+    '7f0e397bd07f595b0b0bc920fb0722', '9778397bd097c36b0b6fc9210c8dc2', '977837f0e37f149b0723b0787b0721',
+    '7f07e7f0e47f531b0723b0b6fb0722', '7f0e37f5307f595b0b0bc920fb0722', '7f0e397bd097c35b0b6fc9210c8dc2',
+    '977837f0e37f14998082b0787b0721', '7f07e7f0e47f531b0723b0b6fb0721', '7f0e37f1487f595b0b0bb0b6fb0722',
+    '7f0e397bd097c35b0b6fc9210c8dc2', '977837f0e37f14998082b0787b06bd', '7f07e7f0e47f531b0723b0b6fb0721',
+    '7f0e27f1487f531b0b0bb0b6fb0722', '7f0e397bd097c35b0b6fc920fb0722', '977837f0e37f14998082b0787b06bd',
+    '7f07e7f0e47f531b0723b0b6fb0721', '7f0e27f1487f531b0b0bb0b6fb0722', '7f0e397bd097c35b0b6fc920fb0722',
+    '977837f0e37f14998082b0787b06bd', '7f07e7f0e47f531b0723b0b6fb0721', '7f0e27f1487f531b0b0bb0b6fb0722',
+    '7f0e397bd07f595b0b0bc920fb0722', '977837f0e37f14998082b0787b06bd', '7f07e7f0e47f531b0723b0b6fb0721',
+    '7f0e27f1487f531b0b0bb0b6fb0722', '7f0e397bd07f595b0b0bc920fb0722', '977837f0e37f14998082b0787b06bd',
+    '7f07e7f0e47f149b0723b0787b0721', '7f0e27f0e47f531b0b0bb0b6fb0722', '7f0e397bd07f595b0b0bc920fb0722',
+    '977837f0e37f14998082b0723b06bd', '7f07e7f0e37f149b0723b0787b0721', '7f0e27f0e47f531b0723b0b6fb0722',
+    '7f0e397bd07f595b0b0bc920fb0722', '977837f0e37f14898082b0723b02d5', '7ec967f0e37f14998082b0787b0721',
+    '7f07e7f0e47f531b0723b0b6fb0722', '7f0e37f1487f595b0b0bb0b6fb0722', '7f0e37f0e37f14898082b0723b02d5',
+    '7ec967f0e37f14998082b0787b0721', '7f07e7f0e47f531b0723b0b6fb0722', '7f0e37f1487f531b0b0bb0b6fb0722',
+    '7f0e37f0e37f14898082b0723b02d5', '7ec967f0e37f14998082b0787b06bd', '7f07e7f0e47f531b0723b0b6fb0721',
+    '7f0e37f1487f531b0b0bb0b6fb0722', '7f0e37f0e37f14898082b072297c35', '7ec967f0e37f14998082b0787b06bd',
+    '7f07e7f0e47f531b0723b0b6fb0721', '7f0e27f1487f531b0b0bb0b6fb0722', '7f0e37f0e37f14898082b072297c35',
+    '7ec967f0e37f14998082b0787b06bd', '7f07e7f0e47f531b0723b0b6fb0721', '7f0e27f1487f531b0b0bb0b6fb0722',
+    '7f0e37f0e366aa89801eb072297c35', '7ec967f0e37f14998082b0787b06bd', '7f07e7f0e47f149b0723b0787b0721',
+    '7f0e27f1487f531b0b0bb0b6fb0722', '7f0e37f0e366aa89801eb072297c35', '7ec967f0e37f14998082b0723b06bd',
+    '7f07e7f0e47f149b0723b0787b0721', '7f0e27f0e47f531b0723b0b6fb0722', '7f0e37f0e366aa89801eb072297c35',
+    '7ec967f0e37f14998082b0723b06bd', '7f07e7f0e37f14998083b0787b0721', '7f0e27f0e47f531b0723b0b6fb0722',
+    '7f0e37f0e366aa89801eb072297c35', '7ec967f0e37f14898082b0723b02d5', '7f07e7f0e37f14998082b0787b0721',
+    '7f07e7f0e47f531b0723b0b6fb0722', '7f0e36665b66aa89801e9808297c35', '665f67f0e37f14898082b0723b02d5',
+    '7ec967f0e37f14998082b0787b0721', '7f07e7f0e47f531b0723b0b6fb0722', '7f0e36665b66a449801e9808297c35',
+    '665f67f0e37f14898082b0723b02d5', '7ec967f0e37f14998082b0787b06bd', '7f07e7f0e47f531b0723b0b6fb0721',
+    '7f0e36665b66a449801e9808297c35', '665f67f0e37f14898082b072297c35', '7ec967f0e37f14998082b0787b06bd',
+    '7f07e7f0e47f531b0723b0b6fb0721', '7f0e26665b66a449801e9808297c35', '665f67f0e37f1489801eb072297c35',
+    '7ec967f0e37f14998082b0787b06bd', '7f07e7f0e47f531b0723b0b6fb0721', '7f0e27f1487f531b0b0bb0b6fb0722'
+  ];
+
+  /**
+   * 数字转中文速查表
+   * @Array Of Property
+   * @trans ['日','一','二','三','四','五','六','七','八','九','十']
+   * @return Cn string
+   */
+  var nStr1 = [
+    '\u65e5',
+    '\u4e00',
+    '\u4e8c',
+    '\u4e09',
+    '\u56db',
+    '\u4e94',
+    '\u516d',
+    '\u4e03',
+    '\u516b',
+    '\u4e5d',
+    '\u5341'
+  ];
+
+  /**
+   * 日期转农历称呼速查表
+   * @Array Of Property
+   * @trans ['初','十','廿','卅']
+   * @return Cn string
+   */
+  var nStr2 = ['\u521d', '\u5341', '\u5eff', '\u5345'];
+
+  /**
+   * 月份转农历称呼速查表
+   * @Array Of Property
+   * @trans ['正','一','二','三','四','五','六','七','八','九','十','冬','腊']
+   * @return Cn string
+   */
+  var nStr3 = [
+    '\u6b63',
+    '\u4e8c',
+    '\u4e09',
+    '\u56db',
+    '\u4e94',
+    '\u516d',
+    '\u4e03',
+    '\u516b',
+    '\u4e5d',
+    '\u5341',
+    '\u51ac',
+    '\u814a'
+  ];
+
+  /**
+   * 年份数字转中文速查表
+   * @Array Of Property
+   * @trans ['零','一','二','三','四','五','六','七','八','九','十']
+   * @return Cn string
+   */
+  var nStr4 = [
+    '\u96f6',
+    '\u4e00',
+    '\u4e8c',
+    '\u4e09',
+    '\u56db',
+    '\u4e94',
+    '\u516d',
+    '\u4e03',
+    '\u516b',
+    '\u4e5d',
+    '\u5341'
+  ];
+
+  /**
+   * @1900-2100区间内的公历、农历互转
+   * @charset  UTF-8
+   * @author  Ajing(JJonline@JJonline.Cn), Modernized by OpenCode
+   * @Time  2014-7-21
+   * @Version  $ID$
+   * @公历转农历：solarLunar.solar2lunar(1987,11,01); //[you can ignore params of prefix 0]
+   * @农历转公历：solarLunar.lunar2solar(1987,09,10); //[you can ignore params of prefix 0]
+   * @link http://blog.jjonline.cn/userInterFace/173.html
+   */
+
+
+  const solarLunar = {
+    lunarInfo,
+    solarMonth,
+    gan,
+    zhi,
+    animals,
+    lunarTerm,
+    lTermInfo,
+    nStr1,
+    nStr2,
+    nStr3,
+    nStr4,
+
+    /**
+     * 返回农历y年一整年的总天数
+     * @param {number} y - lunar Year
+     * @returns {number}
+     * @eg:var count = solarLunar.lYearDays(1987) ;//count=387
+     */
+    lYearDays(y) {
+      let sum = 348;
+      const info = lunarInfo[y - 1900];
+      // 优化：直接计算位数，减少循环
+      sum += info & 0x8000 ? 1 : 0;
+      sum += info & 0x4000 ? 1 : 0;
+      sum += info & 0x2000 ? 1 : 0;
+      sum += info & 0x1000 ? 1 : 0;
+      sum += info & 0x0800 ? 1 : 0;
+      sum += info & 0x0400 ? 1 : 0;
+      sum += info & 0x0200 ? 1 : 0;
+      sum += info & 0x0100 ? 1 : 0;
+      sum += info & 0x0080 ? 1 : 0;
+      sum += info & 0x0040 ? 1 : 0;
+      sum += info & 0x0020 ? 1 : 0;
+      sum += info & 0x0010 ? 1 : 0;
+      return sum + solarLunar.leapDays(y);
+    },
+
+    /**
+     * 返回农历y年闰月是哪个月；若y年没有闰月 则返回0
+     * @param {number} y - lunar Year
+     * @returns {number} (0-12)
+     * @eg:var leapMonth = solarLunar.leapMonth(1987) ;//leapMonth=6
+     */
+    leapMonth(y) {
+      //闰字编码 \u95f0
+      return lunarInfo[y - 1900] & 0xf;
+    },
+
+    /**
+     * 返回农历y年闰月的天数 若该年没有闰月则返回0
+     * @param {number} y - lunar Year
+     * @returns {number} (0、29、30)
+     * @eg:var leapMonthDay = solarLunar.leapDays(1987) ;//leapMonthDay=29
+     */
+    leapDays(y) {
+      if (solarLunar.leapMonth(y)) {
+        return lunarInfo[y - 1900] & 0x10000 ? 30 : 29;
+      }
+      return 0;
+    },
+
+    /**
+     * 返回农历 y 年 m 月（非闰月）的总天数，计算 m 为闰月时的天数请使用 leapDays 方法
+     * @param {number} y - lunar Year
+     * @param {number} m - lunar Month
+     * @returns {number} (-1、29、30)
+     * @eg:var MonthDay = solarLunar.monthDays(1987,9) ;//MonthDay=29
+     */
+    monthDays(y, m) {
+      if (m > 12 || m < 1) {
+        return -1;
+      } //月份参数从1至12，参数错误返回-1
+      return lunarInfo[y - 1900] & (0x10000 >> m) ? 30 : 29;
+    },
+
+    /**
+     * 获取时辰干支
+     * @param {number} h - 公历小时 (0-23)
+     * @param {number} dayGanIndex - 日干索引 (0-9)，0=甲，1=乙，...，9=癸
+     * @returns {string} 时辰干支，如 "甲子"
+     * @eg:var shichen = solarLunar.getShiChen(23, 0); // 23:00 的子时，日干为甲时
+     */
+    getShiChen(h, dayGanIndex) {
+      const hourZhiIndex = (h + 1) / 2 >= 24 ? 0 : Math.floor((h + 1) / 2) % 12;
+      const hourGanIndex = (dayGanIndex * 2 + hourZhiIndex) % 10;
+      return gan[hourGanIndex] + zhi[hourZhiIndex];
+    },
+
+    /**
+     * 返回公历(!)y年m月的天数
+     * @param {number} y - solar Year
+     * @param {number} m - solar Month
+     * @returns {number} (-1、28、29、30、31)
+     * @eg:var solarMonthDay = solarLunar.solarDays(1987) ;//solarMonthDay=30
+     */
+    solarDays(y, m) {
+      if (m > 12 || m < 1) {
+        return -1;
+      } //若参数错误 返回-1
+      const ms = m - 1;
+      if (ms === 1) {
+        //2月份的闰平规律测算后确认返回28或29
+        return (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0 ? 29 : 28;
+      } else {
+        return solarMonth[ms];
+      }
+    },
+
+    /**
+     * 传入offset偏移量返回干支
+     * @param {number} offset - 相对甲子的偏移量
+     * @returns {string} Cn string
+     */
+    toGanZhi(offset) {
+      return gan[offset % 10] + zhi[offset % 12];
+    },
+
+    /**
+     * 传入公历(!) y 年获得该年第 n 个节气的公历日期
+     * @param {number} y - 公历年(1900-2100)；n二十四节气中的第几个节气(1~24)；从n=1(小寒)算起
+     * @param {number} n - 二十四节气中的第几个节气(1~24)
+     * @returns {number}
+     * @eg:var _24 = solarLunar.getTerm(1987,3) ;//_24=4;意即1987年2月4日立春
+     */
+    getTerm(y, n) {
+      if (y < 1900 || y > 2100) {
+        return -1;
+      }
+      if (n < 1 || n > 24) {
+        return -1;
+      }
+      const _table = lTermInfo[y - 1900];
+      const _info = [
+        parseInt('0x' + _table.substr(0, 5)).toString(),
+        parseInt('0x' + _table.substr(5, 5)).toString(),
+        parseInt('0x' + _table.substr(10, 5)).toString(),
+        parseInt('0x' + _table.substr(15, 5)).toString(),
+        parseInt('0x' + _table.substr(20, 5)).toString(),
+        parseInt('0x' + _table.substr(25, 5)).toString(),
+      ];
+      const _calDay = [
+        _info[0].substr(0, 1),
+        _info[0].substr(1, 2),
+        _info[0].substr(3, 1),
+        _info[0].substr(4, 2),
+
+        _info[1].substr(0, 1),
+        _info[1].substr(1, 2),
+        _info[1].substr(3, 1),
+        _info[1].substr(4, 2),
+
+        _info[2].substr(0, 1),
+        _info[2].substr(1, 2),
+        _info[2].substr(3, 1),
+        _info[2].substr(4, 2),
+
+        _info[3].substr(0, 1),
+        _info[3].substr(1, 2),
+        _info[3].substr(3, 1),
+        _info[3].substr(4, 2),
+
+        _info[4].substr(0, 1),
+        _info[4].substr(1, 2),
+        _info[4].substr(3, 1),
+        _info[4].substr(4, 2),
+
+        _info[5].substr(0, 1),
+        _info[5].substr(1, 2),
+        _info[5].substr(3, 1),
+        _info[5].substr(4, 2),
+      ];
+      return parseInt(_calDay[n - 1]);
+    },
+
+    /**
+     * 传入农历年份数字返回汉语通俗表示法
+     * @param {number} y - lunar year
+     * @returns {string}
+     * @eg:
+     */
+    toChinaYear(y) {
+      //年 => \u5E74
+      const oxxx = Math.floor(y / 1000);
+      const xoxx = Math.floor((y % 1000) / 100);
+      const xxox = Math.floor((y % 100) / 10);
+      const xxxo = y % 10;
+
+      return nStr4[oxxx] + nStr4[xoxx] + nStr4[xxox] + nStr4[xxxo] + '\u5E74';
+    },
+
+    /**
+     * 传入农历数字月份返回汉语通俗表示法
+     * @param {number} m - lunar month
+     * @returns {string}
+     * @eg:var cnMonth = solarLunar.toChinaMonth(12) ;//cnMonth='腊月'
+     */
+    toChinaMonth(m) {
+      // 月 => \u6708
+      if (m > 12 || m < 1) {
+        return -1;
+      } //若参数错误 返回-1
+      let s = nStr3[m - 1];
+      s += '\u6708'; //加上月字
+      return s;
+    },
+
+    /**
+     * 传入农历日期数字返回汉字表示法
+     * @param {number} d - lunar day
+     * @returns {string} Cn string
+     * @eg:var cnDay = solarLunar.toChinaDay(21) ;//cnMonth='廿一'
+     */
+    toChinaDay(d) {
+      //日 => \u65e5
+      let s = '';
+      switch (d) {
+      case 10:
+        s = '\u521d\u5341';
+        break;
+      case 20:
+        s = '\u4e8c\u5341';
+        break;
+      case 30:
+        s = '\u4e09\u5341';
+        break;
+      default:
+        s = nStr2[Math.floor(d / 10)];
+        s += nStr1[d % 10];
+      }
+      return s;
+    },
+
+    /**
+     * 年份转生肖 => 精确划分生肖分界线是"立春"
+     * @param {number} y - year
+     * @param {number} [m] - month (可选，用于精确计算)
+     * @param {number} [d] - day (可选，用于精确计算)
+     * @returns {string} Cn string
+     * @eg:var animal = solarLunar.getAnimal(1987) ;//animal='兔'
+     */
+    getAnimal(y, m, d) {
+      // 如果提供了月日参数，基于立春进行精确计算
+      if (m !== undefined && d !== undefined) {
+        const term3 = solarLunar.getTerm(y, 3); // 立春日期
+        // 如果日期在立春之前，则生肖按上一年计算
+        if (m < 2 || (m === 2 && d < term3)) {
+          y = y - 1;
+        }
+      }
+      return animals[(y - 4) % 12];
+    },
+
+    /**
+     * 传入公历年月日获得详细的公历、农历object信息 <=>JSON
+     * @param {number} y - solar year
+     * @param {number} m - solar month
+     * @param {number} d - solar day
+     * @returns {object} JSON object
+     * @eg:console.log(solarLunar.solar2lunar(1987,11,01));
+     */
+    solar2lunar(y, m, d) {
+      //参数区间1900.1.31~2100.12.31
+      // 输入验证
+      if (y == null || m == null || d == null) {
+        const objDate = new Date();
+        y = objDate.getFullYear();
+        m = objDate.getMonth() + 1;
+        d = objDate.getDate();
+      }
+
+      // 类型转换和验证
+      y = Number(y);
+      m = Number(m);
+      d = Number(d);
+
+      if (isNaN(y) || isNaN(m) || isNaN(d)) {
+        return -1;
+      }
+
+      if (y < 1900 || y > 2100) {
+        return -1;
+      } //年份限定、上限
+      if (y === 1900 && m === 1 && d < 31) {
+        return -1;
+      } //下限
+
+      // 验证月份和日期的有效性
+      if (m < 1 || m > 12) {
+        return -1;
+      }
+      const maxDay = solarLunar.solarDays(y, m);
+      if (d < 1 || d > maxDay) {
+        return -1;
+      }
+
+      const objDate = new Date(y, parseInt(m) - 1, d);
+      let i,
+        temp = 0;
+      //修正ymd参数
+      y = objDate.getFullYear();
+      m = objDate.getMonth() + 1;
+      d = objDate.getDate();
+      let offset =
+        (Date.UTC(objDate.getFullYear(), objDate.getMonth(), objDate.getDate()) -
+          Date.UTC(1900, 0, 31)) /
+        86400000;
+
+      // 使用原有的线性搜索算法以保持兼容性，但修复变量重声明问题
+      temp = 0;
+      for (i = 1900; i < 2101 && offset > 0; i++) {
+        temp = solarLunar.lYearDays(i);
+        offset -= temp;
+      }
+      if (offset < 0) {
+        offset += temp;
+        i--;
+      }
+
+      const finalYear = i;
+
+      //是否今天
+      const isTodayObj = new Date();
+      let isToday = false;
+      if (
+        isTodayObj.getFullYear() === y &&
+        isTodayObj.getMonth() + 1 === m &&
+        isTodayObj.getDate() === d
+      ) {
+        isToday = true;
+      }
+      //星期几
+      const nWeek = objDate.getDay();
+      const cWeek = nStr1[nWeek];
+      const nWeekAdjusted = nWeek === 0 ? 7 : nWeek; //数字表示周几顺应天朝周一开始的惯例
+
+      //农历年
+      const year = finalYear;
+
+      const leapMonth = solarLunar.leapMonth(finalYear); //闰哪个月
+
+      let isLeap = false;
+
+      //效验闰月
+      for (i = 1; i < 13 && offset > 0; i++) {
+        //闰月
+        if (leapMonth > 0 && i === leapMonth + 1 && isLeap === false) {
+          --i;
+          isLeap = true;
+          temp = solarLunar.leapDays(year); //计算农历闰月天数
+        } else {
+          temp = solarLunar.monthDays(year, i); //计算农历普通月天数
+        }
+        //解除闰月
+        if (isLeap === true && i === leapMonth + 1) {
+          isLeap = false;
+        }
+        offset -= temp;
+      }
+
+      if (offset === 0 && leapMonth > 0 && i === leapMonth + 1) {
+        if (isLeap) {
+          isLeap = false;
+        } else {
+          isLeap = true;
+          --i;
+        }
+      }
+      if (offset < 0) {
+        offset += temp;
+        --i;
+      }
+      //农历月
+      const month = i;
+      //农历日
+      const day = offset + 1;
+
+      //天干地支处理
+      // 注意：干支年以立春为分界线，这是中国传统历法
+      // 立春通常在2月3-5日之间，立春之前出生的人，干支属上一年
+      const sm = m - 1;
+      const term3 = solarLunar.getTerm(y, 3); //该公历年立春日期
+      let gzY = solarLunar.toGanZhi(y - 4); //普通按年份计算，下方尚需按立春节气来修正
+      //依据立春日进行修正gzY
+      // 立春通常在2月3-5日之间，如果日期早于立春，应按上一年计算
+      if (m < 2 || (m === 2 && d < term3)) {
+        gzY = solarLunar.toGanZhi(y - 1 - 4);
+      }
+
+      //月柱 1900年1月小寒以前为 丙子月(60进制12)
+      const firstNode = solarLunar.getTerm(y, m * 2 - 1); //返回当月「节」为几日开始
+      const secondNode = solarLunar.getTerm(y, m * 2); //返回当月「节」为几日开始
+
+      //依据12节气修正干支月
+      // 使用原始的正确算法：年干支索引*12 + 月份 + 偏移
+      let gzM = solarLunar.toGanZhi((y - 1900) * 12 + m + 11);
+      if (d >= firstNode) {
+        gzM = solarLunar.toGanZhi((y - 1900) * 12 + m + 12);
+      }
+
+      //传入的日期的节气与否
+      let isTerm = false;
+      let term = '';
+      if (firstNode === d) {
+        isTerm = true;
+        term = lunarTerm[m * 2 - 2];
+      }
+      if (secondNode === d) {
+        isTerm = true;
+        term = lunarTerm[m * 2 - 1];
+      }
+      //日柱 当月一日与 1900/1/1 相差天数
+      const dayCyclical = Date.UTC(y, sm, 1, 0, 0, 0, 0) / 86400000 + 25567 + 10;
+      const gzD = solarLunar.toGanZhi(dayCyclical + d - 1);
+      return {
+        lYear: year,
+        lMonth: month,
+        lDay: day,
+        animal: solarLunar.getAnimal(year),
+        yearCn: solarLunar.toChinaYear(year),
+        monthCn: (isLeap && leapMonth === month ? '\u95f0' : '') + solarLunar.toChinaMonth(month),
+        dayCn: solarLunar.toChinaDay(day),
+        cYear: y,
+        cMonth: m,
+        cDay: d,
+        gzYear: gzY,
+        gzMonth: gzM,
+        gzDay: gzD,
+        isToday,
+        isLeap,
+        nWeek: nWeekAdjusted, //数字表示周几顺应天朝周一开始的惯例
+        ncWeek: '\u661f\u671f' + cWeek,
+        isTerm,
+        term,
+      };
+    },
+
+    /**
+     * 传入公历年月日以及传入的月份是否闰月获得详细的公历、农历object信息 <=>JSON
+     * @param {number} y - lunar year
+     * @param {number} m - lunar month
+     * @param {number} d - lunar day
+     * @param {boolean} isLeapMonth - lunar month is leap or not.
+     * @returns {object} JSON object
+     * @eg:console.log(solarLunar.lunar2solar(1987,9,10));
+     */
+    lunar2solar(y, m, d, isLeapMonth) {
+      //参数区间1900.1.31~2100.12.1
+      // 输入验证
+      y = Number(y);
+      m = Number(m);
+      d = Number(d);
+      isLeapMonth = Boolean(isLeapMonth); // 确保是布尔值
+
+      if (isNaN(y) || isNaN(m) || isNaN(d)) {
+        return -1;
+      }
+      const leapMonth = solarLunar.leapMonth(y);
+      if (isLeapMonth && leapMonth !== m) {
+        return -1;
+      } //传参要求计算该闰月公历 但该年得出的闰月与传参的月份并不同
+      if ((y === 2100 && m === 12 && d > 1) || (y === 1900 && m === 1 && d < 31)) {
+        return -1;
+      } //超出了最大极限值
+      const day = solarLunar.monthDays(y, m);
+      if (y < 1900 || y > 2100 || d > day) {
+        return -1;
+      } //参数合法性效验
+
+      //计算农历的时间差
+      let offset = 0;
+      for (let i = 1900; i < y; i++) {
+        offset += solarLunar.lYearDays(i);
+      }
+      let leap = 0,
+        isAdd = false;
+      for (let i = 1; i < m; i++) {
+        leap = solarLunar.leapMonth(y);
+        if (!isAdd) {
+          //处理闰月
+          if (leap <= i && leap > 0) {
+            offset += solarLunar.leapDays(y);
+            isAdd = true;
+          }
+        }
+        offset += solarLunar.monthDays(y, i);
+      }
+      //转换闰月农历 需补充该年闰月的前一个月的时差
+      if (isLeapMonth) {
+        offset += day;
+      }
+      //1900年农历正月一日的公历时间为1900年1月30日0时0分0秒(该时间也是本农历的最开始起始点)
+      const stmap = Date.UTC(1900, 1, 30, 0, 0, 0);
+      const calObj = new Date((offset + d - 31) * 86400000 + stmap);
+      const cY = calObj.getUTCFullYear();
+      const cM = calObj.getUTCMonth() + 1;
+      const cD = calObj.getUTCDate();
+
+      return solarLunar.solar2lunar(cY, cM, cD);
+    },
+
+    /**
+     * 获取指定日期的传统节日
+     * @param {number} year - 公历年
+     * @param {number} month - 公历月
+     * @param {number} day - 公历日
+     * @returns {string[]} 传统节日数组
+     */
+    getFestivals(year, month, day) {
+      const festivals = [];
+      const lunar = solarLunar.solar2lunar(year, month, day);
+      if (lunar === -1) return festivals;
+
+      const { lMonth, lDay } = lunar;
+
+      const fixedFestivals = {
+        '1-1': '春节',
+        '1-15': '元宵节',
+        '5-5': '端午节',
+        '7-7': '七夕节',
+        '8-15': '中秋节',
+        '9-9': '重阳节',
+        '12-8': '腊八节',
+        '12-23': '小年',
+      };
+
+      const key = `${lMonth}-${lDay}`;
+      if (fixedFestivals[key]) {
+        festivals.push(fixedFestivals[key]);
+      }
+
+      if (lMonth === 1 && lDay === 1) {
+        festivals.push('农历新年');
+      }
+
+      if (solarLunar.customFestivals) {
+        solarLunar.customFestivals.forEach((f) => {
+          if (f.month === lMonth && f.day === lDay) {
+            festivals.push(f.name);
+          }
+        });
+      }
+
+      return festivals;
+    },
+
+    /**
+     * 添加自定义农历节日
+     * @param {string} name - 节日名称
+     * @param {number} month - 农历月
+     * @param {number} day - 农历日
+     */
+    addFestival(name, month, day) {
+      if (!solarLunar.customFestivals) {
+        solarLunar.customFestivals = [];
+      }
+      solarLunar.customFestivals.push({ name, month, day });
+    },
+
+    /**
+     * 清除所有自定义节日
+     */
+    clearFestivals() {
+      solarLunar.customFestivals = [];
+    },
+  };
+
+  exports.default = solarLunar;
+
+  Object.defineProperty(exports, '__esModule', { value: true });
+
+}));
+//# sourceMappingURL=solarlunar.min.js.map
+</script>
+<script>
+'use strict';
+const HEX = [{"o":1,"n":"乾","s":"䷀","b":"111111","l":"天","u":"天","j":"元亨，利贞。","y":"用九：见群龙无首，吉。","L":[["初九","潜龙，勿用。","龙潜藏在深处，时机尚未成熟，暂且不要施展作为。"],["九二","见龙在田，利见大人。","龙出现在田野上，象征才德开始显露；此时宜于见到有德行和担当的大人。"],["九三","君子终日乾乾，夕惕若，厉，无咎。","有修养、有担当的人整天勤勉不懈，夜晚仍心存警惕，如同身处险境，这样便不会招致责咎。"],["九四","或跃在渊，无咎。","龙或腾跃而起，或退处深渊，能审时度势、进退合宜，便不会有过失。"],["九五","飞龙在天，利见大人。","龙飞翔在天空，象征德才与地位都很隆盛；此时宜于见到有德行和担当的大人。"],["上九","亢龙有悔。","龙飞升到极点，过于高亢，盛极而衰，终将产生懊悔。"]],"m":"刚健创造，自强不息。利于主动进取、开创新局，但须守正、知进退，避免过刚而亢。","f":"上上卦 · 大吉","e":"乾为天，象征阳刚与创造。卦辞以「元亨利贞」总断，预示事情正处上升期，主动进取、开创新局有望成功；但越是顺遂，越要守住正道、知进退。","a":"适合把握机会、推动大事；保持自强不息，同时谦和守正，盛时留后路，避免过刚骄傲。","r":{"career":["上上卦 · 求事可成","事业上主上升与开创，主动进取、把握机会易成，但盛时防过刚。","大胆推进，同时守正谦和，不因顺遂而骄。"],"people":["上上卦 · 贵人可期","人脉上易得长辈、上司和贵人助力，适合坦诚求教、主动亮相。","多拜访能帮你的人，表达清晰，礼数周全。"],"money":["上上卦 · 求财有利","财运上正处上升期，有利可图，宜把握机会，但不宜贪快贪大。","按计划投入，见好就收，守商业道德。"],"love":["上上卦 · 姻缘可成","感情上主积极明朗，主动真诚容易成事；阳盛之时需以柔相济。","大方表达心意，多倾听对方，别太过强势。"],"study":["上上卦 · 学业有成","学习上主自强不息、稳步积累，考试宜凭实力取胜。","认真复习，不临时抱佛脚，保持自信。"],"travel":["上上卦 · 出行顺利","出行上主顺利通达，适合主动出行、结伴更佳。","早做规划，注意不要过于赶。"],"cooperation":["上上卦 · 合作可成","合作上双方都强，宜以正合、公开谈条件，能成大事。","角色和分利先说清，避免争主导。"],"decision":["上上卦 · 决策宜进","选择上宜选开拓性、向上进取的方向，但忌过刚。","定下就坚持，同时留退路。"]},"t":"大哉乾元，万物资始，乃统天。云行雨施，品物流形。大明终始，六位时成，时乘六龙以御天。乾道变化，各正性命，保合大和，乃利贞。首出庶物，万国咸宁。","dx":"天行健，君子以自强不息。","xs":["潜龙勿用，阳在下也。","见龙在田，德施普也。","终日乾乾，反复道也。","或跃在渊，进无咎也。","飞龙在天，大人造也。","亢龙有悔，盈不可久也。"],"yx":"用九，天德不可为首也。","wy":"元者，善之长也；亨者，嘉之会也；利者，义之和也；贞者，事之干也。君子体仁，足以长人；嘉会，足以合礼；利物，足以和义；贞固，足以干事。君子行此四者，故曰：“乾：元亨利贞。”\n初九曰“潜龙勿用”，何谓也？子曰：“龙德而隐者也。不易乎世，不成乎名。遁世无闷，不见是而无闷。乐则行之，忧则违之。确乎其不可拔，潜龙也。”\n九二曰“见龙在田，利见大人”，何谓也？子曰：“龙德而正中者也。庸言之信，庸行之谨。闲邪存其诚，善世而不伐，德博而化。《易》曰：“见龙在田，利见大人”，君德也。\n九三曰“君子终日乾乾，夕惕若，厉无咎”，何谓也？子曰：“君子进德修业。忠信，所以进德也；修辞立其诚，所以居业也；知至至之，可与几也；知终终之，可与存义也。是故，居上位而不骄，在下位而不忧。故乾乾因其时而惕，虽危而无咎矣。”\n九四曰“或跃在渊，无咎”，何谓也？子曰：“上下无常，非为邪也；进退无恒，非离群也。君子进德修业，欲及时也，故‘无咎’。”\n九五曰“飞龙在天，利见大人”何谓也？子曰：“同声相应，同气相求；水流湿，火就燥；云从龙，风从虎；圣人作而万物睹；本乎天者亲上，本乎地者亲下，则各从其类也。”\n上九曰“亢龙有悔”，何谓也？子曰：“贵而无位，高而无民，贤人在下而无辅，是以动而‘有悔’也。”\n“潜龙勿用”，下也。“见龙在田”，时舍也。“终日乾乾”，行事也。“或跃在渊”，自试也。“飞龙在天”，上治也。“亢龙有悔”，穷之灾也。乾元“用九”，天下治也。\n“潜龙勿用”，阳气潜藏。“见龙在田”，天下文明。“终日乾乾”，与时偕行。“或跃在渊”，乾道乃革。“飞龙在天”，乃位乎天德。“亢龙有悔”，与时偕极。乾元“用九”，乃见天则。\n“乾元”者，始而亨者也。“利贞”者，性情也。乾始能以美利利天下，不言所利，大矣哉！大哉乾乎！刚健中正，纯粹精也。六爻发挥，旁通情也。时乘六龙，以御天也。云行雨施，天下平也。\n君子以成德为行，日可见之行也。“潜”之为言也，隐而未见，行而未成，是以君子弗用也。\n君子学以聚之，问以辩之，宽以居之，仁以行之。《易》曰“见龙在田，利见大人”，君德也。\n九三重刚而不中，上不在天，下不在田。故“乾乾”因其时而“惕”，虽危“无咎”矣。\n九四重刚而不中，上不在天，下不在田，中不在人，故“或”之。“或”之者，疑之也，故“无咎”。\n夫“大人”者，与天地合其德，与日月合其明，与四时合其序，与鬼神合其吉凶。先天而天弗违，后天而奉天时。天且弗违，而况于人乎？况于鬼神乎？\n“亢”之为言也，知进而不知退，知存而不知亡，知得而不知丧。其唯圣人乎？知进退存亡，而不失其正者，其为圣人乎？","jp":"乾卦象征刚健开创，大为亨通，利于守持正道。","yp":"群龙都不争居首位，彼此谦让，吉利。","p":"刚健进取，自强不息"},{"o":2,"n":"坤","s":"䷁","b":"000000","l":"地","u":"地","j":"元亨，利牝马之贞。君子有攸往，先迷后得主，利西南得朋，东北丧朋。安贞，吉。","y":"用六：利永贞。","L":[["初六","履霜，坚冰至。","脚下踩到薄霜，就知寒气渐盛、坚冰将至；这提醒人留意事物由微到大的征兆，及早防范。"],["六二","直，方，大，不习无不利。","为人正直，行事方正，心胸宽广；具备这样的品德，不必刻意修习造作，也没有什么不利。"],["六三","含章可贞。或从王事，无成有终。","胸怀美德而不显露，可以守持正道。有时跟从君王办理政事，不把功劳归于自己，最终会有好的结果。"],["六四","括囊；无咎，无誉。","像扎紧袋口一样谨言慎行、收敛不露，这样既没有过失，也得不到什么赞誉。"],["六五","黄裳，元吉。","黄色下裳，象征身居尊位而能守中谦下，大为吉利。"],["上六","龙战于野，其血玄黄。","龙在原野上争斗，流出的血黑黄交杂，象征冲突激化、两败俱伤。"]],"m":"柔顺承载，厚德载物。宜配合、包容、脚踏实地，借势成事，不宜强出头。","f":"上上卦 · 大吉","e":"坤为地，象征柔顺承载。卦辞「元亨，利牝马之贞」预示顺势配合、脚踏实地可获吉祥；先迷后得主，提示初期方向不明时不要强出头。","a":"宜配合他人、借势成事；做事要厚道包容、按规矩走，不宜抢先冒头，找准归属与方向后再行动。","r":{"career":["上上卦 · 求事可成","事业上宜配合借势、脚踏实地，按规矩走能稳步见效，不宜抢头。","找准位置再行动，多补位、少争锋。"],"people":["上上卦 · 得人相助","人脉上以柔顺包容聚人，真诚待人能得到帮助，但要防小人利用善心。","先识人再交心，帮人要有限度。"],"money":["上上卦 · 求财稳中","财运上宜守不宜攻，稳健经营、厚德载物，财富靠积累而来。","守住本业，不追高风险，细水长流。"],"love":["上上卦 · 姻缘和顺","感情上宜柔顺包容，彼此配合、各安其位，容易长久。","多理解少计较，关系里别一味牺牲自己。"],"study":["上上卦 · 学业稳步","学习上宜踏实积累、循序渐进，按部就班可成。","多打基础，少走捷径。"],"travel":["上上卦 · 出行平稳","出行上宜顺路而行，跟随可靠安排，不宜独自冒险。","提前确认路线和落脚点。"],"cooperation":["上上卦 · 合作顺遂","合作上宜配合支持、以柔承事，彼此补位能成。","找准角色，不争抢主位。"],"decision":["上上卦 · 决策宜守","选择上宜选稳妥、配合型方向，不宜强出头。","以守为主，先看清楚再定。"]},"t":"至哉坤元，万物资生，乃顺承天。坤厚载物，德合无疆。含弘光大，品物咸亨。牝马地类，行地无疆，柔顺利贞。君子攸行，先迷失道，后顺得常。西南得朋，乃与类行；东北丧朋，乃终有庆。安贞之吉，应地无疆。","dx":"地势坤，君子以厚德载物。","xs":["履霜坚冰，阴始凝也。驯致其道，至坚冰也。","六二之动，直以方也。不习无不利，地道光也。","含章可贞；以时发也。或从王事，知光大也。","括囊无咎，慎不害也。","黄裳元吉，文在中也。","龙战于野，其道穷也。"],"yx":"用六永贞，以大终也。","wy":"坤至柔而动也刚，至静而德方。后得主而有常，含万物而化光。坤其道顺乎！承天而时行。\n积善之家，必有余庆。积不善之家，必有余殃。臣弑其君，子弑其父，非一朝一夕之故，其所由来者渐矣！由辨之不早辨也。《易》曰：“履霜，坚冰至”，盖言顺也。\n“直”其正也；“方”其义也。君子敬以直内，义以方外，敬义立而德不孤。“直方大，不习无不利”，则不疑其所行也。\n阴虽有美，含之以从王事，弗敢成也。地道也，妻道也，臣道也。地道“无成”而代“有终”也。\n天地变化，草木蕃；天地闭，贤人隐。《易》曰：“括囊，无咎无誉。”盖言谨也。\n君子黄中通理，正位居体，美在其中，而畅于四支，发于事业，美之至也！\n阴疑于阳必战，为其嫌于无阳也，故称“龙”焉。犹未离其类也，故称“血”焉。夫“玄黄”者，天地之杂也。天玄而地黄。","jp":"坤卦象征柔顺承载，大为亨通，利于像母马那样柔顺而坚韧地守持正道。有修养、有担当的人有所前往，若抢先会迷失方向，随后跟从便能找到依归；往西南利于得到同伴，往东北则会失去同伴。安于守正，吉利。","yp":"利于长久守持正道。","p":"柔顺承载，厚德载物"},{"o":3,"n":"屯","s":"䷂","b":"100010","l":"雷","u":"水","j":"元亨，利贞，勿用有攸往，利建侯。","y":"","L":[["初九","磐桓；利居贞，利建侯。","起步时徘徊不前，宜于安居守持正道，也宜于建立诸侯、培植辅佐力量。"],["六二","屯如邅如，乘马班如。匪寇婚媾，女子贞不字，十年乃字。","处境艰难，徘徊不前，骑马的人列队回旋。来人不是强盗，而是来求婚的；女子守持正道，不肯许嫁，过了十年才出嫁。"],["六三","即鹿无虞，惟入于林中，君子几不如舍，往吝。","追猎野鹿却没有熟悉山林的向导引路，只能眼看着它逃入林中。有修养、有担当的人能见机行事，不如及时放弃；执意前往，会有憾惜。"],["六四","乘马班如，求婚媾，往吉，无不利。","骑马的人列队回旋，前去寻求婚配；这一前往吉利，没有什么不利。"],["九五","屯其膏，小贞吉，大贞凶。","把恩泽、资财积聚起来，不能普施于下。在小事上守持正道可获吉祥，处理大事时即使守正也会凶险。"],["上六","乘马班如，泣血涟如。","骑在马上回旋不进，悲伤得泣血不止、泪水涟涟，处境困顿至极。"]],"m":"初创艰难，万事开头难。宜稳住根基、广结助力，暂不冒进，等待时机成熟。","f":"下下卦 · 难中有成","e":"屯为初创艰难，雷雨交加。卦辞「利建侯」预示起步阶段阻力大，不宜急于远征，但扎根、结盟、搭好框架反而有利。","a":"把当前当种子期：稳住根基、多找帮手、分步推进，不因开头难就放弃；先立住一个支点，再谈扩张。","r":{"career":["下下卦 · 求事艰难","事业上起步难、阻力大，先扎根搭框架，不宜急于扩张。","稳根基、找帮手、分步推进。"],"people":["下下卦 · 贵人可助","人脉上需要有人拉一把，主动结盟、寻求帮助能缓解开局之难。","多接触能落地的人，先建立信任再谈合作。"],"money":["下下卦 · 求财缓慢","财运上早期积累慢，不宜重仓冒进，先立住现金流。","控制成本，先赚小钱、活下来。"],"love":["下下卦 · 姻缘多磨","感情上好事多磨，需要耐心和诚意，不可因一时难就放弃。","慢慢经营，先建立安全感再升温。"],"study":["下下卦 · 学业起步难","学习上开头难，需要耐心打基础，别因初挫放弃。","稳住节奏，先啃最难的部分。"],"travel":["下下卦 · 出行多阻","出行上起步易受阻，宜缓行，不宜仓促远行。","留足时间，做好预案。"],"cooperation":["下下卦 · 合作初创","合作上处于开创期，需要共同搭框架，先立信任。","先谈清楚分工，再推进。"],"decision":["下下卦 · 决策宜慎","选择上处于起步难阶段，宜选能扎根的小步方向。","不急于做大决定，先立支点。"]},"t":"屯，刚柔始交而难生，动乎险中，大亨贞。雷雨之动满盈，天造草昧，宜建侯而不宁。","dx":"云，雷，屯；君子以经纶。","xs":["虽磐桓，志行正也。以贵下贱，大得民也。","六二之难，乘刚也。十年乃字，反常也。","即鹿无虞，以从禽也。君子舍之，往吝穷也。","求而往，明也。","屯其膏，施未光也。","泣血涟如，何可长也。"],"yx":"","wy":"","jp":"屯卦象征万物初生、艰难草创，大为亨通，利于守持正道。此时不宜贸然有所前往，宜于建立诸侯、确立辅佐力量。","yp":"","p":"草创维艰，蓄势待时"},{"o":4,"n":"蒙","s":"䷃","b":"010001","l":"水","u":"山","j":"亨。匪我求童蒙，童蒙求我。初筮告，再三渎，渎则不告。利贞。","y":"","L":[["初六","发蒙，利用刑人，用说桎梏，以往吝。","启蒙之初，宜于借刑罚来警醒人，使人知惧而脱离罪错的桎梏；如果一味严惩下去，会有憾惜。"],["九二","包蒙吉；纳妇吉；子克家。","以宽厚之心包容蒙昧者并加以教化，吉利。娶妻成家，吉利；儿子能够承担起治家的责任。"],["六三","勿用取女；见金夫，不有躬，无攸利。","不宜娶这样的女子：她一见到有钱有势的男子，就失去自持，不能守住自身；娶她没有什么好处。"],["六四","困蒙，吝。","陷入蒙昧困窘的境地，又无从受到启发，处境艰难而有憾惜。"],["六五","童蒙，吉。","像孩童一般纯真谦逊地接受启蒙，虚心求教，吉利。"],["上九","击蒙；不利为寇，利御寇。","用严厉手段管教蒙昧者，不宜像盗寇那样主动施暴，只宜用来抵御盗寇的侵扰。"]],"m":"蒙昧初开，需要启蒙。宜虚心求教、开启心智，勿急躁反复。","f":"中下卦 · 启蒙求通","e":"蒙为蒙昧初开，山下出泉。卦辞「匪我求童蒙，童蒙求我」预示贵人助教之象，主动求教、打开认知，事情会由暗转明。","a":"遇到不懂就虚心请教，不要反复乱试；以一次认真请教换取长期方向，避免急躁和自作聪明。","r":{"career":["中下卦 · 求事启蒙","事业上方向未明，需要学习、请教，接受引导后能由暗转明。","先求教再行动，不反复乱试。"],"people":["中下卦 · 求教得助","人脉上适合拜师、求教，真正愿意教你的长辈或前辈是关键。","带着具体问题请教，态度诚恳。"],"money":["中下卦 · 求财慎入","财运上不宜投机，先搞懂规则再入场，容易被信息差坑。","多调研、少跟风，找懂行的人把关。"],"love":["中下卦 · 姻缘需教","感情上彼此还不够了解，需要时间启蒙、磨合，不宜草率定局。","多沟通多了解，不因一时好感就承诺。"],"study":["中下卦 · 学业需教","学习上需要明师指点，主动请教能由蒙转明。","带着问题求教，不耻下问。"],"travel":["中下卦 · 出行问路","出行上对路线不熟，宜先问清再走，勿盲目前行。","查好信息，找可靠向导。"],"cooperation":["中下卦 · 合作先学","合作上规则和彼此都不熟，先学明白再谈深度合作。","先小范围磨合，再扩大。"],"decision":["中下卦 · 决策先问","选择上认知不足，宜先请教有经验的人再做决定。","不凭感觉拍板，先启蒙。"]},"t":"蒙，山下有险，险而止，蒙。蒙亨，以亨行时中也。匪我求童蒙，童蒙求我，志应也。初筮告，以刚中也。再三渎，渎则不告，渎蒙也。蒙以养正，圣功也。","dx":"山下出泉，蒙；君子以果行育德。","xs":["利用刑人，以正法也。","子克家，刚柔接也。","勿用取女，行不顺也。","困蒙之吝，独远实也。","童蒙之吉，顺以巽也。","利用御寇，上下顺也。"],"yx":"","wy":"","jp":"蒙卦象征蒙昧需要启蒙，可以亨通。不是我主动去求蒙昧的孩童，而是孩童诚心来求教；初次诚心占问就予以指教，若再三滥问便是轻慢，轻慢就不再告知。利于守持正道。","yp":"","p":"童蒙求教，果行育德"},{"o":5,"n":"需","s":"䷄","b":"111010","l":"天","u":"水","j":"有孚，光亨，贞吉。利涉大川。","y":"","L":[["初九","需于郊。利用恒，无咎。","在郊外等待，宜于保持恒常的心态和做法，没有过失。"],["九二","需于沙。小有言，终吉。","在沙滩上等待，会有些口舌是非或小的责难，最终吉利。"],["九三","需于泥，致寇至。","在泥泞中等待，处境已很危险，会招来盗寇侵害。"],["六四","需于血，出自穴。","身处流血受伤的险境仍耐心等待，最终能从陷穴中脱身。"],["九五","需于酒食，贞吉。","在酒食宴享中从容等待，守持正道便吉利。"],["上六","入于穴，有不速之客三人来，敬之终吉。","进入洞穴之中，有三位不请自来的客人到访；恭敬地对待他们，最终会吉利。"]],"m":"等待时机，险在前方。宜耐心蓄力、守正待时，不急于涉险。","f":"中上卦 · 守成待时","e":"需为等待，云在天上而未成雨。卦辞「有孚，光亨，贞吉」预示时机尚欠火候，但诚心守正，最终能顺利渡过。","a":"耐心蓄力、按兵不动，先把资源和人脉备足；机会成熟再出手，不要在条件不足时强渡难关。","r":{"career":["中上卦 · 求事待时","事业上时机未到，宜蓄力等待，条件成熟再出手可成。","备足资源、按兵不动，不抢跑。"],"people":["中上卦 · 贵人待见","人脉上急不得，耐心经营，关键人物会在合适时出现。","保持联系、攒人情，不急于求回报。"],"money":["中上卦 · 求财宜等","财运上机会未到，先守财蓄力，等待行情或时机。","不因焦虑乱投资，备好弹药。"],"love":["中上卦 · 姻缘慢热","感情上需要时间培养，水到渠成更稳，不宜催促。","慢慢升温，用真诚换信任。"],"study":["中上卦 · 学业待时","学习上时机未到，先积累，考试或成果需等火候。","按计划复习，不抢跑。"],"travel":["中上卦 · 出行待时","出行上宜等待好时机，不急于出发，备足后再走。","等条件成熟再行动。"],"cooperation":["中上卦 · 合作待机","合作上急不得，耐心谈，等双方条件成熟再签约。","保持联系，不催不逼。"],"decision":["中上卦 · 决策宜等","选择上时机未到，先观察，不急着定。","再等等，条件齐了再选。"]},"t":"需，须也；险在前也。刚健而不陷，其义不困穷矣。需有孚，光亨，贞吉。位乎天位，以正中也。利涉大川，往有功也。","dx":"云上于天，需；君子以饮食宴乐。","xs":["需于郊，不犯难行也。利用恒，无咎；未失常也。","需于沙，衍在中也。虽小有言，以吉终也。","需于泥，灾在外也。自我致寇，敬慎不败也。","需于血，顺以听也。","酒食贞吉，以中正也。","不速之客来，敬之终吉。虽不当位，未大失也。"],"yx":"","wy":"","jp":"需卦象征等待时机：心怀诚信，前景光明亨通，坚守正道便吉利，也利于涉越大河、克服险难。","yp":"","p":"耐心蓄力，守正待时"},{"o":6,"n":"讼","s":"䷅","b":"010111","l":"水","u":"天","j":"有孚，窒。惕中吉。终凶。利见大人，不利涉大川。","y":"","L":[["初六","不永所事，小有言，终吉。","不把争讼拖延下去，虽然免不了小小的口舌之争，最终仍会吉利。"],["九二","不克讼，归而逋，其邑人三百户，无眚。","争讼不能获胜，就退回来躲避；他封邑里的三百户人家因此没有灾祸。"],["六三","食旧德，贞厉，终吉，或从王事，无成。","安享原有的德荫与俸禄，守持正道，虽有危险仍须警惕，最终吉利。有时跟从君王办理政事，不把成就归功于自己。"],["九四","不克讼，复即命渝，安贞吉。","争讼不能获胜，便回头反省自己，改变态度、安于正道，吉利。"],["九五","讼元吉。","争讼得到公正的裁断，大为吉利。"],["上九","或锡之鞶带，终朝三褫之。","即使争讼得胜，获赐象征官爵荣宠的华贵腰带，也可能在一天之内被接连剥夺三次。"]],"m":"争执诉讼，暗藏凶险。宜止争息讼、内省自反，不宜逞强对抗。","f":"中下卦 · 慎争","e":"讼为争执，天水相违。卦辞「中吉，终凶」预示争论可能短期占上风，长期损耗；宜早和解，不宜把争端拖大。","a":"能协商就不对抗，能止损就不缠斗；以事实和规则说话，避免情绪化升级，给彼此留台阶。","r":{"career":["中下卦 · 求事慎争","事业上易有争执和阻力，起头可能有利，拖久则凶。","能和解就和解，不把事闹大。"],"people":["中下卦 · 求人防争","人脉上易因利益起冲突，找中立者调解比硬碰更好。","少树敌，留余地，谈不拢就先停。"],"money":["中下卦 · 求财止损","财运上纠纷多，争利可能得不偿失，宜及时止损。","不贪争来的钱，合同和规则先说清。"],"love":["中下卦 · 姻缘易争","感情上口舌争执多，容易因小事伤感情，宜温和沟通。","就事论事，不翻旧账，先冷静再谈。"],"study":["中下卦 · 学业防争","学习上易有竞争或争执，宜专注自身，少争对错。","复习为主，不与人纠缠。"],"travel":["中下卦 · 出行防讼","出行上易遇纠纷或口舌，注意规则，避免冲突。","留好票据凭证，不争抢。"],"cooperation":["中下卦 · 合作慎约","合作上易有利益分歧，合同先写清，防纠纷。","条款明确，能谈拢再签。"],"decision":["中下卦 · 决策息争","选择上宜选少争议、能止损的方向，不宜赌气。","和解优先，不硬碰。"]},"t":"讼，上刚下险，险而健讼。讼有孚窒，惕中吉，刚来而得中也。终凶；讼不可成也。利见大人；尚中正也。不利涉大川；入于渊也。","dx":"天与水违行，讼；君子以作事谋始。","xs":["不永所事，讼不可长也。虽有小言，其辩明也。","不克讼，归逋，窜也。自下讼上，患至掇也。","食旧德，从上吉也。","复即命，渝安贞；不失也。","讼元吉，以中正也。","以讼受服，亦不足敬也。"],"yx":"","wy":"","jp":"争讼时即使心怀诚信，也会遇到窒碍，必须保持警惕；中途适可而止则吉利，争到最后则凶险。此时宜于请有德行和担当的大人明断，不宜冒险涉越大河。","yp":"","p":"争执生险，作事谋始"},{"o":7,"n":"师","s":"䷆","b":"010000","l":"水","u":"地","j":"贞，丈人，吉无咎。","y":"","L":[["初六","师出以律，否臧凶。","军队出征必须依照严明的纪律行事；如果纪律败坏、治军不善，就会有凶险。"],["九二","在师中吉，无咎，王三锡命。","统率者在军中坐镇指挥，处事持中得当，吉利，没有过失；君王多次颁赐嘉奖和任命。"],["六三","师或舆尸，凶。","军队出征，可能落得载运尸体而归的结局，凶险。"],["六四","师左次，无咎。","军队退后驻扎，不强行冒进，没有过失。"],["六五","田有禽，利执言，无咎。长子帅师，弟子舆尸，贞凶。","田中有禽兽危害庄稼，宜于捕获；敌寇来犯，宜于公开声讨罪状、出兵讨伐，没有过失。由老成持重的长子统率军队，若让少不更事的弟子参与指挥，就会载尸而归，即使守正也凶险。"],["上六","大君有命，开国承家，小人勿用。","君王颁布诏命，论功行赏：有的封为诸侯、建立封国，有的受封为卿大夫、承继家业；但德行浅薄、只计私利的人不可重用。"]],"m":"聚合众人，纪律严明。宜以正合众、谋定后动，慎重决策。","f":"中上卦 · 师出有名","e":"师为兴兵聚众，纪律为重。卦辞「贞，丈人吉」预示以正合众、谋定后动可成；师出无名或用人不当则凶。","a":"大事要名正言顺、规则清晰；先定好负责人和章程再动员，切忌仓促开战或贪功冒进。","r":{"career":["中上卦 · 求事需谋","事业上适合带团队、打硬仗，但必须名正言顺、纪律分明。","先定规矩和负责人，谋定后动。"],"people":["中上卦 · 得人可用","人脉上能聚人，但要选对将领和伙伴，用错人则凶。","识人用人要严格，核心岗位慎选。"],"money":["中上卦 · 求财靠势","财运上可成，但需要组织力和大资源，不宜单打独斗。","找对平台和团队，分利要公平。"],"love":["中上卦 · 姻缘需稳","感情上关系像一场长期经营，需要稳定和责任，不宜儿戏。","认真对待承诺，处理好家人和朋友圈。"],"study":["中上卦 · 学业有师","学习上适合跟着老师系统训练，纪律和计划很重要。","按老师节奏走，严格自律。"],"travel":["中上卦 · 出行结伴","出行上宜结伴或跟团，人多更稳，不宜单独冒险。","找可靠同行者。"],"cooperation":["中上卦 · 合作有章","合作上适合组织化运作，定好领导和规则再行动。","选对负责人，分工明确。"],"decision":["中上卦 · 决策靠谋","选择上宜谋定后动，选有组织、有资源支撑的方向。","先规划再执行，不单打独斗。"]},"t":"师，众也，贞正也，能以众正，可以王矣。刚中而应，行险而顺，以此毒天下，而民从之，吉又何咎矣。","dx":"地中有水，师；君子以容民畜众。","xs":["师出以律，失律凶也。","在师中吉，承天宠也。王三锡命，怀万邦也。","师或舆尸，大无功也。","左次无咎，未失常也。","长子帅师，以中行也。弟子舆尸，使不当也。","大君有命，以正功也。小人勿用，必乱邦也。"],"yx":"","wy":"","jp":"师卦象征军队和战争，用兵必须守持正道，由老成持重、德高望重的长者统率，才会吉利，没有过失。","yp":"","p":"以正合众，容民畜众"},{"o":8,"n":"比","s":"䷇","b":"000010","l":"地","u":"水","j":"吉。原筮元永贞，无咎。不宁方来，后夫凶。","y":"","L":[["初六","有孚，比之，无咎。有孚盈缶，终来有它，吉。","心怀诚信去亲近归附他人，没有过失。诚信充盈，如同瓦器盛得满满当当，最终会带来意外的吉祥。"],["六二","比之自内，贞吉。","发自内心地亲附团结，守持正道就会吉利。"],["六三","比之匪人。","亲近归附了心术不正的人，选错了交往对象，不会有好结果。"],["六四","外比之，贞吉。","向外亲附贤明的人，守持正道就会吉利。"],["九五","显比，王用三驱，失前禽。邑人不诫，吉。","光明正大地亲近团结，就像君王田猎时只从三面驱赶、留出一面生路，放走迎面逃走的禽兽；城邑中的人不必戒惧防备，吉利。"],["上六","比之无首，凶。","想要亲近归附却没有带头的人，不能形成核心，凶险。"]],"m":"亲近依附，结盟互助。宜真诚相待、择善而从，警惕迟滞落单。","f":"上上卦 · 亲附得助","e":"比为亲比依附，水在地上。卦辞「吉，原筮元永贞」预示选对伙伴、真诚结盟，事情会得到助力；迟迟疑疑反而落单。","a":"主动走近值得信赖的人和圈子，先结善缘再谈合作；选择伙伴要看清人品，真诚互信才能长久。","r":{"career":["上上卦 · 求事得助","事业上适合结盟合作，选对伙伴、真诚相处，进展顺利。","主动亲近可靠的人，先建立信任。"],"people":["上上卦 · 人脉吉","人脉上真诚相待可得助力，但选人要看清人品，防攀附错人。","靠近正直靠谱的人，保持真诚。"],"money":["上上卦 · 求财合作","财运上合作生财，互信共赢比单干有利，但要防依赖。","分工明确、账目清楚，不占人便宜。"],"love":["上上卦 · 姻缘吉","感情上彼此依附信任，关系和谐，适合稳定发展。","坦诚相待，不患得患失，也别太黏。"],"study":["上上卦 · 学业得助","学习上易得同学或老师帮助，宜主动交流。","多请教，共建学习圈。"],"travel":["上上卦 · 出行得伴","出行上宜有同伴同行，结伴顺利。","选靠谱旅伴，互相照应。"],"cooperation":["上上卦 · 合作亲和","合作上宜真诚结盟，互相信任，能长久。","选人品好的伙伴，坦诚相处。"],"decision":["上上卦 · 决策亲善","选择上宜选能带来支持和归属的方向，不宜孤军。","靠近可靠的人，共同决定。"]},"t":"比，吉也，比，辅也，下顺从也。原筮元永贞，无咎，以刚中也。不宁方来，上下应也。后夫凶，其道穷也。","dx":"地上有水，比；先王以建万国，亲诸侯。","xs":["比之初六，有它吉也。","比之自内，不自失也。","比之匪人，不亦伤乎！。","外比于贤，以从上也。","显比之吉，位正中也。舍逆取顺，失前禽也。邑人不诫，上使中也。","比之无首，无所终也。"],"yx":"","wy":"","jp":"比卦象征亲近归附，吉利。推原占问，所亲附者若具备大善、恒久、守正的品德，便没有过失；不安宁的各方会前来归附，迟疑落后者则有凶险。","yp":"","p":"亲附得助，择善而从"},{"o":9,"n":"小畜","s":"䷈","b":"111011","l":"天","u":"风","j":"亨。密云不雨，自我西郊。","y":"","L":[["初九","复自道，何其咎，吉。","沿着自己的正道返回，这有什么过失呢？吉利。"],["九二","牵复，吉。","受到同道牵引，一起返回正道，吉利。"],["九三","舆说辐，夫妻反目。","车子的辐条脱落，夫妻二人反目不和。"],["六四","有孚，血去惕出，无咎。","心存诚信，伤害就会离去，忧惧也会消除，不会招致责咎。"],["九五","有孚挛如，富以其邻。","心怀诚信，与人紧密相连，并让邻人也一同富足。"],["上九","既雨既处，尚德载，妇贞厉。月几望，君子征凶。","雨已经下过又停歇，所积蓄的德行已经圆满。妇人若固守不变会有危险；月亮将圆，君子此时出征凶险。"]],"m":"力量尚微，蓄养待发。宜积累克制、小步推进，不宜强力突破。","f":"下下卦 · 蓄而未发","e":"小畜为小有积蓄，云密未雨。卦辞「密云不雨」预示条件尚未齐备，强行突破会受挫，小步积累可慢慢成熟。","a":"以守为主、以蓄为主：管好节奏和资源，先完成小目标；不要因为进展慢就加杠杆或孤注一掷。","r":{"career":["下下卦 · 求事蓄力","事业上力量尚微，密云不雨，时机未到，宜小步积累。","先完成小目标，不强行突破。"],"people":["下下卦 · 求人有限","人脉上帮助有限，不宜把希望全押在他人身上。","自己先立住，再借力。"],"money":["下下卦 · 求财小得","财运上小有积蓄但不足以大动，宜小赚、不宜重注。","量入为出，先保住本金。"],"love":["下下卦 · 姻缘有阻","感情上外部阻力或误会较多，需要耐心化解，勿急进。","多解释多沟通，不给第三者机会。"],"study":["下下卦 · 学业蓄力","学习上力量尚微，宜小步积累，不宜突击。","每天学一点，稳扎稳打。"],"travel":["下下卦 · 出行小阻","出行上小有阻力，宜缓行，不宜长途急行。","留余地，别赶太紧。"],"cooperation":["下下卦 · 合作小成","合作上宜从小项目试起，先验证再扩大。","不一次压太多筹码。"],"decision":["下下卦 · 决策小步","选择上宜选小步可验证的方向，不宜豪赌。","先做小决策，再做大决定。"]},"t":"小畜；柔得位，而上下应之，曰小畜。健而巽，刚中而志行，乃亨。密云不雨，尚往也。自我西郊，施未行也。","dx":"风行天上，小畜；君子以懿文德。","xs":["复自道，其义吉也。","牵复在中，亦不自失也。","夫妻反目，不能正室也。","有孚惕出，上合志也。","有孚挛如，不独富也。","既雨既处，德积载也。君子征凶，有所疑也。"],"yx":"","wy":"","jp":"小畜卦象征小的蓄积与约束，事情能够亨通。浓密的云气从西边郊外升起，却还没有降下雨来。","yp":"","p":"蓄而待发，懿文修德"},{"o":10,"n":"履","s":"䷉","b":"110111","l":"泽","u":"天","j":"履虎尾，不咥人，亨。","y":"","L":[["初九","素履，往无咎。","保持朴素的本色，依照平素的做法行事，前往不会有过失。"],["九二","履道坦坦，幽人贞吉。","行走在平坦宽阔的大道上，安静自守、不慕荣利的人坚持正道，吉利。"],["六三","眇能视，跛能履，履虎尾，咥人，凶。武人为于大君。","独眼却自以为看得清，跛脚却自以为走得稳，这样去踩老虎尾巴，必被咬伤，凶险。刚勇的武人硬要充当大君，同样会招祸。"],["九四","履虎尾，愬愬，终吉。","踩到老虎尾巴，心存恐惧、处处戒慎，最终吉利。"],["九五","夬履，贞厉。","以刚强果断的态度行事，若一味固守这种做法，会有危险。"],["上九","视履考祥，其旋元吉。","回看自己走过的路，考察其中的吉凶得失；如果行事周全妥善，就能大为吉利。"]],"m":"如履虎尾，谨慎而行。宜守礼循分、小心行事，可以化险为夷。","f":"中上卦 · 履险能安","e":"履为践履，如履虎尾。卦辞「履虎尾，不咥人，亨」预示处境有风险，但只要守礼、谨慎、按规矩走，可以化险为夷。","a":"行动前先摸清规则和边界，谨言慎行、量力而行；遇到强势对手时礼让不逞强，稳中求进。","r":{"career":["中上卦 · 求事谨慎","事业上如履虎尾，有风险，但守礼谨慎能化险为夷。","摸清规则、谨言慎行，按规矩走。"],"people":["中上卦 · 求人礼先","人脉上面对强势者或难缠的人，以礼相待、守住分寸可过关。","不逞强，给对方台阶。"],"money":["中上卦 · 求财谨慎","财运上高风险，宜小步试水，不贪不冒进。","看清合同和风险，留好退路。"],"love":["中上卦 · 姻缘细水","感情上需小心翼翼经营，尊重边界，能慢慢稳固。","多体谅，少试探，别踩对方雷区。"],"study":["中上卦 · 学业谨慎","学习上宜谨慎细致，认真审题，防粗心失误。","多检查，按步骤来。"],"travel":["中上卦 · 出行小心","出行上如履薄冰，注意安全，宜守规则。","放慢速度，注意脚下。"],"cooperation":["中上卦 · 合作守礼","合作上面对强势方，宜守礼有分寸，能化险为夷。","不逞强，给对方留余地。"],"decision":["中上卦 · 决策谨慎","选择上风险偏高，宜谨慎评估，选稳妥路径。","列清利弊，不冲动。"]},"t":"履，柔履刚也。说而应乎乾，是以履虎尾，不咥人，亨。刚中正，履帝位而不疚，光明也。","dx":"上天下泽，履；君子以辨上下，定民志。","xs":["素履之往，独行愿也。","幽人贞吉，中不自乱也。","眇能视；不足以有明也。跛能履；不足以与行也，咥人之凶；位不当也。武人为于大君；志刚也。","愬愬终吉，志行也。","夬履贞厉，位正当也。","元吉在上，大有庆也。"],"yx":"","wy":"","jp":"行事如同踩到老虎尾巴，老虎却没有咬人，能够亨通。","yp":"","p":"履虎不咥，守礼慎行"},{"o":11,"n":"泰","s":"䷊","b":"111000","l":"天","u":"地","j":"小往大来，吉亨。","y":"","L":[["初九","拔茅茹，以其汇，征吉。","拔起茅草，根须相互牵连，同类相从；与同伴一起进取，吉利。"],["九二","包荒，用冯河，不遐遗，朋亡，得尚于中行。","胸怀宽广，能包容荒远，也有徒步涉河的胆魄；不遗弃远方之人，不结党营私，就能因合于中道而得到嘉许。"],["九三","无平不陂，无往不复，艰贞无咎。勿恤其孚，于食有福。","没有一块平地会永远平坦而不变成斜坡，也没有只往外走而不返回的事。在艰难中守持正道，就不会有过失；不必忧虑自己的诚信能否被人理解，在衣食上自会有福分。"],["六四","翩翩，不富，以其邻，不戒以孚。","翩然下降，虽不富有，却能得邻人相亲；无须告诫，彼此便以诚信相待。"],["六五","帝乙归妹，以祉元吉。","帝乙嫁出少女，因此获得福泽，大为吉祥。"],["上六","城复于隍，勿用师。自邑告命，贞吝。","城墙倒塌在护城壕里，这时不宜出兵。只应从自己的城邑发布命令；若仍固执不变，会有憾惜。"]],"m":"天地交泰，上下沟通。宜顺势而为、把握通泰之机，同时防盛极转衰。","f":"中中卦 · 通泰防变","e":"泰为天地交泰，上下沟通。卦辞「小往大来，吉亨」预示眼下沟通顺畅、机会增多，是顺势推进的好时候；但盛极则衰，须防变化。","a":"趁窗口期多做实事、广结善缘，同时保留余力；不要因为太顺就放松风控，为可能的转势留后手。","r":{"career":["中中卦 · 求事通泰","事业上沟通顺畅、机会增多，是顺势推进的好时机。","趁窗口期多做实事，同时防盛极转衰。"],"people":["中中卦 · 人脉亨通","人脉上上下沟通顺畅，容易获得支持和合作。","广结善缘，但也要防小人混入。"],"money":["中中卦 · 求财顺遂","财运上行情有利，可适度投入，但忌贪心和放松。","获利时留后手，不做满仓押注。"],"love":["中中卦 · 姻缘美好","感情上关系通泰、彼此融洽，适合推进关系。","趁势表达心意，同时保持独立。"],"study":["中中卦 · 学业通泰","学习上状态通顺，理解力强，适合冲刺。","趁状态好，多解决难点。"],"travel":["中中卦 · 出行顺利","出行上沟通顺畅，适合外出，一路顺遂。","趁势出行，安排好时间。"],"cooperation":["中中卦 · 合作通达","合作上上下沟通顺畅，宜推进，能成。","趁顺风多谈，别拖。"],"decision":["中中卦 · 决策顺势","选择上宜选顺势、向好方向，但防盛极转衰。","选好后尽快落地，留后手。"]},"t":"泰，小往大来，吉亨。则是天地交，而万物通也；上下交，而其志同也。内阳而外阴，内健而外顺，内君子而外小人，君子道长，小人道消也。","dx":"天地交泰，后以财成天地之道，辅相天地之宜，以左右民。","xs":["拔茅征吉，志在外也。","包荒，得尚于中行，以光大也。","无往不复，天地际也。","翩翩不富，皆失实也。不戒以孚，中心愿也。","以祉元吉，中以行愿也。","城复于隍，其命乱也。"],"yx":"","wy":"","jp":"泰卦象征和顺通达：小的离去，大的到来，吉利亨通。","yp":"","p":"天地交泰，上下相通"},{"o":12,"n":"否","s":"䷋","b":"000111","l":"地","u":"天","j":"否之匪人，不利君子贞，大往小来。","y":"","L":[["初六","拔茅茹，以其汇，贞吉亨。","拔起茅草，根须相连，同类相从；坚守正道就会吉利、亨通。"],["六二","包承。小人吉，大人否，亨。","善于包容、顺从，小人借此得到吉利；有德行的贤者不随顺这种风气，虽处闭塞，仍能保持亨通。"],["六三","包羞。","包藏着羞耻，做了不正当的事而问心有愧。"],["九四","有命，无咎，畴离祉。","奉命行事，不会有过失；同类之人都能依附于他，获得福泽。"],["九五","休否，大人吉。其亡其亡，系于苞桑。","能够中止闭塞的局面，有德行的贤者吉利。时时警惕‘快要灭亡了，快要灭亡了’，才能像系在丛生的桑树上一样稳固。"],["上九","倾否，先否后喜。","扭转闭塞的局面；先是闭塞艰难，后来转为欣喜。"]],"m":"闭塞不通，君子藏器。宜守正待时、减少消耗，不强行扩张。","f":"中中卦 · 闭塞守正","e":"否为天地不交，闭塞不通。卦辞「不利君子贞」预示环境受阻、外援难靠，此时宜收缩、守正，不宜强行扩张。","a":"减少消耗、守住底线，把资源握在自己手里；借机修炼内功，等局势松动再行动，不陪小人缠斗。","r":{"career":["中中卦 · 求事受阻","事业上闭塞不通、外援难靠，宜收缩守正，不宜扩张。","减少消耗，守住基本盘。"],"people":["中中卦 · 求人难成","人脉上小人道长，求助不易，宜远离是非、藏器待时。","不陪小人缠斗，保存实力。"],"money":["中中卦 · 求财守","财运上不利，宜守不宜攻，避免逆势投资。","现金为王，不借钱不冒险。"],"love":["中中卦 · 姻缘有阻","感情上阻碍多，沟通不畅，不宜强求，先冷静。","给彼此空间，不逼问不纠缠。"],"study":["中中卦 · 学业受阻","学习上状态闭塞，外援难靠，宜靠自律守住。","减少干扰，专注复习。"],"travel":["中中卦 · 出行不宜","出行上不宜远行或强求，宜推迟，先守。","如非必要，暂缓出发。"],"cooperation":["中中卦 · 合作难通","合作上沟通不畅，不宜强合，先守住自己。","少签承诺，等转机。"],"decision":["中中卦 · 决策守正","选择上宜守不宜攻，选保守方向，减少消耗。","现金和精力都先守住。"]},"t":"否之匪人，不利君子贞。大往小来，则是天地不交，而万物不通也；上下不交，而天下无邦也。内阴而外阳，内柔而外刚，内小人而外君子。小人道长，君子道消也。","dx":"天地不交，否；君子以俭德辟难，不可荣以禄。","xs":["拔茅贞吉，志在君也。","大人否亨，不乱群也。","包羞，位不当也。","有命无咎，志行也。","大人之吉，位正当也。","否终则倾，何可长也。"],"yx":"","wy":"","jp":"闭塞不通，小人得势，不利于君子坚守正道；大的离去，小的到来。","yp":"","p":"天地不交，俭德避难"},{"o":13,"n":"同人","s":"䷌","b":"101111","l":"火","u":"天","j":"同人于野，亨。利涉大川，利君子贞。","y":"","L":[["初九","同人于门，无咎。","在门外就与人和同，没有过失。"],["六二","同人于宗，吝。","只同自己宗族的人团结和同，会有憾惜。"],["九三","伏戎于莽，升其高陵，三岁不兴。","把军队埋伏在草莽之中，又登上高高的山陵窥探；三年都不能发动进攻。"],["九四","乘其墉，弗克攻，吉。","已经登上对方的城墙，却克制住没有进攻，吉利。"],["九五","同人，先号咷而后笑。大师克相遇。","与志同道合的人会合，起先痛哭号啕，后来欢笑；大军克服阻碍，终于会师。"],["上九","同人于郊，无悔。","在郊外与人同心协力，没有悔恨。"]],"m":"与人同心，公开合作。宜以诚信聚合同道，光明正大行事。","f":"中上卦 · 同心可成","e":"同人为与人同心，光明公开。卦辞「同人于野，亨」预示只要把目标公开、与人同心协力，合作会顺利推进。","a":"主动打开局面、寻求同道，公开透明地谈条件；避免私下拉小圈子，坚持以共同目标和规则凝聚人。","r":{"career":["中上卦 · 求事同心","事业上公开合作、同心协力，事情能顺利推进。","打开局面、透明谈条件，凝聚同道。"],"people":["中上卦 · 人脉广","人脉上易结识同道，公开合作比私下小圈子更有力。","多参加公开场合，以共同目标聚人。"],"money":["中上卦 · 求财共赢","财运上合作得利，公平分配、光明正大，能持久。","合同清楚、利益共享，不占便宜。"],"love":["中上卦 · 姻缘同心","感情上彼此投契、公开坦诚，容易走向稳定关系。","真诚交往，公开表态，别搞暧昧。"],"study":["中上卦 · 学业共学","学习上适合结伴共学，公开讨论能提升。","组学习小组，互相监督。"],"travel":["中上卦 · 出行同伴","出行上适合与志同道合的人同行，公开安排。","多人同行，互相照应。"],"cooperation":["中上卦 · 合作同心","合作上同心协力、公开透明，能顺利推进。","共同目标明确，利益说清。"],"decision":["中上卦 · 决策合众","选择上宜选得到众人支持的方向，公开决策。","多听意见，别独断。"]},"t":"同人，柔得位得中，而应乎乾，曰同人。同人曰，同人于野，亨。利涉大川，乾行也。文明以健，中正而应，君子正也。唯君子为能通天下之志。","dx":"天与火，同人；君子以类族辨物。","xs":["出门同人，又谁咎也。","同人于宗，吝道也。","伏戎于莽，敌刚也。三岁不兴，安行也。","乘其墉，义弗克也，其吉，则困而反则也。","同人之先，以中直也。大师相遇，言相克也。","同人于郊，志未得也。"],"yx":"","wy":"","jp":"在宽广的原野上与人和同，亨通。利于涉越大河，也利于君子坚守正道。","yp":"","p":"与人同心，类族辨物"},{"o":14,"n":"大有","s":"䷍","b":"111101","l":"天","u":"火","j":"元亨。","y":"","L":[["初九","无交害，匪咎，艰则无咎。","没有相互交结侵害，本来没有过失；但只有常怀艰难戒惧之心，才不会招致责咎。"],["九二","大车以载，有攸往，无咎。","像大车装载重物一样能够承担重任；有所前往，不会招致责咎。"],["九三","公用亨于天子，小人弗克。","王公能把自己的所有献享于天子，德行浅薄的小人却做不到。"],["九四","匪其彭，无咎。","不炫耀自己的盛大丰足，就不会招致责咎。"],["六五","厥孚交如，威如；吉。","以诚信与上下坦诚相交，同时保持应有的威严，吉利。"],["上九","自天祐之，吉无不利。","得到上天的庇佑，吉利，没有什么不利。"]],"m":"大有收获，丰盛之时。宜谦以自处、公平分配，方能长久。","f":"上上卦 · 丰盛守谦","e":"大有为丰收盛多，火在天上。卦辞「元亨」预示收获丰厚、运势旺盛，但丰盛之后最忌骄奢与分配失衡。","a":"大方分享成果、公平分配，借助盛势推进正事；越是有钱有权越要谦和自律，防止树敌和放松。","r":{"career":["上上卦 · 求事丰盛","事业上成果丰盛、运势旺盛，但盛时最忌骄傲和失衡。","大方分享成果，谦和推进。"],"people":["上上卦 · 人脉贵人","人脉上资源广、助力多，但要分辨真朋友和奉承者。","亲近正直者，防小人拆台。"],"money":["上上卦 · 求财丰盈","财运上收获丰厚，适合扩大成果，但要克制贪欲、合理分配。","见好就收，不因钱多而乱投。"],"love":["上上卦 · 姻缘盛","感情上条件好、机会多，但慎选，别因优越感伤关系。","平等相处，珍惜眼前人。"],"study":["上上卦 · 学业丰盛","学习上状态和资源都充足，宜把握优势。","发挥长处，同时补短板。"],"travel":["上上卦 · 出行大吉","出行上运势丰盛，适合外出，但防张扬。","低调出行，注意安全。"],"cooperation":["上上卦 · 合作丰盈","合作上资源多、机会好，宜共享成果。","公平分利，防骄生变。"],"decision":["上上卦 · 决策持盈","选择上宜选能扩大成果的方向，但防贪。","见好就收，不贪多。"]},"t":"大有，柔得尊位，大中而上下应之，曰大有。其德刚健而文明，应乎天而时行，是以元亨。","dx":"火在天上，大有；君子以遏恶扬善，顺天休命。","xs":["大有初九，无交害也。","大车以载，积中不败也。","公用亨于天子，小人害也。","匪其彭，无咎；明辨晢也。","厥孚交如，信以发志也。威如之吉，易而无备也。","大有上吉，自天祐也。"],"yx":"","wy":"","jp":"拥有盛大丰足的局面，大为亨通。","yp":"","p":"丰盛有获，遏恶扬善"},{"o":15,"n":"谦","s":"䷎","b":"001000","l":"山","u":"地","j":"亨，君子有终。","y":"","L":[["初六","谦谦君子，用涉大川，吉。","一再谦逊的君子，凭这种品德去涉越大河，吉利。"],["六二","鸣谦，贞吉。","谦逊的名声远扬，坚守正道就会吉利。"],["九三","劳谦，君子有终，吉。","勤劳有功而又谦逊的君子，能得到好结局，吉利。"],["六四","无不利，撝谦。","没有什么不利，应当处处发扬谦逊的美德。"],["六五","不富，以其邻，利用侵伐，无不利。","不靠财富也能得到邻人的亲附，利于出兵征伐，没有什么不利。"],["上六","鸣谦，利用行师，征邑国。","谦逊的名声远扬，利于出兵，征讨自己封邑内不服从的人。"]],"m":"谦虚退让，有终有吉。宜放低姿态、持续积累，谦德自能获益。","f":"中中卦 · 谦则受益","e":"谦为地中有山，内高外卑。卦辞「亨，君子有终」预示放低姿态、持续付出，最终会获得尊重与回报。","a":"把功劳归给团队，多补位、少炫耀；谦让不等于软弱，关键事上仍要守住原则和底线。","r":{"career":["中中卦 · 求事谦成","事业上低调积累、谦虚补位，最终会被看见和认可。","把功劳归团队，埋头做事。"],"people":["中中卦 · 人脉善缘","人脉上谦逊招人喜欢，易得长辈和同伴帮助。","多补位少炫耀，真诚待人。"],"money":["中中卦 · 求财渐进","财运上稳中有升，靠勤劳积累，不宜求暴利。","细水长流，不贪快钱。"],"love":["中中卦 · 姻缘谦和","感情上谦和包容易得良缘，关系需要双方共同经营。","放下身段，多付出少计较。"],"study":["中中卦 · 学业谦进","学习上低调踏实，谦逊求教，进步扎实。","不炫耀成绩，继续积累。"],"travel":["中中卦 · 出行谦和","出行上宜谦和守礼，容易遇贵人相助。","低调出行，与人为善。"],"cooperation":["中中卦 · 合作谦成","合作上谦让补位易得信任，能长远。","把功劳让出去，赢得伙伴。"],"decision":["中中卦 · 决策谦慎","选择上宜选低调积累型方向，不宜求轰动。","埋头做事，不求快。"]},"t":"谦，亨，天道下济而光明，地道卑而上行。天道亏盈而益谦，地道变盈而流谦，鬼神害盈而福谦，人道恶盈而好谦。谦尊而光，卑而不可逾，君子之终也。","dx":"地中有山，谦；君子以裒多益寡，称物平施。","xs":["谦谦君子，卑以自牧也。","鸣谦贞吉，中心得也。","劳谦君子，万民服也。","无不利，撝谦；不违则也。","利用侵伐，征不服也。","鸣谦，志未得也。可用行师，征邑国也。"],"yx":"","wy":"","jp":"谦卦象征谦逊：亨通，君子能坚持到底，得到好结局。","yp":"","p":"谦退自守，裒多益寡"},{"o":16,"n":"豫","s":"䷏","b":"000100","l":"地","u":"雷","j":"利建侯，行师。","y":"","L":[["初六","鸣豫，凶。","因安乐而自鸣得意、张扬享乐，凶险。"],["六二","介于石，不终日，贞吉。","操守坚定得像磐石，遇事能迅速决断，不拖延时日；坚守正道，吉利。"],["六三","盱豫，悔。迟有悔。","仰视逢迎以求得享乐，会感到悔恨；若还迟迟不改，更会悔恨。"],["九四","由豫，大有得。勿疑。朋盍簪。","众人依靠他而获得安乐，他会大有所得。不要疑虑，朋友们会像簪子束发一样聚拢到他身边。"],["六五","贞疾，恒不死。","患有久治不愈的疾病，却一直不会死去。"],["上六","冥豫，成有渝，无咎。","沉溺于享乐到了昏昧不醒的地步，局面已经形成；若能及时醒悟、加以改变，就不会有过失。"]],"m":"和乐预备，众心归附。宜顺势而为、提前准备，防耽于安乐。","f":"中中卦 · 乐中有备","e":"豫为和乐预备，雷出地上。卦辞「利建侯行师」预示人心归附、气氛有利，但也容易耽于安乐而松懈。","a":"趁氛围好时把计划和制度建起来，别只享受当下；提前准备应对变化，乐不忘忧。","r":{"career":["中中卦 · 求事顺遂","事业上气氛有利、人心归附，顺势推进可成，但防松懈。","趁热打铁建制度，乐不忘忧。"],"people":["中中卦 · 人脉和","人脉上众心所向，容易得到支持，但勿沉迷热闹。","借势聚人，也留清醒判断。"],"money":["中中卦 · 求财顺","财运上时运已到，可大胆行动，但忌享乐误事。","该出手就出手，赚到及时落袋。"],"love":["中中卦 · 姻缘和乐","感情上彼此和乐、发展顺利，但不可玩弄感情。","认真对待，别因顺利而轻慢。"],"study":["中中卦 · 学业顺遂","学习上状态好、氛围佳，宜顺势推进。","趁热打铁，别放松。"],"travel":["中中卦 · 出行和乐","出行上宜结伴享乐，心情愉快，但防耽误正事。","玩有度，行程留缓冲。"],"cooperation":["中中卦 · 合作和乐","合作上气氛融洽、人心归附，宜推进。","趁势立规矩，防松垮。"],"decision":["中中卦 · 决策趁势","选择上宜顺势而为，把握时机，忌耽于安乐。","决定了就行动，别拖延。"]},"t":"豫，刚应而志行，顺以动，豫。豫，顺以动，故天地如之，而况建侯行师乎？天地以顺动，故日月不过，而四时不忒；圣人以顺动，则刑罚清而民服。豫之时义大矣哉！","dx":"雷出地奋，豫。先王以作乐崇德，殷荐之上帝，以配祖考。","xs":["初六鸣豫，志穷凶也。","不终日，贞吉；以中正也。","盱豫有悔，位不当也。","由豫，大有得；志大行也。","六五贞疾，乘刚也。恒不死，中未亡也。","冥豫在上，何可长也。"],"yx":"","wy":"","jp":"豫卦象征安乐和顺，利于分封诸侯、出兵行军。","yp":"","p":"和乐有备，作乐崇德"},{"o":17,"n":"随","s":"䷐","b":"100110","l":"雷","u":"泽","j":"元亨利贞，无咎。","y":"","L":[["初九","官有渝，贞吉。出门交有功。","所主守的事务发生变动，坚守正道就吉祥；走出家门与人交往，能够取得成效。"],["六二","系小子，失丈夫。","一心系恋年幼的小子，就会失去成年的男子；选择了次要的，便失去了重要的。"],["六三","系丈夫，失小子。随有求得，利居贞。","牵系成年的男子，就会失去年幼的小子；随从他人而有所求，能够如愿，利于安守正道。"],["九四","随有获，贞凶。有孚在道，以明，何咎。","跟随他人而有所收获，即使守持正道也有凶险；若心存诚信，行事合于正道而光明磊落，又有什么过失呢？"],["九五","孚于嘉，吉。","对美善的人与事怀有诚信，吉祥。"],["上六","拘系之，乃从维之。王用亨于西山。","把追随者拘禁起来，又用绳索牢牢拴住；君王因此在西山举行祭祀。"]],"m":"随顺时势，择善而从。宜随机应变、跟对方向，勿无原则随波逐流。","f":"中中卦 · 随势择善","e":"随为随时变通，泽中有雷。卦辞「元亨利贞，无咎」预示顺应大势、选对方向会顺利，但随波逐流则失自我。","a":"跟对人、跟对势，但先确认方向是否符合原则；保持灵活，同时守住自己的判断，不为迎合而盲从。","r":{"career":["中中卦 · 求事随势","事业上随顺时势、选对方向会顺利，但勿随波逐流。","跟对人跟对势，守住原则。"],"people":["中中卦 · 人脉随缘","人脉上人际关系好，易得长辈器重和贵人提携。","保持谦和，但别趋炎附势。"],"money":["中中卦 · 求财合作","财运上合作顺利，能达预期，但须看清方向和伙伴。","跟对项目，不盲目跟风。"],"love":["中中卦 · 姻缘随缘","感情上两情相悦可成，但别沉迷情爱耽误正事。","顺其自然，也保持自我。"],"study":["中中卦 · 学业随师","学习上适合跟随老师或模板，顺势而为。","选对方法跟到底。"],"travel":["中中卦 · 出行随缘","出行上随机应变，跟对行程可顺利。","灵活调整，不固执。"],"cooperation":["中中卦 · 合作随和","合作上宜随和灵活，但守住原则。","跟对人，别盲目跟风。"],"decision":["中中卦 · 决策随势","选择上宜顺应大势，选当前阻力最小的方向。","先跟对，再谈自我。"]},"t":"随，刚来而下柔，动而说，随。大亨贞，无咎，而天下随时，随之时义大矣哉！","dx":"泽中有雷，随；君子以向晦入宴息。","xs":["官有渝，从正吉也。出门交有功，不失也。","系小子，弗兼与也。","系丈夫，志舍下也。","随有获，其义凶也。有孚在道，明功也。","孚于嘉，吉；位正中也。","拘系之，上穷也。"],"yx":"","wy":"","jp":"随顺时势、与人相随，大为亨通；利于守持正道，这样就不会招致责咎。","yp":"","p":"随顺时势，择善而从"},{"o":18,"n":"蛊","s":"䷑","b":"011001","l":"风","u":"山","j":"元亨，利涉大川。先甲三日，后甲三日。","y":"","L":[["初六","干父之蛊，有子，考无咎，厉终吉。","整治父辈留下的积弊；有能担当的儿子，先父便可免于责咎。过程中虽有危险，最终吉祥。"],["九二","干母之蛊，不可贞。","整治母辈留下的积弊，不可一味固执，应当委婉行事。"],["九三","干父之蛊，小有悔，无大咎。","整治父辈留下的积弊，虽稍有困厄懊悔，却没有大的过失。"],["六四","裕父之蛊，往见吝。","对父辈留下的积弊一味宽容拖延，照此下去，会遇到困窘和憾惜。"],["六五","干父之蛊，用誉。","整治父辈留下的积弊，因此赢得赞誉。"],["上九","不事王侯，高尚其事。","不侍奉王侯，以保持高洁的志行为自己的追求。"]],"m":"积弊已深，需要整顿。宜治乱反正、革除旧弊，担当修复责任。","f":"中中卦 · 整旧除弊","e":"蛊为积弊已深，山下有风。卦辞「元亨，利涉大川」预示问题虽多，整顿修复后反而有大的发展空间。","a":"先盘点旧问题、正视责任，再动手清理；修复要彻底，不要只做表面文章，必要时敢于断舍离。","r":{"career":["中中卦 · 求事整旧","事业上积弊已深，需要整顿修复，处理后反而有发展空间。","先清理旧问题，再谋新局。"],"people":["中中卦 · 求人修复","人脉上旧关系有裂痕，宜主动修复、担起责任。","坦诚沟通，该道歉道歉。"],"money":["中中卦 · 求财转机","财运上老问题拖累，需止损换思路，另找出路。","不恋旧模式，及时转型。"],"love":["中中卦 · 姻缘修复","感情上旧有问题需要一起面对，修复后能更稳固。","正视矛盾，共同解决，不逃避。"],"study":["中中卦 · 学业整旧","学习上旧知识有漏洞，宜补漏纠错再前进。","先清理薄弱点，再学新的。"],"travel":["中中卦 · 出行修整","出行上先解决旧问题或安排漏洞，再出发。","检查行程和装备。"],"cooperation":["中中卦 · 合作修复","合作上旧账未清，宜修复信任再谈新合作。","先解决遗留问题。"],"decision":["中中卦 · 决策治乱","选择上宜选能解决旧问题的方向，整顿后前进。","先治本，再扩张。"]},"t":"蛊，刚上而柔下，巽而止，蛊。蛊，元亨，而天下治也。利涉大川，往有事也。先甲三日，后甲三日，终则有始，天行也。","dx":"山下有风，蛊；君子以振民育德。","xs":["干父之蛊，意承考也。","干母之蛊，得中道也。","干父之蛊，终无咎也。","裕父之蛊，往未得也。","干父用誉；承以德也。","不事王侯，志可则也。"],"yx":"","wy":"","jp":"整治积弊，大为亨通，利于渡过大河；在甲日之前三天要预先筹划，在甲日之后三天要审慎检视。","yp":"","p":"治乱除弊，振民育德"},{"o":19,"n":"临","s":"䷒","b":"110000","l":"泽","u":"地","j":"元，亨，利，贞。至于八月有凶。","y":"","L":[["初九","咸临，贞吉。","以真诚感化他人来居上临下，坚守正道就吉祥。"],["九二","咸临，吉无不利。","以真诚感化他人来居上临下，吉祥，没有什么不利。"],["六三","甘临，无攸利。既忧之，无咎。","用甜言蜜语取悦他人来居上临下，没有什么好处；若能为此忧惧警醒并加以改正，就不会招致责咎。"],["六四","至临，无咎。","以至诚之心亲自到场临事，没有过失。"],["六五","知临，大君之宜，吉。","以明智通达的方式居上临下，这是大君所适宜的做法，吉祥。"],["上六","敦临，吉无咎。","以敦厚诚恳的态度居上临下，吉祥，没有过失。"]],"m":"临近上位，亲临其事。宜积极督导、恩威并施，把握向上的时机。","f":"中上卦 · 临事而上","e":"临为临近上位，泽上有地。卦辞「元亨利贞，至于八月有凶」预示上升势头不错，宜积极督导；但好景未必长，须防后势回落。","a":"把握上升期，亲自跟进、恩威并施；同时做长期打算，避免只看眼前成绩而在后期栽跟头。","r":{"career":["中上卦 · 求事上升","事业上临近上位、势头不错，宜积极督导，但好景须防回落。","把握上升期，做长期打算。"],"people":["中上卦 · 人脉上位","人脉上易接近重要人物，宜诚信立威、恩威并施。","提升威望，同时留后路。"],"money":["中上卦 · 求财旺","财运上行情好，可积极布局，但防后期回落。","趁势落袋，预留缓冲。"],"love":["中上卦 · 姻缘可成","感情上进展顺利，宜加快推进，以诚相待。","趁热打铁，同时认真负责。"],"study":["中上卦 · 学业上升","学习上状态向上，临近考试或成果，宜积极冲刺。","抓住上升期，别松懈。"],"travel":["中上卦 · 出行宜行","出行上时机好，宜出行，但防后期回落。","早去早回，预留时间。"],"cooperation":["中上卦 · 合作上位","合作上宜主动推进、争取主导，但留后路。","趁机谈成，防变卦。"],"decision":["中上卦 · 决策向前","选择上宜选上升方向，积极行动，防盲目乐观。","向前一步，同时留退路。"]},"t":"临，刚浸而长。说而顺，刚中而应，大亨以正，天之道也。至于八月有凶，消不久也。","dx":"泽上有地，临；君子以教思无穷，容保民无疆。","xs":["咸临贞吉，志行正也。","咸临，吉无不利；未顺命也。","甘临，位不当也。既忧之，咎不长也。","至临无咎，位当也。","大君之宜，行中之谓也。","敦临之吉，志在内也。"],"yx":"","wy":"","jp":"居高临下、以德临民，大为亨通，利于守持正道；但盛势难以久保，到了八月会有凶险。","yp":"","p":"亲临督导，教思无穷"},{"o":20,"n":"观","s":"䷓","b":"000011","l":"地","u":"风","j":"盥而不荐，有孚颙若。","y":"","L":[["初六","童观，小人无咎，君子吝。","像孩童一样只看表面、见识浅陋，对德行浅薄的人不算过失，对有修养的君子却是憾惜。"],["六二","窥观，利女贞。","从门缝里向外窥看，视野狭窄；这种居内自守的情形，利于女子守持正道。"],["六三","观我生，进退。","省察自己的品行与作为，据此决定该进取还是退守。"],["六四","观国之光，利用宾于王。","观察国家的礼乐政教与光明气象，利于入朝成为君王的贵宾，施展才德。"],["九五","观我生，君子无咎。","省察自己的德行作为及其在百姓身上的影响，君子能这样反躬自省，就不会有过失。"],["上九","观其生，君子无咎。","观察他人的德行与作为，并引为借鉴；君子能这样警醒自持，就不会有过失。"]],"m":"观察省视，以观风向。宜冷静观察、修身示人，先看清再行动。","f":"中上卦 · 先观后动","e":"观为观察省视，风行地上。卦辞「观盥而不荐」预示先看清形势、修身示人，事情自然有人跟随；不急于表态。","a":"多观察、多调研，先把自己做正；重要决定放一放，等风向和证据都清楚再行动。","r":{"career":["中上卦 · 求事先观","事业上先观察、再行动，看清形势和人心再决定。","多调研，不急于表态。"],"people":["中上卦 · 求人观察","人脉上先观察对方人品和关系，不宜轻信。","多看多听，再决定深交。"],"money":["中上卦 · 求财观望","财运上市场不明，宜观望、做好退守准备。","不追热点，先看清再进场。"],"love":["中上卦 · 姻缘考验","感情上需经受考验，从长计议，不宜仓促。","多观察细节，时间会告诉你答案。"],"study":["中上卦 · 学业先观","学习上先看题型或方法，再下手，不宜盲做。","多观察，先摸清套路。"],"travel":["中上卦 · 出行观望","出行上宜先看清天气或路线，再出发。","信息确认后再走。"],"cooperation":["中上卦 · 合作观察","合作上先观察对方和局势，不宜急于承诺。","多看多听，再决定。"],"decision":["中上卦 · 决策观察","选择上宜先观察再决定，不急表态。","多收集信息，等清晰。"]},"t":"大观在上，顺而巽，中正以观天下。观，盥而不荐，有孚颙若，下观而化也。观天之神道，而四时不忒，圣人以神道设教，而天下服矣。","dx":"风行地上，观；先王以省方，观民设教。","xs":["初六童观，小人道也。","窥观女贞，亦可丑也。","观我生，进退；未失道也。","观国之光，尚宾也。","观我生，观民也。","观其生，志未平也。"],"yx":"","wy":"","jp":"如同祭祀时洗手洁净而尚未献上祭品，心中充满诚信，仪容庄重恭敬，令人仰望。","yp":"","p":"观风省俗，观民设教"},{"o":21,"n":"噬嗑","s":"䷔","b":"100101","l":"雷","u":"火","j":"亨。利用狱。","y":"","L":[["初九","屦校灭趾，无咎。","脚上戴着刑具，刑具遮没了脚趾；这是小惩大诫，不会招致大的过失。"],["六二","噬肤灭鼻，无咎。","惩治罪犯如同咬食细软的肉，容易深入，甚至把鼻子都埋没了；用刑虽稍嫌过深，却没有过失。"],["六三","噬腊肉，遇毒；小吝，无咎。","咬食干硬的腊肉，遇到毒味；虽小有憾惜、处境不顺，却没有大的过失。"],["九四","噬干胏，得金矢，利艰贞，吉。","咬食带骨的干肉，得到一枚金属箭头；利于在艰难中守持正道，吉祥。"],["六五","噬干肉，得黄金，贞厉，无咎。","咬食干肉，得到黄金；坚守正道而警惕危险，便没有过失。"],["上九","何校灭耳，凶。","肩上扛着沉重的木枷，枷锁遮没耳朵；这是重罪受刑的凶险之象。"]],"m":"咬合除障，明断是非。宜果断处理障碍、破除梗阻，依法依理行事。","f":"上上卦 · 果断除障","e":"噬嗑为咬合除障，火雷相合。卦辞「亨，利用狱」预示遇到梗阻需果断处理，把障碍咬碎，事情就能通。","a":"对阻碍和问题要快刀斩乱麻，按规则、有依据地处理；不回避冲突，但也不滥用强硬。","r":{"career":["上上卦 · 求事除障","事业上有梗阻要果断处理，把障碍咬碎，事情能通。","快刀斩乱麻，依法依理。"],"people":["上上卦 · 求人明断","人脉上可能遇到难缠的人或纠纷，需明辨是非、果断处理。","有据有节，不回避冲突。"],"money":["上上卦 · 求财破局","财运上先除障碍再谈收益，处理坏账或纠纷后可回稳。","清理烂账，不姑息。"],"love":["上上卦 · 姻缘磨合","感情上会有摩擦，需要把问题说开，磨合后更稳。","坦诚解决矛盾，别积怨。"],"study":["上上卦 · 学业破难","学习上遇到难点要硬啃，突破后进步大。","专攻难题，不留死角。"],"travel":["上上卦 · 出行除障","出行上可能有阻碍，果断处理，能顺利成行。","提前清障，不拖延。"],"cooperation":["上上卦 · 合作破阻","合作上障碍要当面说清，果断解决。","不回避矛盾，依法依理。"],"decision":["上上卦 · 决策果断","选择上宜果断排除障碍，选清楚的方向。","快刀斩乱麻。"]},"t":"颐中有物，曰噬嗑，噬嗑而亨。刚柔分，动而明，雷电合而章。柔得中而上行，虽不当位，利用狱也。","dx":"雷电噬嗑；先王以明罚敕法。","xs":["屦校灭趾，不行也。","噬肤灭鼻，乘刚也。","遇毒，位不当也。","利艰贞吉，未光也。","贞厉无咎，得当也。","何校灭耳，聪不明也。"],"yx":"","wy":"","jp":"咬断口中的阻隔，使上下咬合而畅通，亨通；利于审理案件、施行刑罚。","yp":"","p":"除障明断，明罚敕法"},{"o":22,"n":"贲","s":"䷕","b":"101001","l":"火","u":"山","j":"亨。小利有攸往。","y":"","L":[["初九","贲其趾，舍车而徒。","修饰自己的脚趾，宁可舍弃车乘而步行；喻指不慕安逸，注重自身行止的合宜。"],["六二","贲其须。","修饰自己的胡须；胡须依附面部而显其美，喻指外在文饰须依托于根本，不能孤立自饰。"],["九三","贲如濡如，永贞吉。","文饰得光润华美，若能长久守持正道，就吉祥。"],["六四","贲如皤如，白马翰如，匪寇婚媾。","文饰得洁白素雅，一匹白马疾驰而来；来者并非强寇，而是前来求婚结亲的人。"],["六五","贲于丘园，束帛戋戋，吝，终吉。","装点山丘园圃，所用的成束丝帛微薄稀少；起初虽显吝啬、令人憾惜，最终吉祥。"],["上九","白贲，无咎。","以素白为饰，不事雕琢，返归质朴自然，没有过失。"]],"m":"文饰美化，锦上添花。宜适度修饰、内外兼修，勿舍本逐末。","f":"中上卦 · 文饰适度","e":"贲为文饰美化，山下有火。卦辞「亨，小利有攸往」预示修饰得体、内外配合则有利；只重表面会失根本。","a":"该包装时包装，但核心要真实扎实；投资学习、形象和沟通之前，先确认底子够不够硬。","r":{"career":["中上卦 · 求事文饰","事业上适度包装、内外兼修有利，但别只做表面功夫。","先扎实内核，再谈形象。"],"people":["中上卦 · 求人注重","人脉上第一印象重要，但要看内在，勿被表象迷惑。","看人看本质，不只看外表。"],"money":["中上卦 · 求财小利","财运上小利可得，宜重视实质价值，避免虚高泡沫。","不买虚名，投资实在资产。"],"love":["中上卦 · 姻缘饰面","感情上容易被外表吸引，需看重内在，慎重选择。","专一真诚，勿三心二意。"],"study":["中上卦 · 学业重实","学习上别只看表面，重视理解和实质。","多问为什么，不背套路。"],"travel":["中上卦 · 出行观景","出行上适合观光体验，但别只重打卡。","准备充分，体验真实。"],"cooperation":["中上卦 · 合作看质","合作上别被包装迷惑，看重实际能力。","看人看事看本质。"],"decision":["中上卦 · 决策去饰","选择上宜去掉浮华，选实质价值高的方向。","不追虚名，看实在回报。"]},"t":"贲，亨；柔来而文刚，故亨。分刚上而文柔，故小利有攸往。天文也；文明以止，人文也。观乎天文，以察时变；观乎人文，以化成天下。","dx":"山下有火，贲；君子以明庶政，无敢折狱。","xs":["舍车而徒，义弗乘也。","贲其须，与上兴也。","永贞之吉，终莫之陵也。","六四，当位疑也。匪寇婚媾，终无尤也。","六五之吉，有喜也。","白贲无咎，上得志也。"],"yx":"","wy":"","jp":"文饰合宜，亨通；在小事上利于有所前往。","yp":"","p":"文饰有度，明庶修文"},{"o":23,"n":"剥","s":"䷖","b":"000001","l":"地","u":"山","j":"不利有攸往。","y":"","L":[["初六","剥床以足，蔑贞凶。","剥蚀床铺，先从床脚开始；守正之道被蔑弃，凶险。"],["六二","剥床以辨，蔑贞凶。","剥蚀床铺，已从床脚蔓延到床框；守正之道被蔑弃，凶险。"],["六三","剥之，无咎。","身处剥落衰败的时势，却能远离邪恶、不同流合污，因此没有过失。"],["六四","剥床以肤，凶。","剥蚀床铺，已到床面，灾祸逼近人的肌肤，凶险。"],["六五","贯鱼，以宫人宠，无不利。","像成串的鱼一样依次排列，像宫人受宠那样有序地承受恩泽，没有什么不利。"],["上九","硕果不食，君子得舆，小人剥庐。","硕大的果实未被吃掉，留存生机；君子得到车乘、受到众人拥戴，小人却失去安身的房舍。"]],"m":"剥落侵蚀，小人道长。宜止损守静、保存实力，静待转机。","f":"中下卦 · 剥极待复","e":"剥为剥落侵蚀，山附于地。卦辞「不利有攸往」预示趋势正在剥落，硬闯不利，宜止损静守，等待一阳来复。","a":"停止加注，及时止损，保存实力；减少对抗，把核心资源护住，耐心等转机而不是逆势强撑。","r":{"career":["中下卦 · 求事止损","事业上趋势剥落，硬闯不利，宜止损静守、保存实力。","停止加注，护住核心。"],"people":["中下卦 · 求人防损","人脉上易遇小人或损耗，远离是非，静待转机。","减少社交消耗，防背后中伤。"],"money":["中下卦 · 求财守本","财运上不利，宜守住本金，不孤注一掷。","清仓止损，等底部信号。"],"love":["中下卦 · 姻缘守静","感情上关系有剥落之象，不宜强求，先冷静观察。","保护好自己，不硬撑关系。"],"study":["中下卦 · 学业止损","学习上状态在滑落，宜止损，先稳住基础。","减少无效学习，先补核心。"],"travel":["中下卦 · 出行宜停","出行上不宜远行，宜暂停或缩短行程。","如非必要，改期。"],"cooperation":["中下卦 · 合作止损","合作上趋势不利，宜及时止损，不恋战。","撤出损耗，保资源。"],"decision":["中下卦 · 决策守静","选择上宜守不宜进，先保存实力。","不做大决定，等转机。"]},"t":"剥，剥也，柔变刚也。不利有攸往，小人长也。顺而止之，观象也。君子尚消息盈虚，天行也。","dx":"山附于地，剥；上以厚下，安宅。","xs":["剥床以足，以灭下也。","剥床以辨，未有与也。","剥之无咎，失上下也。","剥床以肤，切近灾也。","以宫人宠，终无尤也。","君子得舆，民所载也。小人剥庐，终不可用也。"],"yx":"","wy":"","jp":"剥落衰败的形势，不利于有所前往。","yp":"","p":"止损守静，厚下安宅"},{"o":24,"n":"复","s":"䷗","b":"100000","l":"雷","u":"地","j":"亨。出入无疾，朋来无咎。反复其道，七日来复，利有攸往。","y":"","L":[["初九","不远复，无祗悔，元吉。","偏失不远就回复正道，不至于留下大的懊悔，大为吉祥。"],["六二","休复，吉。","怀着美善之心回复正道，吉祥。"],["六三","频复，厉无咎。","屡次偏离又屡次回复正道，虽有危险，却没有大的过失。"],["六四","中行独复。","身处众人之中，却能独自回复正道，不随波逐流。"],["六五","敦复，无悔。","以敦厚诚恳的态度回复正道，不会有懊悔。"],["上六","迷复，凶，有灾眚。用行师，终有大败，以其国君，凶；至于十年，不克征。","迷失而不能回复正道，凶险，会有灾祸。若在这种情况下出兵作战，最终会遭遇大败，连国君也受牵连而凶险，甚至十年都不能再兴兵征伐。"]],"m":"一阳来复，生机回归。宜修正错误、重新出发，把握回升时机。","f":"中中卦 · 一阳来复","e":"复为回复生机，雷在地中。卦辞「反复其道，七日来复，利有攸往」预示转机已现，修正方向后可以重新出发。","a":"认错改错，轻装重启；抓住回暖窗口，从小的正循环做起，别急着一次翻本。","r":{"career":["中中卦 · 求事复起","事业上转机已现，修正方向后可重新出发。","认错改错，轻装重启。"],"people":["中中卦 · 人脉回暖","人脉上旧关系有修复机会，主动联系可回暖。","放下成见，真诚重连。"],"money":["中中卦 · 求财回暖","财运上底部回升，可小步进场，勿急于翻本。","先小仓位试水，稳中回血。"],"love":["中中卦 · 姻缘复合","感情上有重新开始的可能，宜冷静考虑后再行动。","若决定复合，就拿出诚意。"],"study":["中中卦 · 学业回升","学习上状态开始恢复，修正方法后能重上轨道。","补错题，重新出发。"],"travel":["中中卦 · 出行回暖","出行上转机出现，适合重新安排出行。","小步尝试，再扩大。"],"cooperation":["中中卦 · 合作复合","合作上旧关系可修复，宜重新建立信任。","放下成见，再谈。"],"decision":["中中卦 · 决策重启","选择上宜选重新开始、修正后的方向。","认错改错，轻装上路。"]},"t":"复亨；刚反，动而以顺行，是以出入无疾，朋来无咎。反复其道，七日来复，天行也。利有攸往，刚长也。复其见天地之心乎？","dx":"雷在地中，复；先王以至日闭关，商旅不行，后不省方。","xs":["不远之复，以修身也。","休复之吉，以下仁也。","频复之厉，义无咎也。","中行独复，以从道也。","敦复无悔，中以自考也。","迷复之凶，反君道也。"],"yx":"","wy":"","jp":"回复正道，亨通；出入没有病患，朋友到来也没有过失。往复循环自有其道，经过七日便回归，利于有所前往。","yp":"","p":"一阳来复，改过迁善"},{"o":25,"n":"无妄","s":"䷘","b":"100111","l":"雷","u":"天","j":"元亨，利贞。其匪正有眚，不利有攸往。","y":"","L":[["初九","无妄，往吉。","不存妄念，不轻举妄动，本着真诚正道前行，吉祥。"],["六二","不耕获，不菑畬，则利有攸往。","不为求得收获而耕种，不为得到熟田而开荒；只是顺应时势、尽好本分，不抱功利的期待，这样就利于有所前往。"],["六三","无妄之灾，或系之牛，行人之得，邑人之灾。","没有妄为，却遭遇飞来横祸：有人把牛拴在路边，被过路人牵走，本乡的人反而因此蒙受灾祸。"],["九四","可贞，无咎。","能够坚守正道、安守本分，就不会招致过失。"],["九五","无妄之疾，勿药有喜。","没有妄为却生了病，不必胡乱用药，顺其自然调养，自会好转而有喜事。"],["上九","无妄，行有眚，无攸利。","即使不存妄念，此时贸然行动也会招来灾祸，得不到任何好处。"]],"m":"不妄为，顺乎天道。宜守正务实、避免侥幸，行正道则吉。","f":"下下卦 · 守正免咎","e":"无妄为不妄为，天雷相随。卦辞「元亨利贞，其匪正有眚」预示走正道、按规律办事才能吉；心存侥幸则会有意外灾。","a":"只做该做、能做的事，不赌运气、不搞投机；流程和合规先确认好，再谈效率和速度。","r":{"career":["下下卦 · 求事守正","事业上走正道、按规律办事才能吉，侥幸会生意外。","合规为先，不赌运气。"],"people":["下下卦 · 求人防诈","人脉上防意外和欺诈，不宜轻信来历不明的机会。","核实信息，不占便宜。"],"money":["下下卦 · 求财正道","财运上不投机、不贪暴利，踏实经营可成。","只做正现金流，拒绝诱惑。"],"love":["下下卦 · 姻缘真诚","感情上以诚相待、顺其自然，不宜急于求成。","不套路、不轻率，水到渠成。"],"study":["下下卦 · 学业守正","学习上按部就班、诚实应考，不投机。","合规复习，不存侥幸。"],"travel":["下下卦 · 出行守规","出行上按规则走，防意外，不闯不抢。","遵守交规，留好证件。"],"cooperation":["下下卦 · 合作守诚","合作上真诚务实，不画大饼，能成。","合同和承诺都落实。"],"decision":["下下卦 · 决策守正","选择上宜选正路，不赌运气。","只做能确定的事。"]},"t":"无妄，刚自外来，而为主于内。动而健，刚中而应，大亨以正，天之命也。其匪正有眚，不利有攸往。无妄之往，何之矣？天命不祐，行矣哉？","dx":"天下雷行，物与无妄；先王以茂对时，育万物。","xs":["无妄之往，得志也。","不耕获，未富也。","行人得牛，邑人灾也。","可贞无咎，固有之也。","无妄之药，不可试也。","无妄之行，穷之灾也。"],"yx":"","wy":"","jp":"不妄为、不背离正理，就能大为亨通，利于守持正道。若心术不正、行事不合正道，就会招来灾祸，这时不宜贸然前行。","yp":"","p":"守正务实，育物对时"},{"o":26,"n":"大畜","s":"䷙","b":"111001","l":"天","u":"山","j":"利贞，不家食吉，利涉大川。","y":"","L":[["初九","有厉利已。","前方有危险，宁可停下脚步、暂停前进，这样才有利。"],["九二","舆说輹。","车厢与车轴的缚木脱落，车子无法行进；此时应暂且停下，不宜勉强向前。"],["九三","良马逐，利艰贞。曰闲舆卫，利有攸往。","骏马相互追逐奔驰，利于在艰难中守持正道。平日要熟练演习驾车和护卫的本领，准备充分后，利于有所前往。"],["六四","童牛之牿，元吉。","在小牛刚长出角时，就为它套上防止顶人的横木；及早约束、防患于未然，大为吉祥。"],["六五","豮豕之牙，吉。","阉割过的猪虽然还有牙齿，却已不再凶猛伤人；从根本上去除祸患的源头，吉祥。"],["上九","何天之衢，亨。","积蓄已足，如同踏上上天赐予的四通八达大道，畅通无阻，亨通顺利。"]],"m":"大为蓄积，厚积薄发。宜积蓄实力、修养德行，待机而行。","f":"中上卦 · 厚积薄发","e":"大畜为大为蓄积，山中有天。卦辞「利贞」预示目前是蓄力阶段，积累越厚，未来可动用的力量越大。","a":"把时间和资源投到学习、体系、人才上，先修内功；蓄足之后再启动大项目，不要过早消耗底牌。","r":{"career":["中上卦 · 求事蓄积","事业上宜厚积薄发，积蓄实力、修养德行，待机而行。","先修内功，再启动大项目。"],"people":["中上卦 · 人脉学贤","人脉上多向前辈贤者学习，积累资源和口碑。","请教高人，沉淀关系。"],"money":["中上卦 · 求财厚积","财运上适合储蓄和长期投资，勿投机取巧。","积累本金，等待大机会。"],"love":["中上卦 · 姻缘蓄养","感情上先提升自己、打好基础，适合长期发展。","不急于表白，先建立信任。"],"study":["中上卦 · 学业厚积","学习上适合长期积累，厚积薄发，不急。","先打深基础，再谈高分。"],"travel":["中上卦 · 出行蓄备","出行上准备越足越好，备好物资再出发。","慢准备，稳出行。"],"cooperation":["中上卦 · 合作蓄势","合作上宜先积累实力和信任，再谈大合作。","前期多投入，后期见效。"],"decision":["中上卦 · 决策蓄力","选择上宜选能长期积累的方向，不急于见结果。","耐心布局，等大机会。"]},"t":"大畜，刚健笃实辉光，日新其德，刚上而尚贤。能止健，大正也。不家食吉，养贤也。利涉大川，应乎天也。","dx":"天在山中，大畜；君子以多识前言往行，以畜其德。","xs":["有厉利已，不犯灾也。","舆说輹，中无尤也。","利有攸往，上合志也。","六四元吉，有喜也。","六五之吉，有庆也。","何天之衢，道大行也。"],"yx":"","wy":"","jp":"大有积蓄，利于守持正道。贤能的人不在家里闲居吃饭，而是为公家做事、领取俸禄，吉祥；也利于渡过大河，去成就艰难的事业。","yp":"","p":"厚积薄发，多识畜德"},{"o":27,"n":"颐","s":"䷚","b":"100001","l":"雷","u":"山","j":"贞吉。观颐，自求口实。","y":"","L":[["初九","舍尔灵龟，观我朵颐，凶。","舍弃自己如同灵龟一般的自养能力，却眼巴巴看着别人鼓腮进食，羡慕人家的口腹之欲，会有凶险。"],["六二","颠颐，拂经，于丘颐，征凶。","颠倒正常的颐养之道，违背常理，转而去向高处的人求取供养；如此贸然前行，会有凶险。"],["六三","拂颐，贞凶，十年勿用，无攸利。","违背颐养的正道，固执不改会有凶险；十年之内都不可采用这样的做法，没有什么好处。"],["六四","颠颐，吉，虎视眈眈，其欲逐逐，无咎。","居上位者反过来向下求贤，以养育民众，虽然方向颠倒，却能吉祥。像猛虎凝神注视一般专注，求贤养民的心愿持续不断，不会有过失。"],["六五","拂经，居贞吉，不可涉大川。","虽然违背常规，但只要安居守正就会吉祥；此时力量不足，不可贸然渡过大河，去冒险办大事。"],["上九","由颐，厉吉，利涉大川。","天下人都依靠他得到颐养，责任重大，必须心怀警惕才能吉祥；利于渡过大河，去担当艰巨的事业。"]],"m":"颐养身心，自求口实。宜节制饮食、养正养德，慎言慎行。","f":"上上卦 · 养正自足","e":"颐为颐养身心，山下有雷。卦辞「贞吉，观颐，自求口实」预示养好身体、守住正道，靠自己踏实供给，就能吉顺。","a":"规律作息、节制饮食，远离透支；把关注点放回自身，少管闲事、少贪外物，养足精神再做事。","r":{"career":["上上卦 · 求事自养","事业上靠自己努力、自食其力，不宜依赖他人。","养好身体和本事，再谈发展。"],"people":["上上卦 · 求人慎言","人脉上慎言慎行，少管闲事，养正自得。","守住口，不贪人便宜。"],"money":["上上卦 · 求财节养","财运上以养生财，量入为出，不急不贪。","控制开支，先求稳。"],"love":["上上卦 · 姻缘养心","感情上先修自身，吸引对的人，不可急于求成。","提升自己，顺其自然。"],"study":["上上卦 · 学业养学","学习上要养好身体和状态，自食其力。","规律作息，专注复习。"],"travel":["上上卦 · 出行养程","出行上宜节制，少折腾，保持体力。","行程别太满。"],"cooperation":["上上卦 · 合作养信","合作上少管闲事，守好本分，养正。","不贪人便宜，守信用。"],"decision":["上上卦 · 决策养心","选择上宜先养好自身再决定，不急于求成。","顺其自然，提升自己。"]},"t":"颐贞吉，养正则吉也。观颐，观其所养也；自求口实，观其自养也。天地养万物，圣人养贤，以及万民；颐之时义大矣哉！","dx":"山下有雷，颐；君子以慎言语，节饮食。","xs":["观我朵颐，亦不足贵也。","六二征凶，行失类也。","十年勿用，道大悖也。","颠颐之吉，上施光也。","居贞之吉，顺以从上也。","由颐厉吉，大有庆也。"],"yx":"","wy":"","jp":"颐养之道，守持正道就吉祥。要观察一个人养育什么、怎样养育，也要看他如何自己谋求食物、自食其力。","yp":"","p":"颐养身心，慎言节食"},{"o":28,"n":"大过","s":"䷛","b":"011110","l":"风","u":"泽","j":"栋桡，利有攸往，亨。","y":"","L":[["初六","藉用白茅，无咎。","把祭品放在地上，还要用洁白的茅草垫底，以示郑重；如此谨慎周详，即使谨慎得有些过分，也不会有过失。"],["九二","枯杨生稊，老夫得其女妻，无不利。","枯萎的杨树从根部长出新芽，年老的男子娶了年轻的妻子；刚柔相济，重获生机，没有什么不利。"],["九三","栋桡，凶。","房屋的栋梁被压得弯曲，有倾覆的危险；这是刚强太过、独力硬撑所带来的凶险。"],["九四","栋隆，吉；有它吝。","栋梁高高隆起，能够承受重压，吉祥；但如果另有私累或分心他顾，就会留下憾惜。"],["九五","枯杨生华，老妇得其士夫，无咎无誉。","枯萎的杨树在枝头开出花朵，只是一时繁荣，难以长久；年老的妇人嫁给年轻男子，不会招致责咎，也没有值得称誉之处。"],["上六","过涉灭顶，凶，无咎。","涉水过深，河水已淹没头顶，有凶险；但这是为担当道义而奋不顾身，虽然失败，也不应受到责咎。"]],"m":"过度之时，栋梁受压。宜非常之时用非常之举，谨慎承重。","f":"中下卦 · 重压求变","e":"大过为栋梁受压，泽灭木。卦辞「栋桡，利有攸往，亨」预示承压过重，常规办法不够，需要非常手段才可通。","a":"先评估自己能否承担，必要时果断调整结构、卸下包袱；非常时期用非常之法，但要敢担责、稳执行。","r":{"career":["中下卦 · 求事承重","事业上承压过重，常规办法不够，需要非常手段。","评估承载力，果断调整结构。"],"people":["中下卦 · 求人担险","人脉上需要能担责的人相助，关键时敢用非常之策。","找可靠伙伴，共同承压。"],"money":["中下卦 · 求财收缩","财运上过度扩张有风险，宜收缩调整、降低杠杆。","先卸包袱，再谋下一步。"],"love":["中下卦 · 姻缘慎重","感情上关系承压，需要慎重考虑，不宜冲动决定。","看清是否值得，再投入。"],"study":["中下卦 · 学业承压","学习上压力大、任务重，需非常用功。","敢啃硬骨头，稳执行。"],"travel":["中下卦 · 出行慎重","出行上不宜冒险，注意承压和疲劳。","减行程，多休息。"],"cooperation":["中下卦 · 合作担重","合作上需能担责的伙伴，共担压力。","选可靠人，风险说清。"],"decision":["中下卦 · 决策非常","选择上常规方案不够，可考虑非常手段。","评估承受力，再决定。"]},"t":"大过，大者过也。栋桡，本末弱也。刚过而中，巽而说行，利有攸往，乃亨。大过之时大矣哉！","dx":"泽灭木，大过；君子以独立不惧，遁世无闷。","xs":["藉用白茅，柔在下也。","老夫女妻，过以相与也。","栋桡之凶，不可以有辅也。","栋隆之吉，不桡乎下也。","枯杨生华，何可久也。老妇士夫，亦可丑也。","过涉之凶，不可咎也。"],"yx":"","wy":"","jp":"阳刚过度，犹如房屋的栋梁被压弯，形势严峻。非常之时利于有所前往、主动作为，才能化解危局而获得亨通。","yp":"","p":"非常承重，独立不惧"},{"o":29,"n":"坎","s":"䷜","b":"010010","l":"水","u":"水","j":"习坎，有孚，维心亨，行有尚。","y":"","L":[["初六","习坎，入于坎窞，凶。","身处重重险阻，又一步步陷进深坑的底部，越陷越深，凶险。"],["九二","坎有险，求小得。","身处坑坎险境，四周危机四伏，不宜奢求大的进展；只能先谋求小的所得，一步步自救。"],["六三","来之坎坎，险且枕，入于坎窞，勿用。","来也是坎险，去也是坎险，进退维谷，危险又难以安身，最终陷入深坑之中，此时不可轻举妄动。"],["六四","樽酒簋贰，用缶，纳约自牖，终无咎。","在险难之中，一樽酒、两簋饭，用朴素的瓦器盛着，从窗口递送进去；礼节虽简，只要诚意真切，最终不会有过失。"],["九五","坎不盈，祗既平，无咎。","坑中的水还没有涨满，但已接近平满；险难即将过去，不会有过失。"],["上六","系用徽纆，寘于丛棘，三岁不得，凶。","被粗绳索捆绑，囚禁在荆棘丛生的地方，三年都不能脱身，凶险。"]],"m":"重重险陷，行险守中。宜处险不惊、以诚守信，步步谨慎。","f":"下下卦 · 险中守信","e":"坎为重重险陷，水流而不盈。卦辞「习坎，有孚，维心亨」预示身处连环风险，但只要诚信守心、步步谨慎，可走出险境。","a":"降低期望、控制节奏，先把眼前一关闯过；重要决定多设安全边际，不赌身家，保持信念。","r":{"career":["下下卦 · 求事历险","事业上连环风险，宜步步谨慎、守心守信，能走出险境。","控制节奏，多设安全边际。"],"people":["下下卦 · 求人同舟","人脉上需有人同舟共济，患难见真情。","坦诚求助，也做他人靠山。"],"money":["下下卦 · 求财避险","财运上风险极高，宜先保本，不赌身家。","降低杠杆，储备现金。"],"love":["下下卦 · 姻缘共渡","感情上会经历考验，双方同舟共济可渡过难关。","冷静分析，彼此扶持。"],"study":["下下卦 · 学业历险","学习上会遇到难关，宜步步为营，守住信心。","分阶段突破，不慌。"],"travel":["下下卦 · 出行避险","出行上风险高，宜避开险路，谨慎而行。","查清路况，备好应急。"],"cooperation":["下下卦 · 合作共渡","合作上需同舟共济，共渡难关。","坦诚分担，不弃同伴。"],"decision":["下下卦 · 决策避险","选择上宜选低风险、保本方向，不赌。","多设安全边际。"]},"t":"习坎，重险也。水流而不盈，行险而不失其信。维心亨，乃以刚中也。行有尚，往有功也。天险不可升也，地险山川丘陵也，王公设险以守其国，险之时用大矣哉！","dx":"水洊至，习坎；君子以常德行，习教事。","xs":["习坎入坎，失道凶也。","求小得，未出中也。","来之坎坎，终无功也。","樽酒簋贰，刚柔际也。","坎不盈，中未大也。","上六失道，凶三岁也。"],"yx":"","wy":"","jp":"身处重重险陷之中，只要心怀诚信、内心坚守正道，就能亨通；脚踏实地去行动，会有所成就并受到推重。","yp":"","p":"重险守诚，常德习教"},{"o":30,"n":"离","s":"䷝","b":"101101","l":"火","u":"火","j":"利贞，亨。畜牝牛，吉。","y":"","L":[["初九","履错然，敬之无咎。","起步时脚步交错杂乱，容易忙中出错；只要心存敬慎、谨慎从事，就不会招致过失。"],["六二","黄离，元吉。","火光呈现中正的黄色，温和而明亮；能够依附中正之道，大为吉祥。"],["九三","日昃之离，不鼓缶而歌，则大耋之嗟，凶。","太阳西斜，光明将逝，好比人已步入暮年。此时若不能敲着瓦缶自在地歌唱、安然顺应，反而为衰老而叹息忧伤，就会有凶险。"],["九四","突如其来如，焚如，死如，弃如。","来势突然而猛烈，像烈火骤然烧起；这样的暴烈之气终将走向灭亡，被众人抛弃。"],["六五","出涕沱若，戚嗟若，吉。","泪流满面，忧伤叹息；这是身处高位而能深切忧惧、自省戒慎的表现，所以反而吉祥。"],["上九","王用出征，有嘉折首，获匪其丑，无咎。","君王派他出征，有值得嘉奖的战功：斩杀敌方首恶，俘获敌方部众，不会有过失。"]],"m":"光明附丽，明察依靠。宜依附正道、保持清醒，防盛极而虚。","f":"中上卦 · 光明依正","e":"离为光明附丽，火行于空。卦辞「利贞，亨，畜牝牛吉」预示需要依附正道和可靠伙伴，保持清醒明亮，就能顺势发光。","a":"选对平台和人再投入，不要孤立发光；保持警觉，避免被热情冲昏头脑，盛时防虚火。","r":{"career":["中上卦 · 求事依附","事业上需要依附正道和可靠平台，保持清醒，能发光。","选对平台，再谈发展。"],"people":["中上卦 · 求人可靠","人脉上宜依靠可信赖的人，不宜孤立无援。","找靠谱伙伴，防虚情假意。"],"money":["中上卦 · 求财明察","财运上有机会但虚火旺，宜明察，不追高。","看清本质，不因热闹进场。"],"love":["中上卦 · 姻缘依附","感情上宜相互依靠、彼此尊敬，需可靠对象。","别急着定，先看品行。"],"study":["中上卦 · 学业明察","学习上理解力强，适合抓住核心，保持清醒。","抓住重点，别被干扰。"],"travel":["中上卦 · 出行依附","出行上宜依托可靠安排或同伴，不宜独行。","选靠谱同行者。"],"cooperation":["中上卦 · 合作依附","合作上宜依附正道和可靠平台，能发光。","选好平台，别孤立。"],"decision":["中上卦 · 决策依正","选择上宜选有可靠依托的方向，保持清醒。","看清再选，防虚火。"]},"t":"离，丽也；日月丽乎天，百谷草木丽乎土，重明以丽乎正，乃化成天下。柔丽乎中正，故亨；是以畜牝牛吉也。","dx":"明两作离，大人以继明照于四方。","xs":["履错之敬，以辟咎也。","黄离元吉，得中道也。","日昃之离，何可久也。","突如其来如，无所容也。","六五之吉，离王公也。","王用出征，以正邦也。"],"yx":"","wy":"","jp":"离卦象征光明与依附。依附正道而守持正固，就会亨通；像饲养母牛一样涵养温顺柔和的品德，吉祥。","yp":"","p":"附正求明，继明照方"},{"o":31,"n":"咸","s":"䷞","b":"001110","l":"山","u":"泽","j":"亨，利贞，取女吉。","y":"","L":[["初六","咸其拇。","感应到脚的大趾上，只是心意刚刚萌动，影响还很轻微，尚不足以采取大的行动。"],["六二","咸其腓，凶，居吉。","感应到了小腿肚；小腿容易随着脚不由自主地动起来，此时妄动有凶险，安守本位、静居不动则吉祥。"],["九三","咸其股，执其随，往吝。","感应到了大腿，大腿只会随着小腿和脚而动；如果一味执著于跟随别人、失去主见，前往会有憾惜。"],["九四","贞吉，悔亡，憧憧往来，朋从尔思。","守持正道就吉祥，悔恨消失。若心思纷乱不定、反复计较，那么只有亲近的同伴会顺从你的想法，感召的范围就很有限。"],["九五","咸其脢，无悔。","感应到了脊背上的肉；这个部位与心相背，不易受外物牵动，虽不能广泛感人，却没有悔恨。"],["上六","咸其辅颊舌。","感应只停留在腮帮、脸颊和舌头上，只是凭口舌说些动听的话，缺乏发自内心的真诚，难以真正感人。"]],"m":"感应相通，两情相悦。宜真诚交流、以感化人，注意分寸。","f":"中上卦 · 感应以诚","e":"咸为两感相通，泽山相感。卦辞「亨，利贞，取女吉」预示真诚交流、以心换心，关系与合作会迅速升温。","a":"主动表达、认真倾听，以诚意打动对方；但也别急于求成，感情和合作都要守住分寸与原则。","r":{"career":["中上卦 · 求事感应","事业上真诚交流、以心换心，合作会快速升温。","主动表达，认真倾听。"],"people":["中上卦 · 人脉以诚","人脉上以诚感人，人缘好，易得助力。","真诚交往，不玩心机。"],"money":["中上卦 · 求财合作","财运上合作有利，但动机要纯正，不急不贪。","以诚相待，利分清楚。"],"love":["中上卦 · 姻缘吉","感情上两情相悦、进展顺利，适合定情。","真诚投入，守住分寸。"],"study":["中上卦 · 学业感应","学习上重在理解和感受，方法对了进步快。","多体会，不死记。"],"travel":["中上卦 · 出行顺遂","出行上人际顺畅，适合结伴，路上愉快。","真诚待人，互相照应。"],"cooperation":["中上卦 · 合作感应","合作上以诚感人，双方投契，宜推进。","主动沟通，建立默契。"],"decision":["中上卦 · 决策随感","选择上直觉和真诚很重要，但也要核实。","相信感受，同时理性确认。"]},"t":"咸，感也。柔上而刚下，二气感应以相与，止而说，男下女，是以亨利贞，取女吉也。天地感而万物化生，圣人感人心而天下和平，观其所感，而天地万物之情可见矣。","dx":"山上有泽，咸，君子以虚受人。","xs":["咸其拇，志在外也。","虽凶居吉，顺不害也。","咸其股，亦不处也。志在随人，所执下也。","贞吉悔亡，未感害也。憧憧往来，未光大也。","咸其脢，志末也。","咸其辅颊舌，滕口说也。"],"yx":"","wy":"","jp":"咸卦讲相互感应。真诚感应而守持正道，亨通；依礼娶妻成家，吉祥。","yp":"","p":"虚心相感，以诚相通"},{"o":32,"n":"恒","s":"䷟","b":"011100","l":"风","u":"雷","j":"亨，无咎，利贞，利有攸往。","y":"","L":[["初六","浚恒，贞凶，无攸利。","刚开始就急于深求恒久，像挖井一味求深，这样固执下去会有凶险，没有什么好处。"],["九二","悔亡。","能够守持中道、恒久不变，悔恨就会消失。"],["九三","不恒其德，或承之羞，贞吝。","不能始终如一地保持自己的德行，就可能招致羞辱；若还固执这种不懂恒久的做法而不改正，难免有憾惜。"],["九四","田无禽。","到田野里打猎，却什么猎物也没有捕到；比喻在不合适的地方徒然久待，不会有所收获。"],["六五","恒其德，贞，妇人吉，夫子凶。","能够恒久保持柔顺的德行并坚守不变：对妇人来说，这样顺从是吉祥的；对男子来说，若只知一味顺从、缺乏主见，就会有凶险。"],["上六","振恒，凶。","把躁动不安当作常态，一味求变、摇摆不定，不能持久，凶险。"]],"m":"恒久之道，有恒则成。宜坚守初心、持续用功，忌朝三暮四。","f":"中上卦 · 有恒则成","e":"恒为恒久，风雷相随。卦辞「亨，无咎，利贞，利有攸往」预示贵在坚持，方向正、持续做，事情会渐入佳境。","a":"定下长期目标后按节奏坚持，不朝三暮四；遇到单调和瓶颈也要稳住，用复盘微调代替频繁换道。","r":{"career":["中上卦 · 求事有恒","事业上贵在坚持，方向正、持续做，能渐入佳境。","定目标后按节奏坚持，不换道。"],"people":["中上卦 · 人脉长久","人脉上日久见人心，长期经营的关系更可靠。","不急于求成，持续付出。"],"money":["中上卦 · 求财长线","财运上适合长期稳健投资，忌朝三暮四。","拿住优质资产，不频繁操作。"],"love":["中上卦 · 姻缘持久","感情上需要恒心和专一，好事多磨，勿见异思迁。","守初心，别因平淡放弃。"],"study":["中上卦 · 学业有恒","学习上贵在坚持，持续用功必有成效。","定计划，长期执行。"],"travel":["中上卦 · 出行长久","出行上宜按长期规划走，不频繁变更。","路线定好，别乱改。"],"cooperation":["中上卦 · 合作有恒","合作上宜长期主义，稳定经营，忌朝三暮四。","守约定，持续投入。"],"decision":["中上卦 · 决策守恒","选择上宜选能长期坚持的方向，不轻易换。","定了就坚持，微调别重来。"]},"t":"恒，久也。刚上而柔下，雷风相与，巽而动，刚柔皆应，恒。恒亨无咎，利贞；久于其道也，天地之道，恒久而不已也。利有攸往，终则有始也。日月得天，而能久照，四时变化，而能久成，圣人久于其道，而天下化成；观其所恒，而天地万物之情可见矣！","dx":"雷风，恒；君子以立不易方。","xs":["浚恒之凶，始求深也。","九二悔亡，能久中也。","不恒其德，无所容也。","久非其位，安得禽也。","妇人贞吉，从一而终也。夫子制义，从妇凶也。","振恒在上，大无功也。"],"yx":"","wy":"","jp":"能持之以恒，亨通而没有过失，利于守持正道，也利于有所前往。","yp":"","p":"持之以恒，立不易方"},{"o":33,"n":"遯","s":"䷠","b":"001111","l":"山","u":"天","j":"亨，小利贞。","y":"","L":[["初六","遁尾，厉，勿用有攸往。","退避时落在最后，处境危险；此时不宜有所前往。"],["六二","执之用黄牛之革，莫之胜说。","像被黄牛皮制成的绳索牢牢捆住一样，谁也无法使他解脱；比喻心志坚定，不为外物所动。"],["九三","系遁，有疾厉，畜臣妾吉。","退避时有所牵系留恋，会有困苦和危险；若是畜养家臣侍妾这类小事，则吉祥。"],["九四","好遁，君子吉，小人否。","能够舍弃所爱、从容退避，君子这样做吉祥，小人却做不到。"],["九五","嘉遁，贞吉。","退避得恰到好处，值得嘉许；守持正道，吉祥。"],["上九","肥遁，无不利。","从容远退，心境宽裕、无所牵挂，没有什么不利。"]],"m":"退避隐藏，保全之道。宜及时退守、保存实力，不恋战。","f":"下下卦 · 退避保全","e":"遁为退避隐藏，天下有山。卦辞「亨，小利贞」预示环境不利、强留无益，主动退守反而能保全实力。","a":"该退就退、该断就断，不恋战不侥幸；退的同时积蓄资源和本事，等环境好转再回来。","r":{"career":["下下卦 · 求事退守","事业上环境不利，强留无益，主动退守能保全。","该退就退，保存实力。"],"people":["下下卦 · 求人避害","人脉上远离小人和是非圈，暂不恋战。","低调隐忍，等时机。"],"money":["下下卦 · 求财撤退","财运上行情走衰，宜撤出观望，不盲目投入。","止损离场，保留现金。"],"love":["下下卦 · 姻缘暂缓","感情上时机不对，不宜强求，先退一步。","冷静观察，别急着定关系。"],"study":["下下卦 · 学业退守","学习上宜暂时退一步，避开高压，保存状态。","减负担，先稳住。"],"travel":["下下卦 · 出行宜缓","出行上不宜急行或远行，宜暂缓。","如非必要，改期。"],"cooperation":["下下卦 · 合作避让","合作上环境不利，宜避让，不勉强合。","先退开，保资源。"],"decision":["下下卦 · 决策退避","选择上宜选退守、保存实力的方向。","该退就退，不硬扛。"]},"t":"遁亨，遁而亨也。刚当位而应，与时行也。小利贞，浸而长也。遁之时义大矣哉！","dx":"天下有山，遁；君子以远小人，不恶而严。","xs":["遁尾之厉，不往何灾也。","执用黄牛，固志也。","系遁之厉，有疾惫也。畜臣妾吉，不可大事也。","君子好遁，小人否也。","嘉遁贞吉，以正志也。","肥遁，无不利；无所疑也。"],"yx":"","wy":"","jp":"适时退避，能够亨通；在小事上守持正道，会有利。","yp":"","p":"及时退避，远佞守严"},{"o":34,"n":"大壮","s":"䷡","b":"111100","l":"天","u":"雷","j":"利贞。","y":"","L":[["初九","壮于趾，征凶，有孚。","力量刚强却急于用在下位、冒进前行，会有凶险，这一点是确定的。"],["九二","贞吉。","守持正道，吉祥。"],["九三","小人用壮，君子用罔，贞厉。羝羊触藩，羸其角。","小人恃强逞能，君子却不滥用强力；若固执逞强，会有危险。就像公羊用角顶撞篱笆，角被卡住而挣脱不了。"],["九四","贞吉悔亡，藩决不羸，壮于大舆之輹。","守持正道就吉祥，悔恨消失。篱笆冲开了，羊角不再被卡住；大车的车轴缚木坚固有力，正可稳步前行。"],["六五","丧羊于易，无悔。","强盛的羊在平易的田野里走失了，不必悔恨；放下逞强之气，反而能保持平和。"],["上六","羝羊触藩，不能退，不能遂，无攸利，艰则吉。","公羊顶撞篱笆，角被卡住，既不能后退，也不能前进，没有什么利益；若能在艰难中反省自守，最终会吉祥。"]],"m":"壮大强盛，气势正盛。宜守正用壮、以礼自持，防恃强妄动。","f":"上上卦 · 壮而守礼","e":"大壮为阳气壮盛，雷在天上。卦辞「利贞」预示气势强劲、力量充足，但壮极则易恃强妄动，必须守礼守正。","a":"力量强时更要讲规则、留余地；可以大胆推进，但不要滥用强势，避免因冲动破坏大好局面。","r":{"career":["上上卦 · 求事用壮","事业上气势强劲、力量充足，但须守礼守正。","大胆推进，但别滥用强势。"],"people":["上上卦 · 求人守礼","人脉上实力强也要讲规则，防树敌。","给面子留余地，不逼人太甚。"],"money":["上上卦 · 求财盛势","财运上形势好，可积极作为，但忌贪心冒进。","趁势落袋，不追高。"],"love":["上上卦 · 姻缘强求","感情上不可因条件好而高傲，勿错过良缘。","放下身段，真诚相处。"],"study":["上上卦 · 学业用壮","学习上精力旺盛，可冲刺，但别硬撑。","用足劲，也要休息。"],"travel":["上上卦 · 出行壮行","出行上可大胆出行，但守规则，防莽撞。","胆大心细。"],"cooperation":["上上卦 · 合作守礼","合作上实力强也要礼让，防树敌。","给伙伴面子，留余地。"],"decision":["上上卦 · 决策用壮","选择上宜选有力量推进的方向，但守正。","大胆定，谨慎做。"]},"t":"大壮，大者壮也。刚以动，故壮。大壮利贞；大者正也。正大而天地之情可见矣！","dx":"雷在天上，大壮；君子以非礼弗履。","xs":["壮于趾，其孚穷也。","九二贞吉，以中也。","小人用壮，君子罔也。","藩决不羸，尚往也。","丧羊于易，位不当也。","不能退，不能遂，不祥也。艰则吉，咎不长也。"],"yx":"","wy":"","jp":"大为强盛之时，利于守持正道。","yp":"","p":"壮而守正，非礼弗履"},{"o":35,"n":"晋","s":"䷢","b":"000101","l":"地","u":"火","j":"康侯用锡马蕃庶，昼日三接。","y":"","L":[["初六","晋如，摧如，贞吉。罔孚，裕无咎。","刚开始前进就遇到挫折，守持正道吉祥。暂时未获信任时，宽宏从容、不急躁，就没有过失。"],["六二","晋如，愁如，贞吉。受兹介福，于其王母。","前进时心怀忧愁，守持正道吉祥；将会从祖母（王母）那里承受这样的大福。"],["六三","众允，悔亡。","得到众人的信任与赞同，悔恨消失。"],["九四","晋如鼫鼠，贞厉。","前进时却像肥大田鼠一样贪求禄位而怯懦窃据，若固守这种态度，有危险。"],["六五","悔亡，失得勿恤，往吉，无不利。","悔恨消失，不必斤斤计较一时的得失，前往吉祥，没有什么不利。"],["上九","晋其角，维用伐邑，厉吉无咎，贞吝。","前进已到尽头，好比只凭兽角之强，用来征伐自己的城邑；虽有危险，能知所警惕便吉祥、没有过失，但一味固守逞强仍会有憾惜。"]],"m":"晋升上进，光明渐盛。宜顺势进取、光明磊落，稳步上升。","f":"中上卦 · 光明上进","e":"晋为晋升上进，明出地上。卦辞「康侯用锡马蕃庶」预示光明渐盛、机会增多，凭实力和正直可稳步上升。","a":"保持良好表现，多争取公开支持和信任；每一步都走正，不抢不贪，机会自然会越聚越多。","r":{"career":["中上卦 · 求事晋升","事业上光明上进，凭实力和正直可稳步上升。","保持好表现，争取公开支持。"],"people":["中上卦 · 人脉得助","人脉上深得人心，贵人相助，适合争取信任。","多展现能力，真诚待人。"],"money":["中上卦 · 求财旺","财运上行情向好，可顺势而为，但勿贪快。","稳扎稳打，扩大收益。"],"love":["中上卦 · 姻缘吉","感情上吉星高照，会有理想结果，勿太挑剔。","珍惜眼前人，认真发展。"],"study":["中上卦 · 学业晋升","学习上成绩渐升，考试有利，宜保持。","稳扎稳打，争取更高。"],"travel":["中上卦 · 出行上进","出行上宜向有前景的方向走，出行有利。","选好目的地。"],"cooperation":["中上卦 · 合作晋升","合作上能得到支持和信任，宜争取更高级合作。","展现能力，真诚待人。"],"decision":["中上卦 · 决策向上","选择上宜选上升方向，把握机会。","往前走，别犹豫。"]},"t":"晋，进也。明出地上，顺而丽乎大明，柔进而上行。是以康侯用锡马蕃庶，昼日三接也。","dx":"明出地上，晋；君子以自昭明德。","xs":["晋如，摧如；独行正也。裕无咎；未受命也。","受兹介福，以中正也。","众允之，志上行也。","鼫鼠贞厉，位不当也。","失得勿恤，往有庆也。","维用伐邑，道未光也。"],"yx":"","wy":"","jp":"前进上升之时，安国定邦的诸侯得到赏赐的许多良马，白昼之间多次受到君王接见礼遇。","yp":"","p":"光明上升，自昭明德"},{"o":36,"n":"明夷","s":"䷣","b":"101000","l":"火","u":"地","j":"利艰贞。","y":"","L":[["初九","明夷于飞，垂其翼。君子于行，三日不食，有攸往，主人有言。","光明受损时像鸟儿飞行却垂下翅膀，难以高飞。君子因此远行避害，三天顾不上吃饭；此时有所前往，可能遭到所到之处主人的非议。"],["六二","明夷，夷于左股，用拯马壮，吉。","光明受到损伤，左股受伤；借助强壮的马匹及时救助，吉祥。"],["九三","明夷于南狩，得其大首，不可疾贞。","在光明受损之时向南方巡狩征伐，擒获了首恶；不可操之过急，要守持正道。"],["六四","入于左腹，获明夷之心，于出门庭。","进入左腹深处，摸清了暗害光明者的心思，于是走出门庭，从容离去。"],["六五","箕子之明夷，利贞。","像箕子那样在光明受损的黑暗时世中隐藏智慧、坚守节操，利于守持正道。"],["上六","不明晦，初登于天，后入于地。","光明完全消失，天地昏暗。起初像太阳升上天空，后来却坠入地下；说明极盛转暗、不能长久。"]],"m":"光明受损，韬光养晦。宜低调内敛、藏锋守拙，等待天明。","f":"中下卦 · 韬光养晦","e":"明夷为光明受损，明入地中。卦辞「利艰贞」预示环境压制、不宜张扬，守住艰难中的正道，可等天亮。","a":"低调做事、藏住锋芒，先保安全再图发展；用这段时间学习观察，不逞强不硬碰。","r":{"career":["中下卦 · 求事藏锋","事业上环境压制，宜低调内敛、藏锋守拙，等天亮。","先保安全，再图发展。"],"people":["中下卦 · 求人低调","人脉上不宜张扬，慎选信任对象，防被利用。","少说多做，观察人心。"],"money":["中下卦 · 求财守暗","财运上行情不明，宜谨慎观望，不宜大动作。","守住本金，等明朗再说。"],"love":["中下卦 · 姻缘低调","感情上不宜高调，关系可能受外界压力，需耐心。","低调经营，重视内在。"],"study":["中下卦 · 学业藏锋","学习上宜低调积累，不炫耀，等待考试。","暗中使劲，别声张。"],"travel":["中下卦 · 出行低调","出行上不宜高调，注意安全，低调行事。","少露财，少张扬。"],"cooperation":["中下卦 · 合作低调","合作上不宜大张旗鼓，先低调考察。","少说多做，防被利用。"],"decision":["中下卦 · 决策守暗","选择上宜选低调稳妥方向，不显山露水。","守住选择，等天亮。"]},"t":"明入地中，明夷。内文明而外柔顺，以蒙大难，文王以之。利艰贞，晦其明也，内难而能正其志，箕子以之。","dx":"明入地中，明夷；君子以莅众，用晦而明。","xs":["君子于行，义不食也。","六二之吉，顺以则也。","南狩之志，乃大得也。","入于左腹，获心意也。","箕子之贞，明不可息也。","初登于天，照四国也。后入于地，失则也。"],"yx":"","wy":"","jp":"光明受到损伤、贤明遭遇压抑之时，利于在艰难中守持正道。","yp":"","p":"韬光养晦，用晦而明"},{"o":37,"n":"家人","s":"䷤","b":"101011","l":"火","u":"风","j":"利女贞。","y":"","L":[["初九","闲有家，悔亡。","在治家之初就立好规矩、防范闲邪，悔恨消失。"],["六二","无攸遂，在中馈，贞吉。","不独断专行、不自作主张，专心操持家中的饮食起居；守持正道，吉祥。"],["九三","家人嗃嗃，悔厉吉；妇子嘻嘻，终吝。","治家过于严厉，家人愁怨，虽有悔恨和危险，终归吉祥；若妇人孩子一味嬉笑、毫无节制，最终会有憾惜。"],["六四","富家，大吉。","使家庭富裕充实，大为吉祥。"],["九五","王假有家，勿恤，吉。","君王以诚敬美德感通家人、亲临家事，不必忧虑，吉祥。"],["上九","有孚威如，终吉。","内心怀有诚信，外在又有威严而不失亲和，最终吉祥。"]],"m":"家道整肃，各正其位。宜正己齐家、内外有序，家和万事兴。","f":"下下卦 · 正己齐家","e":"家人为家道整肃，风自火出。卦辞「利女贞」预示家庭与团队内部先理顺，各安其位，事才能长久。","a":"先把自己和家人或核心团队的关系理清楚，明确分工；家和而后外顺，不要外部风光、内部失火。","r":{"career":["下下卦 · 求事齐家","事业上先理顺内部和家庭，各安其位，事才能长久。","先治内，再向外发展。"],"people":["下下卦 · 人脉家道","人脉上以家庭或团队为根基，内部和睦易得支持。","稳住核心圈，再扩大人脉。"],"money":["下下卦 · 求财理家","财运上量入为出、勤俭持家，财富靠积累。","管好账，防后院失火。"],"love":["下下卦 · 姻缘家合","感情上以家庭为本，择偶重品行，家和万事兴。","慎重选择，经营家庭。"],"study":["下下卦 · 学业家和","学习上家庭或环境支持很重要，先安顿后方。","管好作息和家庭关系。"],"travel":["下下卦 · 出行安家","出行上宜先安顿好家人或住处，再出发。","后方稳，出行顺。"],"cooperation":["下下卦 · 合作如家","合作上宜像家人一样分工明确、彼此信任。","先建内部秩序。"],"decision":["下下卦 · 决策齐家","选择上宜以家庭或团队稳定为先，再谈发展。","先稳内部，再决策。"]},"t":"家人，女正位乎内，男正位乎外，男女正，天地之大义也。家人有严君焉，父母之谓也。父父，子子，兄兄，弟弟，夫夫，妇妇，而家道正；正家而天下定矣。","dx":"风自火出，家人；君子以言有物，而行有恒。","xs":["闲有家，志未变也。","六二之吉，顺以巽也。","家人嗃嗃，未失也；妇子嘻嘻，失家节也。","富家大吉，顺在位也。","王假有家，交相爱也。","威如之吉，反身之谓也。"],"yx":"","wy":"","jp":"治家之道，利于女子守持正道，各安其位。","yp":"","p":"言必有物，行必有恒"},{"o":38,"n":"睽","s":"䷥","b":"110101","l":"泽","u":"火","j":"小事吉。","y":"","L":[["初九","悔亡，丧马勿逐，自复；见恶人无咎。","悔恨消失。丢了马不必去追，它会自己回来。见到与己不合甚至厌恶的人，能以宽和相待，就没有过失。"],["九二","遇主于巷，无咎。","在小巷中遇见了自己的主上，虽非正式场合，也能相合，没有过失。"],["六三","见舆曳，其牛掣，其人天且劓，无初有终。","看见车子被向后拖住，拉车的牛被牵制而难行，驾车的人额头受刑、鼻子被割；起初乖违不顺，最终会有好结果。"],["九四","睽孤，遇元夫，交孚，厉无咎。","处在乖离孤立之中，遇到了一位有大德的君子；彼此以诚信相交，虽处境危险，终无过失。"],["六五","悔亡，厥宗噬肤，往何咎。","悔恨消失。与同宗亲人相合，如咬柔嫩的肉一样容易亲近；如此前往，有什么过失呢？"],["上九","睽孤，见豕负涂，载鬼一车，先张之弧，后说之弧，匪寇婚媾，往遇雨则吉。","乖离孤立到极点，疑神疑鬼：看见猪背满是淤泥、一车鬼怪；先拉弓要射，后来又放下弓。原来对方不是强盗，而是来求婚配的。前往遇到甘霖、疑虑消散，就吉祥。"]],"m":"乖离相违，求同存异。宜宽容差异、谨慎化解分歧，不宜强合。","f":"下下卦 · 求同存异","e":"睽为乖离相违，火泽不合。卦辞「小事吉」预示分歧明显、大事难合，适合从小处修补，不宜强求一致。","a":"接受差异，先做能达成的小事；沟通时少论对错、多找共同利益，避免逼对方表态或撕破脸。","r":{"career":["下下卦 · 求事存异","事业上分歧明显，大事难合，适合从小处修补。","求同存异，先做小事。"],"people":["下下卦 · 求人求和","人脉上易有对立，宜宽和包容，不激化矛盾。","少论对错，多找共同利益。"],"money":["下下卦 · 求财小利","财运上大事难成、小事可为，宜小步获利。","不贪大，先做确定性小单。"],"love":["下下卦 · 姻缘磨合","感情上差异多，需真诚相待，防第三者介入。","坦诚沟通，别因疑心生变。"],"study":["下下卦 · 学业存异","学习上方法与目标可能不一致，求同存异。","先做能做的，再调方法。"],"travel":["下下卦 · 出行和异","出行上可能计划不合，宜协商求同。","行程留弹性。"],"cooperation":["下下卦 · 合作求同","合作上分歧大，宜求同存异，先做小事。","少争对错，多做共识。"],"decision":["下下卦 · 决策存异","选择上宜选当前能接受的方向，不追求完美一致。","先行动，再微调。"]},"t":"睽，火动而上，泽动而下；二女同居，其志不同行；说而丽乎明，柔进而上行，得中而应乎刚；是以小事吉。天地睽，而其事同也；男女睽，而其志通也；万物睽，而其事类也；睽之时用大矣哉！","dx":"上火下泽，睽；君子以同而异。","xs":["见恶人，以辟咎也。","遇主于巷，未失道也。","见舆曳，位不当也。无初有终，遇刚也。","交孚无咎，志行也。","厥宗噬肤，往有庆也。","遇雨之吉，群疑亡也。"],"yx":"","wy":"","jp":"睽是乖离、意见分歧之时。成就大事较难，处理小事可获吉祥。","yp":"","p":"求同存异，化睽为合"},{"o":39,"n":"蹇","s":"䷦","b":"001010","l":"山","u":"水","j":"利西南，不利东北；利见大人，贞吉。","y":"","L":[["初六","往蹇，来誉。","前往会遇到艰难，退回来则能获得赞誉。"],["六二","王臣蹇蹇，匪躬之故。","君王的臣子不辞艰辛、屡历险难，并不是为了自己的私利。"],["九三","往蹇来反。","前往会遇到艰难，不如回返本位。"],["六四","往蹇来连。","前往会遇到艰难，回返则能与众人联手共济。"],["九五","大蹇朋来。","面临巨大的艰难，志同道合的朋友前来相助。"],["上六","往蹇来硕，吉；利见大人。","前往艰难重重，回返则能成就丰硕功业，吉祥；利于拜见有德行和担当的大人。"]],"m":"前有险阻，举步维艰。宜知难而止、寻求援助，不硬闯。","f":"下下卦 · 知难而止","e":"蹇为前有险阻，山上有水。卦辞「利西南，不利东北，利见大人」预示眼下不宜硬闯，转向有利方向、求助贤者才可解。","a":"承认当前走不通，及时转向或求助；找对贵人、攒足条件再出发，不把面子看得比安全重要。","r":{"career":["下下卦 · 求事止险","事业上前面有险阻，不宜硬闯，转向有利方向、求助贤者。","承认走不通，及时转向。"],"people":["下下卦 · 求人贤助","人脉上需要贤者相助，找对贵人能解困。","主动求助，不硬扛。"],"money":["下下卦 · 求财避险","财运上风险高，宜暂停投入，先稳后进。","不冒险，找可靠渠道。"],"love":["下下卦 · 姻缘缓进","感情上进展不易，不宜着急，先考察清楚。","放慢节奏，谨慎选择。"],"study":["下下卦 · 学业止险","学习上遇到瓶颈，不宜硬闯，先转向。","换方法，求帮助。"],"travel":["下下卦 · 出行避险","出行上前面有险阻，宜改道或暂缓。","不硬走，找替代路线。"],"cooperation":["下下卦 · 合作求助","合作上需要贤者相助，找对贵人能解困。","主动求助，不硬扛。"],"decision":["下下卦 · 决策转向","选择上宜选有利方向，不硬闯。","承认走不通，及时转向。"]},"t":"蹇，难也，险在前也。见险而能止，知矣哉！蹇利西南，往得中也；不利东北，其道穷也。利见大人，往有功也。当位贞吉，以正邦也。蹇之时用大矣哉！","dx":"山上有水，蹇；君子以反身修德。","xs":["往蹇来誉，宜待也。","王臣蹇蹇，终无尤也。","往蹇来反，内喜之也。","往蹇来连，当位实也。","大蹇朋来，以中节也。","往蹇来硕，志在内也。利见大人，以从贵也。"],"yx":"","wy":"","jp":"蹇是行走艰难、受阻之时。利于往平坦的西南方，不宜往险阻的东北方；利于拜见有德行和担当的大人，守持正道吉祥。","yp":"","p":"知难而止，反身修德"},{"o":40,"n":"解","s":"䷧","b":"010100","l":"水","u":"雷","j":"利西南，无所往，其来复吉。有攸往，夙吉。","y":"","L":[["初六","无咎。","险难刚解除，没有过失。"],["九二","田获三狐，得黄矢，贞吉。","打猎捕获三只狐狸，又得到黄色的箭；比喻除去奸邪、秉持中正，守持正道吉祥。"],["六三","负且乘，致寇至，贞吝。","背着东西又坐在车上，德位不相称、炫耀财物，会招来强盗；即使固守这种状态，也有憾惜。"],["九四","解而拇，朋至斯孚。","解除脚拇指上的牵绊，远离不当的私交，志同道合的朋友便会到来，彼此以诚信相待。"],["六五","君子维有解，吉；有孚于小人。","君子能够解除险难与纠结，吉祥；这份诚信连小人也会信服。"],["上六","公用射隼于高墉之上，获之，无不利。","王公在高高的城墙上射猎凶猛的隼鸟，一举射获，无所不利。"]],"m":"险难解除，松动解脱。宜及时解决遗留问题，宽缓待人，轻装前行。","f":"中上卦 · 解除松动","e":"解为险难解除，雷雨作而百果草木皆甲坼。卦辞「利西南，无所往，其来复吉」预示紧绷局面开始松动，宜及时处理遗留问题，轻装前进。","a":"把旧账和心结清一清，该道歉道歉、该补偿补偿；放低姿态、宽以待人，恢复元气后再图发展。","r":{"career":["中上卦 · 求事解困","事业上紧绷局面松动，宜及时处理遗留问题，轻装前进。","清旧账、宽待人，恢复元气。"],"people":["中上卦 · 人脉和解","人脉上适合化解矛盾、宽以待人，广交贤者。","主动和解，遣散小人。"],"money":["中上卦 · 求财回稳","财运上元气初复，宜稳中求进，行动贵神速。","先解决旧问题，再谈收益。"],"love":["中上卦 · 姻缘解结","感情上矛盾和误会可解开，夫妻和衷共济。","适时沟通，既往不咎。"],"study":["中上卦 · 学业解困","学习上困局开始松动，宜清旧账、解难题。","先解决遗留问题。"],"travel":["中上卦 · 出行解除","出行上阻碍解除，适合出发，行动利落。","趁松动尽快走。"],"cooperation":["中上卦 · 合作和解","合作上宜化解矛盾，宽以待人，重归正轨。","旧账清了再合作。"],"decision":["中上卦 · 决策解结","选择上宜先解决旧问题，再定新方向。","轻装上路。"]},"t":"解，险以动，动而免乎险，解。解利西南，往得众也。其来复吉，乃得中也。有攸往夙吉，往有功也。天地解，而雷雨作，雷雨作，而百果草木皆甲坼，解之时义大矣哉！","dx":"雷雨作，解；君子以赦过宥罪。","xs":["刚柔之际，义无咎也。","九二贞吉，得中道也。","负且乘，亦可丑也，自我致戎，又谁咎也。","解而拇，未当位也。","君子有解，小人退也。","公用射隼，以解悖也。"],"yx":"","wy":"","jp":"解除险难之时，利于往西南平坦之地。若无处可去，回到本位、复归安宁，吉祥；若确实需要前往，及早行动，吉祥。","yp":"","p":"解除险难，赦过宥罪"},{"o":41,"n":"损","s":"䷨","b":"110001","l":"泽","u":"山","j":"有孚，元吉，无咎，可贞，利有攸往。曷之用，二簋可用享。","y":"","L":[["初九","已事遄往，无咎，酌损之。","办完自己的事，就迅速前往相助，没有过失；但要斟酌分寸，适度减损自己，不可过度。"],["九二","利贞，征凶，弗损，益之。","利于守持正道，贸然前行会有凶险。不必减损自己，也能有益于人。"],["六三","三人行，则损一人；一人行，则得其友。","三人一起同行，就会减去一人；一人独自前行，反而能得到情投意合的伙伴。"],["六四","损其疾，使遄有喜，无咎。","减损、克服自己的毛病，使病患尽快好转而有喜事，就不会有过失。"],["六五","或益之，十朋之龟弗克违，元吉。","有人送来价值十朋的大宝龟（朋是古代贝币单位，极言其贵重），想推辞也推辞不掉，大为吉利。"],["上九","弗损益之，无咎，贞吉，利有攸往，得臣无家。","不再损减他人，反而施惠增益于人，没有过失；守持正道就吉利，利于有所前往，能得到不私其家、诚心归附的臣民。"]],"m":"减损节制，损己益人。宜适度舍弃、减少浮华，以诚为本。","f":"下下卦 · 损中受益","e":"损为减损，山下有泽。卦辞「有孚，元吉，无咎，可贞，利有攸往」预示眼前看似失去，实则是为更重要的东西腾空间。","a":"主动砍掉不必要开支和事务，把资源投到核心；付出时要真诚、有原则，不因讨好而过度牺牲。","r":{"career":["下下卦 · 求事先舍","事业上需要投入和取舍，砍掉不必要，资源聚焦核心。","算清投入产出，先舍后得。"],"people":["下下卦 · 求人诚助","人脉上助人利他可得助力，但要适度、不讨好。","真诚付出，也守底线。"],"money":["下下卦 · 求财节流","财运上先节流、控制投入，获利不必计较多少。","宁俭勿奢，细算成本。"],"love":["下下卦 · 姻缘权衡","感情上全面权衡对方长短，重大决定看大处。","理性选择，不因小失大。"],"study":["下下卦 · 学业减负","学习上宜减少不必要科目或负担，聚焦重点。","砍掉低效学习。"],"travel":["下下卦 · 出行从简","出行上宜轻装简行，减少负担。","少带东西，多留时间。"],"cooperation":["下下卦 · 合作让利","合作上适当让利，能换来长久合作。","先舍后得，算清底线。"],"decision":["下下卦 · 决策取舍","选择上宜舍掉次要，聚焦核心。","先砍，再选。"]},"t":"损，损下益上，其道上行。损而有孚，元吉，无咎，可贞，利有攸往。曷之用？二簋可用享；二簋应有时。损刚益柔有时，损益盈虚，与时偕行。","dx":"山下有泽，损；君子以惩忿窒欲。","xs":["已事遄往，尚合志也。","九二利贞，中以为志也。","一人行，三则疑也。","损其疾，亦可喜也。","六五元吉，自上祐也。","弗损益之，大得志也。"],"yx":"","wy":"","jp":"减损、节制：心怀诚信，就会大为吉利，没有过失，可以守持正道，利于有所前往。拿什么来祭享呢？即使只用两簋简薄的祭品，也足以表达诚意。","yp":"","p":"损己益人，惩忿窒欲"},{"o":42,"n":"益","s":"䷩","b":"100011","l":"雷","u":"风","j":"利有攸往，利涉大川。","y":"","L":[["初九","利用为大作，元吉，无咎。","适宜用来兴办重大事业，大为吉利，没有过失。"],["六二","或益之，十朋之龟弗克违，永贞吉。王用享于帝，吉。","有人送来价值十朋（古代贝币单位，极言其贵重）的大宝龟，推辞不掉；能够长久守持正道就吉利。君王以此祭享天帝，吉利。"],["六三","益之用凶事，无咎。有孚中行，告公用圭。","把增益的财物用于赈济凶险急难之事，没有过失；心怀诚信、行事守持中道，手持玉圭（古代的信物礼器）向王公禀告，以表郑重和诚意。"],["六四","中行，告公从。利用为依迁国。","行事守持中道，向王公禀告会得到听从；利于依靠王公的信任与支持，来办理迁移国都这样的大事。"],["九五","有孚惠心，勿问元吉。有孚惠我德。","怀着诚信和惠爱他人的心意，不用问也知道大为吉利；这份诚信会使人真心感念、回报我的德行。"],["上九","莫益之，或击之，立心勿恒，凶。","没有人来增益他，反而有人起而攻击他；这是因为他居心不恒定、一味贪求增益，凶险。"]],"m":"增益助长，损上益下。宜多行利他、把握增长，同时防贪多。","f":"上上卦 · 增益向上","e":"益为增益助长，风雷相益。卦辞「利有攸往，利涉大川」预示各方助力汇聚，适合推进、投资和跨出舒适区。","a":"乘势多做利人利己的事，把增量做大；同时控制贪念，不因顺利就盲目扩张或加杠杆。","r":{"career":["上上卦 · 求事增益","事业上助力汇聚，适合推进、投入和跨出舒适区。","乘势多做利人利己的事。"],"people":["上上卦 · 人脉广助","人脉上乐于助人、人际关系好，易得众人支持。","多帮人，也借力成事。"],"money":["上上卦 · 求财丰","财运上让利顾客反而获利，可大胆布局但防贪。","不贪小利，控好节奏。"],"love":["上上卦 · 姻缘益助","感情上得到支持，关系升温，宜树立恒心。","专一坚定，向优秀的人学习。"],"study":["上上卦 · 学业增益","学习上收获增长，适合多学、多投入。","乘势多学，别贪多。"],"travel":["上上卦 · 出行增益","出行上利于出行，可扩大行程或拓展。","趁势出行，控制节奏。"],"cooperation":["上上卦 · 合作增益","合作上利他利己，适合扩大合作。","多做利人利己的事。"],"decision":["上上卦 · 决策增益","选择上宜选能带来增长的方向，可大胆推进。","乘势决定，防贪。"]},"t":"益，损上益下，民说无疆，自上下下，其道大光。利有攸往，中正有庆。利涉大川，木道乃行。益动而巽，日进无疆。天施地生，其益无方。凡益之道，与时偕行。","dx":"风雷，益；君子以见善则迁，有过则改。","xs":["元吉无咎，下不厚事也。","或益之，自外来也。","益用凶事，固有之也。","告公从，以益志也。","有孚惠心，勿问之矣。惠我德，大得志也。","莫益之，偏辞也。或击之，自外来也。"],"yx":"","wy":"","jp":"增益：利于有所前往，也利于涉越大河，去克服艰难险阻、成就大事。","yp":"","p":"损上益下，迁善改过"},{"o":43,"n":"夬","s":"䷪","b":"111110","l":"天","u":"泽","j":"扬于王庭，孚号，有厉，告自邑，不利即戎，利有攸往。","y":"","L":[["初九","壮于前趾，往不胜为咎。","在脚趾前端逞强，急于迈步前往；若不量力而行、不能取胜，就会招致责咎。"],["九二","惕号，莫夜有戎，勿恤。","时刻警惕、大声呼号戒备；即使夜间有敌兵来袭，也不必忧虑。"],["九三","壮于頄，有凶。君子夬夬，独行，遇雨，若濡，有愠，无咎。","把刚强外露在颧骨上、怒形于色，会有凶险。君子却能果断坚决地独自前行，途中遇雨被淋湿，虽然遭人愠怒，终究没有过失。"],["九四","臀无肤，其行次且。牵羊悔亡，闻言不信。","臀部受伤，没有完好的皮肤，行走踉跄艰难。若能像牵羊一样顺势随人而行，悔恨就会消失；但他听到这样的劝告却不相信。"],["九五","苋陆夬夬，中行无咎。","像铲除柔脆的苋陆草那样，果断坚决地清除积弊；行事恪守中正，就没有过失。"],["上六","无号，终有凶。","呼号也已经无济于事，最终会有凶险。"]],"m":"决断清除，阳决阴尽。宜明辨果断、公开处理，防意气用事。","f":"上上卦 · 果断决断","e":"夬为决断清除，泽上于天。卦辞「扬于王庭，孚号有厉」预示问题到了必须摊牌的时候，公开果断处理可通；但不可意气用事。","a":"把矛盾摆到明处，给够事实和理由再行动；决断要快但不鲁莽，处理完也要留台阶、防反弹。","r":{"career":["上上卦 · 求事决断","事业上到了必须摊牌的时候，公开果断处理可通。","事实说清，快而不鲁莽。"],"people":["上上卦 · 求人防口","人脉上易有口舌和暗算，注意辨别意图。","留证据，防小人。"],"money":["上上卦 · 求财转型","财运上市场走衰，不宜大量投入，及时转向。","见好就收，不恋战。"],"love":["上上卦 · 姻缘防骗","感情上防介绍人或对方目的不纯，冷静考察。","看清人品，再决定投入。"],"study":["上上卦 · 学业决断","学习上到了要取舍的时候，果断定重点。","删减杂项，集中精力。"],"travel":["上上卦 · 出行决行","出行上宜果断出发，但防冲动。","决定就行动，留证据。"],"cooperation":["上上卦 · 合作决断","合作上宜公开摊牌，清楚决定是否继续。","把话说清，快而稳。"],"decision":["上上卦 · 决策果断","选择上宜果断决断，不留尾巴。","快刀斩乱麻。"]},"t":"夬，决也，刚决柔也。健而说，决而和，扬于王庭，柔乘五刚也。孚号有厉，其危乃光也。告自邑，不利即戎，所尚乃穷也。利有攸往，刚长乃终也。","dx":"泽上于天，夬；君子以施禄及下，居德则忌。","xs":["不胜而往，咎也。","有戎勿恤，得中道也。","君子夬夬，终无咎也。","其行次且，位不当也。闻言不信，聪不明也。","中行无咎，中未光也。","无号之凶，终不可长也。"],"yx":"","wy":"","jp":"决断、清除：要在王庭上公开揭露所要清除者的过错，怀着诚信大声疾呼，同时警惕危险。先在自己城邑内发布告诫、端正自身，不宜立即兴兵动武，利于有所前往。","yp":"","p":"果断清除，施禄及下"},{"o":44,"n":"姤","s":"䷫","b":"011111","l":"风","u":"天","j":"女壮，勿用取女。","y":"","L":[["初六","系于金柅，贞吉，有攸往，见凶，羸豕孚蹢躅。","把它拴系在坚固的金属车闸上，加以制止，守持正道就吉利；若任它有所前往，便会遭遇凶险，就像瘦弱的猪焦躁徘徊、伺机前进。"],["九二","包有鱼，无咎，不利宾。","厨中有鱼，没有过失；但只宜自己保有，不利于拿来款待宾客。"],["九三","臀无肤，其行次且，厉，无大咎。","臀部受伤没有完好的皮肤，行走踉跄艰难，有危险，但没有大的过失。"],["九四","包无鱼，起凶。","厨中没有鱼，失去了应得之物；若轻举妄动，就会招致凶险。"],["九五","以杞包瓜，含章，有陨自天。","像高大的杞树遮护着甜瓜，内怀章美之德而不张扬；自会有贤才或福泽从天而降。"],["上九","姤其角，吝，无咎。","相遇在最高处的角尖上，过于孤高而难以合群，有憾惜，但没有过失。"]],"m":"相遇邂逅，不期而至。宜防微杜渐、谨慎接近，勿轻信诱惑。","f":"中下卦 · 相遇防微","e":"姤为不期而遇，天下有风。卦辞「女壮，勿用取女」预示新的人事物突然出现，机会与风险并存，须防微杜渐。","a":"对突然的相遇、机会和诱惑先观察再靠近；边界要清楚，不要因为新鲜感就贸然投入或轻信。","r":{"career":["中下卦 · 求事防患","事业上突然的机会或人出现，机会与风险并存，防微杜渐。","先观察，再决定是否接入。"],"people":["中下卦 · 求人防诱","人脉上易遇诱惑或小人，边界要清楚，勿轻信。","保持距离，谨慎深入。"],"money":["中下卦 · 求财防套","财运上行情从热转冷，宜及早脱身，不强求。","设止损，不被诱惑套牢。"],"love":["中下卦 · 姻缘防第三者","感情上易遇三角或诱惑，需严格考察品行。","守住边界，不轻易进入关系。"],"study":["中下卦 · 学业防惑","学习上易被新事物或诱惑分心，防微杜渐。","专注主线，少刷杂讯。"],"travel":["中下卦 · 出行防遇","出行上可能遇到意外人或事，先观察。","保持距离，防套路。"],"cooperation":["中下卦 · 合作防诱","合作上防诱惑和陷阱，边界清楚。","不轻易接陌生合作。"],"decision":["中下卦 · 决策防微","选择上宜防范突然出现的机会背后的风险。","先观察，再决定。"]},"t":"姤，遇也，柔遇刚也。勿用取女，不可与长也。天地相遇，品物咸章也。刚遇中正，天下大行也。姤之时义大矣哉！","dx":"天下有风，姤；后以施命诰四方。","xs":["系于金柅，柔道牵也。","包有鱼，义不及宾也。","其行次且，行未牵也。","无鱼之凶，远民也。","九五含章，中正也。有陨自天，志不舍命也。","姤其角，上穷吝也。"],"yx":"","wy":"","jp":"不期而遇：女子过于强盛，不宜娶这样的女子为妻。","yp":"","p":"防微杜渐，施命诰方"},{"o":45,"n":"萃","s":"䷬","b":"000110","l":"地","u":"泽","j":"亨。王假有庙，利见大人，亨，利贞。用大牲吉，利有攸往。","y":"","L":[["初六","有孚不终，乃乱乃萃，若号一握为笑，勿恤，往无咎。","心怀诚信却不能坚持到底，于是心志纷乱、聚散无常。若能呼号求助，握手之间便可转忧为笑；不必忧虑，前往没有过失。"],["六二","引吉，无咎，孚乃利用禴。","受人牵引、提携而聚，吉利，没有过失；只要心怀诚信，即使用简薄的禴祭（夏祭）也利于祭享。"],["六三","萃如，嗟如，无攸利，往无咎，小吝。","想聚合却难以聚合，只能嗟叹，没有什么利益。前往依附他人不会有过失，但会有小的憾惜。"],["九四","大吉，无咎。","能聚合众人而居位得当，大为吉利，没有过失。"],["九五","萃有位，无咎。匪孚，元永贞，悔亡。","居于尊位而聚合众人，没有过失。若仍有未信服的人，就要以博大、恒久、纯正的德行去感化，悔恨便会消失。"],["上六","赍咨涕洟，无咎。","聚合到尽头却无所依归，只能叹息流泪；但能因此心怀忧惧、反省自持，就没有过失。"]],"m":"荟萃聚集，众心所向。宜以诚聚人、整肃秩序，防聚而生变。","f":"中上卦 · 聚而有序","e":"萃为荟萃聚集，泽上于地。卦辞「亨，王假有庙，利见大人」预示人气汇聚、资源集结，正是聚人的好时机；但人多也易生变。","a":"趁势凝聚人心、建立秩序，明确共同目标；聚人之后要立规矩，防止帮派化或表面热闹、内部松散。","r":{"career":["中上卦 · 求事聚人","事业上人气汇聚、资源集结，宜聚人并建立秩序。","趁势凝聚人心，立规矩。"],"people":["中上卦 · 人脉聚众","人脉上能聚集众人，但要防人多口杂、竞争激烈。","以诚聚人，防内耗。"],"money":["中上卦 · 求财合作","财运上合作可成，宜大胆开拓、稳妥前进。","分利公平，有备无患。"],"love":["中上卦 · 姻缘聚集","感情上相亲相爱，勿急于求成。","认真经营，共同成长。"],"study":["中上卦 · 学业聚学","学习上适合汇聚资源、参加集训或小组。","抱团学习，立规则。"],"travel":["中上卦 · 出行聚集","出行上适合参加聚会或团体活动，出行顺。","人多有序，防拥挤。"],"cooperation":["中上卦 · 合作聚众","合作上能聚人成事，但需建立秩序。","聚人后立规矩。"],"decision":["中上卦 · 决策聚势","选择上宜选有人气、资源汇聚的方向。","借势决定，防内耗。"]},"t":"萃，聚也；顺以说，刚中而应，故聚也。王假有庙，致孝享也。利见大人亨，聚以正也。用大牲吉，利有攸往，顺天命也。观其所聚，而天地万物之情可见矣。","dx":"泽上于地，萃；君子以除戎器，戒不虞。","xs":["乃乱乃萃，其志乱也。","引吉无咎，中未变也。","往无咎，上巽也。","大吉无咎，位不当也。","萃有位，志未光也。","赍咨涕洟，未安上也。"],"yx":"","wy":"","jp":"聚集：亨通。君王亲临宗庙祭祀，以凝聚人心。利于见到有德行和担当的大人，亨通，利于守持正道。用丰大的牲礼祭祀吉利，利于有所前往。","yp":"","p":"聚众以诚，除戎戒虞"},{"o":46,"n":"升","s":"䷭","b":"011000","l":"风","u":"地","j":"元亨，用见大人，勿恤，南征吉。","y":"","L":[["初六","允升，大吉。","为人诚信、顺随时势而上升，大为吉利。"],["九二","孚乃利用禴，无咎。","只要心怀诚信，即使用简薄的禴祭（夏祭），也利于祭享，没有过失。"],["九三","升虚邑。","上升就像进入一座空虚无人的城邑，畅行无阻。"],["六四","王用亨于岐山，吉无咎。","君王在岐山举行祭祀，吉利，没有过失。"],["六五","贞吉，升阶。","守持正道就吉利，像登台阶一样循序渐进地上升。"],["上六","冥升，利于不息之贞。","昏昧地一味上升，到了极点仍不知止；这股不止息的精神只有用在守持正道上，才有利。"]],"m":"上升渐进，顺势而上。宜依托正道、稳步晋升，持之以恒。","f":"上上卦 · 稳步上升","e":"升为上升渐进，地中生木。卦辞「元亨，用见大人，南征吉」预示像树木生长一样稳步向上，依托正道可越走越高。","a":"按节奏逐步晋升、积累资历，别跳步；保持谦和、多向有经验的人学习，稳扎稳打。","r":{"career":["上上卦 · 求事上升","事业上稳步上升，依托正道可越走越高，忌冒进。","按节奏晋升，谦和稳健。"],"people":["上上卦 · 人脉长辈","人脉上易得长辈和贵人提携，谦虚求教。","多向有经验的人学习。"],"money":["上上卦 · 求财渐增","财运上从小处着手、逐渐开拓，稳中求财。","不冒进，长期积累。"],"love":["上上卦 · 姻缘渐进","感情上以诚相待、逐步培养，可成。","慢慢升温，不急于定终身。"],"study":["上上卦 · 学业上升","学习上稳步上升，适合持续进步，忌跳步。","按阶段推进，稳中求升。"],"travel":["上上卦 · 出行上升","出行上宜向上或向好的方向走，适合出行。","选有前景目的地。"],"cooperation":["上上卦 · 合作升阶","合作上宜依托长辈或平台逐步升级。","稳步谈，不跳步。"],"decision":["上上卦 · 决策上升","选择上宜选有上升空间的方向，稳步推进。","按节奏选，别冒进。"]},"t":"柔以时升，巽而顺，刚中而应，是以大亨。用见大人，勿恤；有庆也。南征吉，志行也。","dx":"地中生木，升；君子以顺德，积小以高大。","xs":["允升大吉，上合志也。","九二之孚，有喜也。","升虚邑，无所疑也。","王用亨于岐山，顺事也。","贞吉升阶，大得志也。","冥升在上，消不富也。"],"yx":"","wy":"","jp":"上升：大为亨通。适宜去觐见有德行和担当的大人，不必忧虑；向南进发吉利。","yp":"","p":"顺势上升，顺德积高"},{"o":47,"n":"困","s":"䷮","b":"010110","l":"水","u":"泽","j":"亨，贞，大人吉，无咎，有言不信。","y":"","L":[["初六","臀困于株木，入于幽谷，三岁不觌。","臀部受困于光秃的树桩，坐卧难安，又陷入幽暗的山谷，三年都见不到人。"],["九二","困于酒食，朱绂方来，利用亨祀，征凶，无咎。","为酒食奉养所困（饮食虽足，志向却难以施展），穿朱红蔽膝礼服的贵人正要到来，此时利于虔诚举行祭祀。贸然出征会有凶险，安守本分则没有过失。"],["六三","困于石，据于蒺藜，入于其宫，不见其妻，凶。","前进被巨石阻挡，退守又靠在带刺的蒺藜上；回到家中，却见不到妻子，凶险。"],["九四","来徐徐，困于金车，吝，有终。","来得迟缓，被困在华贵的金车之中，有憾惜，但最终会有好结果。"],["九五","劓刖，困于赤绂，乃徐有说，利用祭祀。","像被割鼻、断足一样上下受伤，又受困于穿红色礼服的权贵；不过慢慢会有喜悦和解脱，利于虔诚祭祀。"],["上六","困于葛藟，于臲卼，曰动悔。有悔，征吉。","被葛藤缠绕困住，处境动摇不安，总说一动就会后悔。若能真心悔悟、下决心前行，就会吉利。"]],"m":"困顿受制，守正待援。宜安守正道、减少消耗，耐心等待转机。","f":"中上卦 · 守正待援","e":"困为困顿受制，泽无水。卦辞「亨，贞，大人吉」预示处境受限但并非绝路，守正、降低消耗、等待贵援，可以转通。","a":"先保住基本盘，减少无谓消耗；不硬撑门面，坦诚求助和等待时机，把困难时期当修炼。","r":{"career":["中上卦 · 求事守困","事业上处境受限但非绝路，守正、降耗、待援可通。","保住基本盘，坦诚求助。"],"people":["中上卦 · 求人待援","人脉上贵人会来，但要先守住自己，不硬撑。","适度示弱，借力解困。"],"money":["中上卦 · 求财守本","财运上风险高，可能亏损，先守本、不赌。","减少开支，等待转机。"],"love":["中上卦 · 姻缘考验","感情上会遇到考验，乐观冷静处理，注重人品。","共同面对，不互相埋怨。"],"study":["中上卦 · 学业困守","学习上状态受限，宜守住基础，等待突破。","降难度，先保底。"],"travel":["中上卦 · 出行困阻","出行上可能受困，宜减少出行，先守。","如非必要，别外出。"],"cooperation":["中上卦 · 合作待援","合作上暂时受困，守正待援，不硬撑。","坦诚沟通，借力解困。"],"decision":["中上卦 · 决策守困","选择上处境受限，宜选保守、守正方向。","先活下来，再谈发展。"]},"t":"困，刚掩也。险以说，困而不失其所，亨；其唯君子乎？贞大人吉，以刚中也。有言不信，尚口乃穷也。","dx":"泽无水，困；君子以致命遂志。","xs":["入于幽谷，幽不明也。","困于酒食，中有庆也。","据于蒺藜，乘刚也。入于其宫，不见其妻，不祥也。","来徐徐，志在下也。虽不当位，有与也。","劓刖，志未得也。乃徐有说，以中直也。利用祭祀，受福也。","困于葛藟，未当也。动悔，有悔吉，行也。"],"yx":"","wy":"","jp":"处境困顿：虽然受困，仍能亨通；守持正道，有德行和担当的大人吉祥，没有过失。但在困境中，只凭口头言辞不会被人相信。","yp":"","p":"困守待援，致命遂志"},{"o":48,"n":"井","s":"䷯","b":"011010","l":"风","u":"水","j":"改邑不改井，无丧无得，往来井井。汔至，亦未繘井，羸其瓶，凶。","y":"","L":[["初六","井泥不食，旧井无禽。","井里满是淤泥，井水不能饮用；废弃的旧井连禽鸟也不来。"],["九二","井谷射鲋，瓮敝漏。","井水只能向下流注，滋润井里的小鱼；汲水的瓦瓮又破又漏，无法把水提上来供人饮用。"],["九三","井渫不食，为我心恻，可用汲，王明，并受其福。","井水已经淘洗干净，却无人取饮，令我心中难过。其实这水可以汲取；若君王贤明、能任用贤才，大家都会一同得福。"],["六四","井甃，无咎。","用砖石修砌井壁，把井修护好，没有过失。"],["九五","井洌，寒泉食。","井水清澈冷冽，是可以取来饮用的寒泉。"],["上六","井收勿幕，有孚元吉。","井水已经汲上来，不要用盖子把井口遮住，让众人自由取用；心怀诚信、广施恩泽，大为吉利。"]],"m":"井养不穷，修德惠民。宜修己养人、固本培元，积久见功。","f":"上上卦 · 修井养人","e":"井为井水养人，木上有水。卦辞「改邑不改井」预示根本能力与信用不能丢，持续修好自身，就能长久惠人惠己。","a":"把基本功、口碑和团队体系修好，不追逐表面热闹；分享价值、服务他人，长期回报自然来。","r":{"career":["上上卦 · 求事修基","事业上根本能力与信用不能丢，修好自身可长期受益。","打磨基本功，服务他人。"],"people":["上上卦 · 人脉井养","人脉上以信誉和分享聚人，助人者自助。","真诚奉献，口碑自然来。"],"money":["上上卦 · 求财持续","财运上平稳可持续，按原有方针经营，勿冒进。","守住基本盘，缓慢增长。"],"love":["上上卦 · 姻缘水到","感情上不必过急，会有般配的伴侣。","提升自己，静待良缘。"],"study":["上上卦 · 学业修井","学习上宜修好基本功，像井水一样持久。","重复训练，沉淀知识。"],"travel":["上上卦 · 出行守常","出行上宜按惯例或熟悉路线走，稳。","不走太偏的路。"],"cooperation":["上上卦 · 合作养本","合作上宜修好信用和基本盘，长期受益。","扎实做事，不追逐热闹。"],"decision":["上上卦 · 决策修本","选择上宜选能长期受益、修根本的方向。","守本分，慢慢来。"]},"t":"巽乎水而上水，井；井养而不穷也。改邑不改井，乃以刚中也。汔至亦未繘井，未有功也。羸其瓶，是以凶也。","dx":"木上有水，井；君子以劳民劝相。","xs":["井泥不食，下也。旧井无禽，时舍也。","井谷射鲋，无与也。","井渫不食，行恻也。求王明，受福也。","井甃无咎，修井也。","寒泉之食，中正也。","元吉在上，大成也。"],"yx":"","wy":"","jp":"城邑可以改变，水井却不会随之迁移；井水不因取用而减少，也不因不用而增多，来往的人都到井边汲水。若水已提到井口，井绳却还没完全提出，汲水瓶又碰破了，就有凶险。","yp":"","p":"修己养人，劳民劝相"},{"o":49,"n":"革","s":"䷰","b":"101110","l":"火","u":"泽","j":"己日乃孚，元亨利贞，悔亡。","y":"","L":[["初九","巩用黄牛之革。","像用黄牛皮制成的绳索牢牢捆紧一样，先把局面稳固下来，此时不可贸然变革。"],["六二","己日乃革之，征吉，无咎。","到了变革时机成熟的时日，才着手推行变革；此时前行吉利，不会招致责咎。"],["九三","征凶，贞厉，革言三就，有孚。","急于推进会招致凶险，即使守持正道也要警惕危险。变革的主张要经过多次商议、反复审定，才能取得信任。"],["九四","悔亡，有孚改命，吉。","悔恨消失；心怀诚信，更改旧有的成命或制度，吉利。"],["九五","大人虎变，未占有孚。","贤明有为的大人推行变革，如猛虎换毛般文采焕发、气象一新；不必占问，人们就已信服。"],["上六","君子豹变，小人革面，征凶，居贞吉。","君子如豹子换毛般文采彰明，小人则只改变面目来顺从新局。此时强行前进有凶险，安居守正则吉利。"]],"m":"变革改新，顺天应人。宜审时度势、果断革新，把握时机。","f":"上上卦 · 顺天应人","e":"革为变革改新，泽中有火。卦辞「巳日乃孚，元亨利贞，悔亡」预示旧格局已到改变之时，顺应人心、选对时机改革可成。","a":"先取得信任和共识再动手，时机不到不硬改；改革要有方案、有退路，边改边校验。","r":{"career":["上上卦 · 求事变革","事业上旧格局已到改变之时，选对时机、顺应人心可成。","先取得共识，再动手改革。"],"people":["上上卦 · 求人变通","人脉上需要调整关系，敢于求新，也要防口舌。","沟通充分，别硬来。"],"money":["上上卦 · 求财转型","财运上竞争激烈，适时改变经营方向可突围。","快准狠转型，控风险。"],"love":["上上卦 · 姻缘变动","感情上可能出现波折，冷静处理、感情专注。","别因外界变化仓促决定。"],"study":["上上卦 · 学业变革","学习上旧方法该改了，换新方法能突破。","大胆调整，选对时机。"],"travel":["上上卦 · 出行改期","出行上可能需要改期或改路线，宜灵活。","顺势调整，别硬来。"],"cooperation":["上上卦 · 合作革新","合作上旧模式该变，改革后能升级。","先共识，再变革。"],"decision":["上上卦 · 决策变革","选择上宜选需要改变、顺应时代的方向。","时机到就改，别犹豫。"]},"t":"革，水火相息，二女同居，其志不相得，曰革。己日乃孚，革而信之。文明以说，大亨以正，革而当，其悔乃亡。天地革而四时成，汤武革命，顺乎天而应乎人，革之时义大矣哉！","dx":"泽中有火，革；君子以治历明时。","xs":["巩用黄牛，不可以有为也。","巳日革之，行有嘉也。","革言三就，又何之矣。","改命之吉，信志也。","大人虎变，其文炳也。","君子豹变，其文蔚也。小人革面，顺以从君也。"],"yx":"","wy":"","jp":"到了该变革的时日，变革才能赢得信任。大为亨通，利于守持正道，悔恨消失。","yp":"","p":"顺时革新，治历明时"},{"o":50,"n":"鼎","s":"䷱","b":"011101","l":"风","u":"火","j":"元吉，亨。","y":"","L":[["初六","鼎颠趾，利出否，得妾以其子，无咎。","鼎翻倒了，鼎足朝上，这有利于倒出里面的秽物。如同纳妾而因此得到儿子，没有过失。"],["九二","鼎有实，我仇有疾，不我能即，吉。","鼎里盛有食物，我的对头身患疾病，不能接近我，吉利。"],["九三","鼎耳革，其行塞，雉膏不食，方雨亏悔，终吉。","鼎耳损坏变形，抬鼎时受到阻碍，里面肥美的野鸡肉也吃不上。等到雨水降下，悔恨渐渐消减，最终吉利。"],["九四","鼎折足，覆公餗，其形渥，凶。","鼎的脚折断了，把王公的美食倾覆出来，汤汁淋漓、一片狼藉，凶险。"],["六五","鼎黄耳，金铉，利贞。","鼎有黄色的鼎耳，配上金属抬杠，利于守持正道。"],["上九","鼎玉铉，大吉，无不利。","鼎配有玉饰的抬杠，大为吉利，没有什么不利。"]],"m":"鼎新立命，养贤成器。宜更新结构、稳固根基，任人成事。","f":"中下卦 · 鼎新立基","e":"鼎为鼎新立命，木上有火。卦辞「元吉，亨」预示有能力重塑结构、任贤成事；眼下重在稳固根基，不急躁。","a":"先把结构、人员和流程理顺，再谈产出；用人要放手也要有制度，避免空有想法、落地不稳。","r":{"career":["中下卦 · 求事立新","事业上具备重塑结构、任贤成事的能力，先稳固根基。","理顺结构、流程和用人。"],"people":["中下卦 · 人脉养贤","人脉上宜任贤用能，借助人才成事。","选贤任能，放手也放制度。"],"money":["中下卦 · 求财立基","财运上基础具备，可顺利发展，但勿脱离实际。","稳扎稳打，先立本。"],"love":["中下卦 · 姻缘成器","感情上个人条件理想，宜慎重选择、踏实经营。","务实相待，不空想。"],"study":["中下卦 · 学业立新","学习上宜建立新体系，理清框架再深入。","搭好知识结构。"],"travel":["中下卦 · 出行稳基","出行上宜先安排好基础（票或住处）再走。","基础打牢，出行稳。"],"cooperation":["中下卦 · 合作立制","合作上宜建立制度和分工，任人成事。","先立结构，再放权。"],"decision":["中下卦 · 决策立基","选择上宜选能建立长期体系的方向。","先立基，再扩张。"]},"t":"鼎，象也。以木巽火，亨饪也。圣人亨以享上帝，而大亨以养圣贤。巽而耳目聪明，柔进而上行，得中而应乎刚，是以元亨。","dx":"木上有火，鼎；君子以正位凝命。","xs":["鼎颠趾，未悖也。利出否，以从贵也。","鼎有实，慎所之也。我仇有疾，终无尤也。","鼎耳革，失其义也。","覆公餗，信如何也。","鼎黄耳，中以为实也。","玉铉在上，刚柔节也。"],"yx":"","wy":"","jp":"鼎象征烹煮食物以养育贤才、成就新的事业；大为吉祥，亨通。","yp":"","p":"鼎新养贤，正位凝命"},{"o":51,"n":"震","s":"䷲","b":"100100","l":"雷","u":"雷","j":"亨。震来虩虩，笑言哑哑。震惊百里，不丧匕鬯。","y":"","L":[["初九","震来虩虩，后笑言哑哑，吉。","惊雷袭来，令人恐惧戒慎；事后能说笑自若，吉利。"],["六二","震来厉，亿丧贝，跻于九陵，勿逐，七日得。","雷震来得猛烈而危险，会丧失大量钱财。此时应登上高高的山陵躲避，不必去追寻失物，七天之后会失而复得。"],["六三","震苏苏，震行无眚。","被雷震得惊惶不安、神气涣散；若能因震惧而警醒行动，便能免于祸患。"],["九四","震遂泥。","雷震的威势坠入泥泞之中，被拖住而难以发挥。"],["六五","震往来厉，亿无丧，有事。","雷震往来不断，处境危险；但不会有大的损失，仍须认真操办祭祀等事务。"],["上六","震索索，视矍矍，征凶。震不于其躬，于其邻，无咎。婚媾有言。","被雷震得瑟瑟发抖，目光惊惶四顾，此时前行有凶险。雷震并未击中自己，却落在邻近人家；能引以为戒，就没有过失。不过婚姻、姻亲之间会有怨言。"]],"m":"震动惊惧，戒惧修省。宜临变不惊、反躬自省，以静制动。","f":"中上卦 · 临变自省","e":"震为震动惊惧，洊雷。卦辞「震惊百里，不丧匕鬯」预示突来变动令人惊愕，但守住心神、从容应对，反而证明担当。","a":"遇变先稳住情绪，不急着做决定；借震荡做一次自省和排查，把隐患处理后继续前行。","r":{"career":["中上卦 · 求事应变","事业上突来变动令人惊愕，稳住心神、从容应对反显担当。","遇变先冷静，再处理。"],"people":["中上卦 · 求人临危","人脉上危机时刻见人心，冷静者可得信。","危时不乱，稳住核心关系。"],"money":["中上卦 · 求财防变","财运上商场随时有变动，坚持中正，冷静应对。","备好缓冲，不慌不赌。"],"love":["中上卦 · 姻缘变故","感情或家庭可能出现变动，冷静处理会有好结果。","先沟通，不冲动。"],"study":["中上卦 · 学业应变","学习上可能有突发变动，稳住心态应考。","临考不慌，先深呼吸。"],"travel":["中上卦 · 出行防震","出行上可能有突发情况，备好预案。","遇变冷静，随机应变。"],"cooperation":["中上卦 · 合作临变","合作上可能出现变动，冷静处理，考验担当。","危时不乱，稳住团队。"],"decision":["中上卦 · 决策应变","选择上宜在变动中稳住，不仓促决定。","先冷静，再决策。"]},"t":"震，亨。震来虩虩，恐致福也。笑言哑哑，后有则也。震惊百里，惊远而惧迩也。出可以守宗庙社稷，以为祭主也。","dx":"洊雷，震；君子以恐惧修省。","xs":["震来虩虩，恐致福也。笑言哑哑，后有则也。","震来厉，乘刚也。","震苏苏，位不当也。","震遂泥，未光也。","震往来厉，危行也。其事在中，大无丧也。","震索索，中未得也。虽凶无咎，畏邻戒也。"],"yx":"","wy":"","jp":"亨通。惊雷传来，令人恐惧戒慎，随后却能说笑如常。雷声震动百里，主祭者仍不失落手中的祭勺和美酒。","yp":"","p":"临变戒惧，恐惧修省"},{"o":52,"n":"艮","s":"䷳","b":"001001","l":"山","u":"山","j":"艮其背，不获其身，行其庭，不见其人，无咎。","y":"","L":[["初六","艮其趾，无咎，利永贞。","在脚趾刚要迈动时就及时止住，没有过失。利于长久守持正道。"],["六二","艮其腓，不拯其随，其心不快。","抑止在小腿部位，却无法救助自己所跟随的人，心中怏怏不乐。"],["九三","艮其限，列其夤，厉熏心。","硬要抑止在腰际，使脊背的肉像被撕裂一般，危险与焦灼如烈火熏烤内心。"],["六四","艮其身，无咎。","能够抑止自身，不轻举妄动，没有过失。"],["六五","艮其辅，言有序，悔亡。","约束自己的面颊和口舌，说话有条理、有分寸，悔恨消失。"],["上九","敦艮，吉。","以敦厚笃实的态度坚守抑止之道，吉利。"]],"m":"止于当止，动静合宜。宜知止守分、收敛欲望，不妄动。","f":"中下卦 · 止于当止","e":"艮为山止，两山相重。卦辞「艮其背，不获其身」预示该停就停，把注意力从外收回，守住界限就无咎。","a":"明确边界，不做超出能力或责任范围的事；察觉方向不对就立刻止步，别用忙碌掩盖混乱。","r":{"career":["中下卦 · 求事当止","事业上该停就停，明确边界，不妄动则无咎。","知止守分，不做超范围事。"],"people":["中下卦 · 求人守静","人脉上不宜过度社交，静心守己，真诚待人。","减少无效社交，保持内心定。"],"money":["中下卦 · 求财停滞","财运上进入停滞期，勿盲目冒进，宜退守观察。","暂停投入，守住现金。"],"love":["中下卦 · 姻缘稳定","感情上重感情、以诚相待，可长久。","守住本心，不折腾。"],"study":["中下卦 · 学业当止","学习上该停就停，别硬耗，休息后再学。","劳逸结合，知止。"],"travel":["中下卦 · 出行宜止","出行上宜暂停或减少行程，静一静。","不宜远行，先守。"],"cooperation":["中下卦 · 合作守止","合作上宜守住边界，不做超范围承诺。","该拒绝就拒绝。"],"decision":["中下卦 · 决策知止","选择上宜知止，不贪，明确界限。","该停就停。"]},"t":"艮，止也。时止则止，时行则行，动静不失其时，其道光明。艮其止，止其所也。上下敌应，不相与也。是以不获其身，行其庭不见其人，无咎也。","dx":"兼山，艮；君子以思不出其位。","xs":["艮其趾，未失正也。","不拯其随，未退听也。","艮其限，危熏心也。","艮其身，止诸躬也。","艮其辅，以中正也。","敦艮之吉，以厚终也。"],"yx":"","wy":"","jp":"把注意力止于背后，好像忘掉了自身；走过庭院时，好像看不见那里的人。不受外物和私欲牵动，就没有过失。","yp":"","p":"知止守分，思不出位"},{"o":53,"n":"渐","s":"䷴","b":"001011","l":"山","u":"风","j":"女归吉，利贞。","y":"","L":[["初六","鸿渐于干，小子厉，有言，无咎。","大雁渐渐飞到水边，年轻识浅的人处境危险，会招来一些责难，但没有过失。"],["六二","鸿渐于磐，饮食衎衎，吉。","大雁渐次落到平稳的大石上，饮食安乐、从容自得，吉利。"],["九三","鸿渐于陆，夫征不复，妇孕不育，凶；利御寇。","大雁渐渐来到高平的陆地上。丈夫出征而不返回，妻子怀孕却不能生育，凶险；此时利于抵御外来的侵扰。"],["六四","鸿渐于木，或得其桷，无咎。","大雁渐渐栖到树木上，本不是它安稳的栖处；或许能找到平直的枝干落脚，就没有过失。"],["九五","鸿渐于陵，妇三岁不孕，终莫之胜，吉。","大雁渐渐来到高高的山陵上，妇人三年未能怀孕；但终究没有什么能阻挠她与配偶，结局吉利。"],["上九","鸿渐于陆，其羽可用为仪，吉。","大雁渐渐飞向高远通达之处，它的羽毛能够用作礼仪的装饰，吉利。"]],"m":"循序渐进，如雁成行。宜按部就班、稳步推进，不可急躁。","f":"上上卦 · 循序渐进","e":"渐为渐进有序，山上有木。卦辞「女归吉，利贞」预示按部就班、顺序推进，像大雁成行一样稳妥，最后能成。","a":"按顺序一步步来，先打基础再谈加速；重要关系与合作讲究水到渠成，不勉强不跳步。","r":{"career":["上上卦 · 求事渐进","事业上按部就班、顺序推进，最后能成，忌急躁。","按顺序走，先基础后加速。"],"people":["上上卦 · 人脉渐进","人脉上以谦和态度逐步建立，能得到强有力支持。","慢慢经营，不急不躁。"],"money":["上上卦 · 求财稳步","财运上稳步向前，把握时机，量力而行。","逐步加仓，不冒进。"],"love":["上上卦 · 姻缘渐进","感情上循序渐进，不可操之过急，最终美满。","慢慢了解，水到渠成。"],"study":["上上卦 · 学业渐进","学习上按部就班，循序渐进，考试稳。","一步步来，不急。"],"travel":["上上卦 · 出行渐进","出行上宜分阶段推进，不宜一步到位。","分段安排，稳妥走。"],"cooperation":["上上卦 · 合作渐进","合作上宜逐步深入，先小合作再扩大。","水到渠成，不跳步。"],"decision":["上上卦 · 决策渐进","选择上宜选可分步推进的方向。","先走第一步，再定下一步。"]},"t":"渐之进也，女归吉也。进得位，往有功也。进以正，可以正邦也。其位刚，得中也。止而巽，动不穷也。","dx":"山上有木，渐；君子以居贤德，善俗。","xs":["小子之厉，义无咎也。","饮食衎衎，不素饱也。","夫征不复，离群丑也。妇孕不育，失其道也。利用御寇，顺相保也。","或得其桷，顺以巽也。","终莫之胜，吉；得所愿也。","其羽可用为仪，吉；不可乱也。"],"yx":"","wy":"","jp":"女子出嫁，依礼循序而行，吉利；利于守持正道。","yp":"","p":"循序渐进，居德善俗"},{"o":54,"n":"归妹","s":"䷵","b":"110100","l":"泽","u":"雷","j":"征凶，无攸利。","y":"","L":[["初九","归妹以娣，跛能履，征吉。","少女作为姐姐的陪嫁妹妹一同嫁出，好比跛脚的人仍能走路；虽条件有限，仍可尽力尽责，这样前行吉利。"],["九二","眇能视，利幽人之贞。","只有一只眼睛却仍能看见；利于幽居静处的人守持正道。"],["六三","归妹以须，反归以娣。","少女待嫁，未能以正妻之礼成婚，后来反以陪嫁妹妹的身份随嫁。"],["九四","归妹愆期，迟归有时。","少女出嫁耽误了婚期，虽然晚嫁，但自有合适的时机。"],["六五","帝乙归妹，其君之袂，不如其娣之袂良，月几望，吉。","商王帝乙嫁出少女，正室新娘的衣袖反不如陪嫁妹妹的衣袖华美；如同月亮将圆而未满，吉利。"],["上六","女承筐无实，士刲羊无血，无攸利。","女子捧着的祭筐里空无一物，男子宰羊却不见流血。这样的婚配祭礼有名无实，没有什么利益。"]],"m":"位置不正，急于求成。宜审视关系、回归正位，勿勉强凑合。","f":"下下卦 · 慎待名分","e":"归妹为位置不正，泽上有雷。卦辞「征凶，无攸利」预示关系或合作中名分、位置没摆正，急进会凶，不宜勉强凑合。","a":"先确认身份、名分和责任是否对等，再决定投入；不合就及时止损，不因为沉没成本硬撑。","r":{"career":["下下卦 · 求事正位","事业上名分或位置没摆正，急进会凶，先确认角色再行动。","先正名分，再谈投入。"],"people":["下下卦 · 求人守正","人脉上关系位置不对等，不宜勉强凑合。","守住原则，不委屈求全。"],"money":["下下卦 · 求财谨慎","财运上开拓新市场即将成功，但方向要选对。","看清方向，再下注。"],"love":["下下卦 · 姻缘慎选","感情上不可强求，宁可晚婚也要选对的人。","不将就，经得起考验再定。"],"study":["下下卦 · 学业正位","学习上位置或心态没摆正，先调整再冲刺。","摆正学习态度。"],"travel":["下下卦 · 出行慎行","出行上名分或安排未定，不宜急行。","先确认行程再走。"],"cooperation":["下下卦 · 合作正名","合作上身份和职责要对等，不宜勉强。","先正名分，再合作。"],"decision":["下下卦 · 决策守正","选择上不宜强求，选位置对等、名正言顺的。","不将就。"]},"t":"归妹，天地之大义也。天地不交，而万物不兴，归妹人之终始也。说以动，所归妹也。征凶，位不当也。无攸利，柔乘刚也。","dx":"泽上有雷，归妹；君子以永终知敝。","xs":["归妹以娣，以恒也。跛能履吉，相承也。","利幽人之贞，未变常也。","归妹以须，未当也。","愆期之志，有待而行也。","帝乙归妹，不如其娣之袂良也。其位在中，以贵行也。","上六无实，承虚筐也。"],"yx":"","wy":"","jp":"少女出嫁，若贸然急于前行，会有凶险，不会有什么利益。","yp":"","p":"归正守位，永终知敝"},{"o":55,"n":"丰","s":"䷶","b":"101100","l":"火","u":"雷","j":"亨，王假之，勿忧，宜日中。","y":"","L":[["初九","遇其配主，虽旬无咎，往有尚。","遇到与自己相配的主事者，虽然双方同样刚强，也没有过失；前往相助，会受到嘉许。"],["六二","丰其蔀，日中见斗，往得疑疾，有孚发若，吉。","遮光的帘幕做得很大，正午时天色昏暗，竟然能望见北斗星。此时前往会遭猜疑、招来嫉恨；若能以诚心感发对方，吉利。"],["九三","丰其沛，日中见沬，折其右肱，无咎。","遮光的帷幔更厚，正午时昏暗得能看见微弱的星。仿佛折断了右臂，难以有所作为，但没有过失。"],["九四","丰其蔀，日中见斗，遇其夷主，吉。","遮蔽物很厚，正午时昏暗得能望见北斗星；这时遇到与自己相当的主事者，彼此配合，吉利。"],["六五","来章，有庆誉，吉。","招来才德彰明的贤人，就会有喜庆和美好的声誉，吉利。"],["上六","丰其屋，蔀其家，窥其户，阒其无人，三岁不觌，凶。","把房屋建得高大，却把家宅遮蔽得昏暗；从门户窥看，里面寂静无人，三年都看不到人影，凶险。"]],"m":"丰盛至极，日中则昃。宜盛时防衰、明察事物，及时收敛。","f":"上上卦 · 盛时防衰","e":"丰为丰盛至极，雷电皆至。卦辞「亨，王假之，勿忧，宜日中」预示鼎盛之象，正午最亮，但日中则昃，须防由盛转衰。","a":"趁盛时把成果锁定、把队伍带稳，别过度扩张；保持警觉和透明，为下降周期准备缓冲。","r":{"career":["上上卦 · 求事鼎盛","事业上鼎盛之象，正午最亮，但须防由盛转衰。","趁盛时锁定成果，防扩张过度。"],"people":["上上卦 · 人脉盛防衰","人脉上人气旺，但要防因条件变化而动摇。","守住初心，防身边变心。"],"money":["上上卦 · 求财大旺","财运上商情有利，可大胆发展，但密切注意行情。","落袋为安，别贪最后一口。"],"love":["上上卦 · 姻缘盛美","感情上可以成功美满，但若一方条件变化易生变。","共同成长，防关系失衡。"],"study":["上上卦 · 学业鼎盛","学习上状态巅峰，考试有利，但防松懈。","趁盛多得分，别飘。"],"travel":["上上卦 · 出行丰顺","出行上顺利兴旺，适合出行，防过满。","行程别排太满。"],"cooperation":["上上卦 · 合作丰盛","合作上成果丰盛，但防由盛转衰。","及时落袋，防失衡。"],"decision":["上上卦 · 决策盛时","选择上宜在鼎盛时定，但防过满。","趁好时机，留缓冲。"]},"t":"丰，大也。明以动，故丰。王假之，尚大也。勿忧宜日中，宜照天下也。日中则昃，月盈则食，天地盈虚，与时消息，而况人于人乎？况于鬼神乎？","dx":"雷电皆至，丰；君子以折狱致刑。","xs":["虽旬无咎，过旬灾也。","有孚发若，信以发志也。","丰其沛，不可大事也。折其右肱，终不可用也。","丰其蔀，位不当也。日中见斗，幽不明也。遇其夷主，吉；行也。","六五之吉，有庆也。","丰其屋，天际翔也。窥其户，阒其无人，自藏也。"],"yx":"","wy":"","jp":"亨通。君王达到盛大丰足的境地，不必忧虑；应当像正午的太阳那样普照天下。","yp":"","p":"盛时防衰，折狱致刑"},{"o":56,"n":"旅","s":"䷷","b":"001101","l":"山","u":"火","j":"小亨，旅贞吉。","y":"","L":[["初六","旅琐琐，斯其所取灾。","旅居在外，却在琐屑小事上计较、举止卑琐，这正是自己招来灾祸的原因。"],["六二","旅即次，怀其资，得童仆贞。","旅人住进客舍，身上带着钱财，又得到仆从照料；能守持正道，处境安稳。"],["九三","旅焚其次，丧其童仆，贞厉。","旅人所在的客舍失火，失去了童仆；即使守持正道，仍有危险。"],["九四","旅于处，得其资斧，我心不快。","旅人暂居在某处，虽然得到钱财和斧头等器具，心里却不痛快。"],["六五","射雉一矢亡，终以誉命。","射猎野鸡，虽然损失了一支箭，最终却赢得美誉，并获得爵位任命。"],["上九","鸟焚其巢，旅人先笑后号咷。丧牛于易，凶。","鸟儿的巢被焚烧，旅人起初还发笑，后来却嚎啕大哭；又在易地失去了牛，凶险。"]],"m":"旅居在外，柔顺谦退。宜低调行事、寻求依靠，安分守己。","f":"下下卦 · 客居守谦","e":"旅为旅居在外，山上有火。卦辞「小亨，旅贞吉」预示身在客场、根基不稳，宜谦逊低调、守规矩，可小有亨通。","a":"入乡随俗，先摸清环境和规则再出手；低调做人、广结善缘，不要强出头或贪图一时得失。","r":{"career":["下下卦 · 求事客居","事业上身在客场、根基不稳，宜谦逊低调、守规矩。","入乡随俗，先摸清环境。"],"people":["下下卦 · 求人客助","人脉上身在异地或新环境，需靠诚实谦和积累支持。","广结善缘，不强出头。"],"money":["下下卦 · 求财小亨","财运上行情多变，宜谨慎、小步操作，不冒险。","先保住本金，再求小利。"],"love":["下下卦 · 姻缘不定","感情上不确定因素多，确有感情可顺其发展。","多考察，再确定关系。"],"study":["下下卦 · 学业客学","学习上可能在新环境或异地学习，宜谦逊适应。","入乡随俗，低调学习。"],"travel":["下下卦 · 出行旅顺","出行上小有亨通，适合外出，但守规矩。","少带行李，多带礼貌。"],"cooperation":["下下卦 · 合作客居","合作上根基不稳，宜谦逊融入，别强出头。","先适应环境，再谈条件。"],"decision":["下下卦 · 决策暂居","选择上宜选过渡、适应型方向，不贪大。","先立足，再图发展。"]},"t":"旅，小亨，柔得中乎外，而顺乎刚，止而丽乎明，是以小亨，旅贞吉也。旅之时义大矣哉！","dx":"山上有火，旅；君子以明慎用刑，而不留狱。","xs":["旅琐琐，志穷灾也。","得童仆贞，终无尤也。","旅焚其次，亦以伤矣。以旅与下，其义丧也。","旅于处，未得位也。得其资斧，心未快也。","终以誉命，上逮也。","以旅在上，其义焚也。丧牛于易，终莫之闻也。"],"yx":"","wy":"","jp":"出门在外，小有亨通；旅居之人能守持正道，便可获得吉利。","yp":"","p":"柔顺谦退，明慎用刑"},{"o":57,"n":"巽","s":"䷸","b":"011011","l":"风","u":"风","j":"小亨，利有攸往，利见大人。","y":"","L":[["初六","进退，利武人之贞。","一味顺从，以致进退犹豫不定；此时利于像武人那样刚强果决，坚守正道。"],["九二","巽在床下，用史巫纷若，吉，无咎。","谦卑得近乎伏在床下，但能像史巫（古代祭祀祷告之人）那样频繁而诚敬地祝祷沟通，吉祥，没有过失。"],["九三","频巽，吝。","勉强而频繁地表示顺从，内心并不安顺，会有憾惜。"],["六四","悔亡，田获三品。","悔恨消失。打猎收获丰盛，得到多种猎物，可用来祭祀、待客和食用。"],["九五","贞吉悔亡，无不利。无初有终，先庚三日，后庚三日，吉。","坚守正道吉祥，悔恨消失，没有什么不利。起初虽不顺利，最终却有好的结局。在庚日之前三天和之后三天行事，吉祥。"],["上九","巽在床下，丧其资斧，贞凶。","谦顺到伏在床下，丧失了赖以自立的资财和利斧；若仍固守这种态度，会有凶险。"]],"m":"谦逊渗透，顺势而入。宜柔顺渐进、反复沟通，勿优柔失主。","f":"中上卦 · 柔入有度","e":"巽为谦逊渗透，随风。卦辞「小亨，利有攸往，利见大人」预示以柔克刚、反复沟通能逐步进入，但过度柔顺会失去主见。","a":"用商量和渗透推进事情，多听多问，但关键目标要坚定；不要为了讨好而放弃立场。","r":{"career":["中上卦 · 求事柔进","事业上以柔克刚、反复沟通可逐步进入，但勿失去主见。","多商量渗透，目标要坚定。"],"people":["中上卦 · 求人谦和","人脉上谦虚处世受欢迎，易得上级重视，防过柔。","谦而不卑，守住立场。"],"money":["中上卦 · 求财谨慎","财运上竞争激烈、风险大，宜小心谨慎、遵规。","不贪快，控制风险。"],"love":["中上卦 · 姻缘慎重","感情上不可轻率，应慎重、相互尊重。","多了解，别因客气错过真心。"],"study":["中上卦 · 学业柔进","学习上宜反复琢磨、逐步渗透，能学会。","多问多练，别急。"],"travel":["中上卦 · 出行柔行","出行上宜顺势而行，灵活调整，少硬碰。","路线灵活，多方打听。"],"cooperation":["中上卦 · 合作柔谈","合作上以柔克刚，反复沟通可成，防失主见。","商量着来，守底线。"],"decision":["中上卦 · 决策柔定","选择上宜温和推进，不宜强求。","多了解，再决定。"]},"t":"重巽以申命，刚巽乎中正而志行。柔皆顺乎刚，是以小亨，利有攸往，利见大人。","dx":"随风，巽；君子以申命行事。","xs":["进退，志疑也。利武人之贞，志治也。","纷若之吉，得中也。","频巽之吝，志穷也。","田获三品，有功也。","九五之吉，位正中也。","巽在床下，上穷也。丧其资斧，正乎凶也。"],"yx":"","wy":"","jp":"以谦逊顺入行事，可以小有亨通；利于有所前往，也利于求见有德行和担当的大人。","yp":"","p":"顺势而入，申命行事"},{"o":58,"n":"兑","s":"䷹","b":"110110","l":"泽","u":"泽","j":"亨，利贞。","y":"","L":[["初九","和兑，吉。","以平和、不偏私的态度与人同乐，吉祥。"],["九二","孚兑，吉，悔亡。","内心怀着诚信与人相悦，吉祥，悔恨消失。"],["六三","来兑，凶。","一味迎奉、讨好别人来博取喜悦，凶险。"],["九四","商兑，未宁，介疾有喜。","商谈如何使人喜悦，内心尚未安定；若能刚介自守、远离弊病，就有喜庆。"],["九五","孚于剥，有厉。","对消剥正道的邪恶之人过于信任，会有危险，须警惕。"],["上六","引兑。","招引别人来共同寻求喜悦，居悦之极而易流为引诱，须辨明所引是否正当。"]],"m":"喜悦沟通，和悦相处。宜真诚交往、以和取胜，防口舌谄媚。","f":"上上卦 · 和悦共赢","e":"兑为喜悦沟通，丽泽相悦。卦辞「亨，利贞」预示人际和悦、交流顺畅，真诚相待可成事；但喜悦也易生口舌和谄媚。","a":"以真诚和共赢打动人，多给正反馈；同时警惕甜言蜜语，重要决定不只听好话。","r":{"career":["上上卦 · 求事和悦","事业上人际和悦、交流顺畅，真诚相待可成事。","以真诚共赢打动人，防口舌。"],"people":["上上卦 · 人脉亨通","人脉上易得多种渠道支持，但防小人和谄媚。","多给正反馈，也听逆耳言。"],"money":["上上卦 · 求财有利","财运上有利，可多方合作，但顺利时勿忘谨慎。","利益共享，防被骗。"],"love":["上上卦 · 姻缘和合","感情上彼此满意，成功可能性大，勿太固执己见。","和而不同，多商量。"],"study":["上上卦 · 学业和悦","学习上状态愉悦、沟通顺畅，考试有利。","保持好心情，认真复习。"],"travel":["上上卦 · 出行和顺","出行上人际和悦，适合结伴出行。","与人为善，防口舌。"],"cooperation":["上上卦 · 合作和悦","合作上气氛好、交流顺，宜推进。","真诚共赢，防谄媚。"],"decision":["上上卦 · 决策和悦","选择上宜选让人愉快、沟通顺畅的方向。","听真话，别只听好话。"]},"t":"兑，说也。刚中而柔外，说以利贞，是以顺乎天，而应乎人。说以先民，民忘其劳；说以犯难，民忘其死；说之大，民劝矣哉！","dx":"丽泽，兑；君子以朋友讲习。","xs":["和兑之吉，行未疑也。","孚兑之吉，信志也。","来兑之凶，位不当也。","九四之喜，有庆也。","孚于剥，位正当也。","上六引兑，未光也。"],"yx":"","wy":"","jp":"内心喜悦、与人和悦，可以亨通，利于守持正道。","yp":"","p":"和悦相处，朋友讲习"},{"o":59,"n":"涣","s":"䷺","b":"010011","l":"水","u":"风","j":"亨。王假有庙，利涉大川，利贞。","y":"","L":[["初六","用拯马壮，吉。","在涣散刚发生时及时拯救，又有健壮的马来助力，吉祥。"],["九二","涣奔其机，悔亡。","在离散动荡中奔向可以凭靠的几案，找到安身之所，悔恨消失。"],["六三","涣其躬，无悔。","散去自身的私念，舍己济众，没有悔恨。"],["六四","涣其群，元吉。涣有丘，匪夷所思。","打散结党营私的小集团，大为吉祥。离散了小群，反而聚成山丘般的大群，这不是平常人所能想到的。"],["九五","涣汗其大号，涣王居，无咎。","像出汗一样颁布重大号令，令出不返；又散去王室的积蓄以济众人，没有过失。"],["上九","涣其血，去逖出，无咎。","化解流血伤亡的忧患，远远离开险地，没有过失。"]],"m":"涣散消解，聚心合力。宜化解隔阂、凝聚人心，重建秩序。","f":"下下卦 · 聚心解涣","e":"涣为涣散消解，风行水上。卦辞「亨，王假有庙，利涉大川」预示人心或局面正在散开，需要借共同愿景重新凝聚，才能渡过大坎。","a":"先找到大家共同的利益和情感纽带，重建信任；主动沟通、公开透明，把散掉的团队重新聚起来。","r":{"career":["下下卦 · 求事聚心","事业上人心散，需要借共同愿景重新凝聚，才能渡关。","先统一目标，再行动。"],"people":["下下卦 · 求人同心","人脉上需要牺牲小我、凝聚人心，争取有实力者支持。","公开透明，重建信任。"],"money":["下下卦 · 求财冒险","财运上市场混乱，适当冒险有必要，但须公正无私。","小步试探，控好风险。"],"love":["下下卦 · 姻缘聚心","感情上双方目的纯正，可美满成功。","坦诚沟通，把心聚到一起。"],"study":["下下卦 · 学业聚心","学习上容易分心，需重新凝聚注意力。","远离干扰，专注复习。"],"travel":["下下卦 · 出行聚程","出行上计划容易散，先定核心目标再走。","行程精简，重点明确。"],"cooperation":["下下卦 · 合作聚心","合作上人心散，宜先统一目标再推进。","公开透明，重建信任。"],"decision":["下下卦 · 决策聚神","选择上先明确核心，不被杂乱选项干扰。","聚焦一个方向。"]},"t":"涣，亨。刚来而不穷，柔得位乎外而上同。王假有庙，王乃在中也。利涉大川，乘木有功也。","dx":"风行水上，涣；先王以享于帝立庙。","xs":["初六之吉，顺也。","涣奔其机，得愿也。","涣其躬，志在外也。","涣其群，元吉；光大也。","王居无咎，正位也。","涣其血，远害也。"],"yx":"","wy":"","jp":"涣是离散、涣散之时，却能亨通。君王亲临宗庙祭祀以凝聚人心，利于涉越大河，利于守持正道。","yp":"","p":"化解涣散，立庙聚心"},{"o":60,"n":"节","s":"䷻","b":"110010","l":"泽","u":"水","j":"亨。苦节，不可贞。","y":"","L":[["初九","不出户庭，无咎。","守在自家门内不外出，谨守分寸，没有过失。"],["九二","不出门庭，凶。","仍守在大门之内不肯外出行动，错过了该行动的时机，凶险。"],["六三","不节若，则嗟若，无咎。","不知节制，就会落得唉声叹气；若能因此自省悔改，便可以免于责咎。"],["六四","安节，亨。","安然自然地实行节制，不勉强、不苛苦，亨通。"],["九五","甘节，吉；往有尚。","把节制看作甘美之事，乐于奉行，吉祥；如此前往行事，会得到嘉许和尊尚。"],["上六","苦节，贞凶，悔亡。","把节制变成苦涩的煎熬，若坚持不改，凶险；能及时悔改，悔恨才会消失。"]],"m":"节制有度，中正为节。宜量入为出、张弛有度，防过度苦节。","f":"上上卦 · 节制有度","e":"节为节制有度，水泽相节。卦辞「亨，苦节不可贞」预示合理节制可通，但节制到苦则不可久，需要平衡。","a":"量入为出、张弛有度，给计划设边界也留余地；避免两种极端：放纵和过度苛刻。","r":{"career":["上上卦 · 求事节制","事业上合理节制可通，过度苛求则不可久。","量力而行，留余地。"],"people":["上上卦 · 求人适度","人脉上顺其自然，不强求不谄媚。","保持边界，分寸感。"],"money":["上上卦 · 求财有度","财运上行情有利，宜开拓但投入有限度、适可而止。","设上限，见好就收。"],"love":["上上卦 · 姻缘顺其","感情上不要陷入情不自禁，顺其自然有好结果。","理性经营，细水长流。"],"study":["上上卦 · 学业节制","学习上宜有节制地安排，劳逸结合。","计划留余地，不熬太狠。"],"travel":["上上卦 · 出行有节","出行上宜量力而行，行程适可而止。","控制预算和体力。"],"cooperation":["上上卦 · 合作有度","合作上投入要有限度，别过度承诺。","设上限，见好就收。"],"decision":["上上卦 · 决策有度","选择上宜选有边界、可控制的方向。","不贪大，量力而定。"]},"t":"节，亨，刚柔分，而刚得中。苦节不可贞，其道穷也。说以行险，当位以节，中正以通。天地节而四时成，节以制度，不伤财，不害民。","dx":"泽上有水，节；君子以制数度，议德行。","xs":["不出户庭，知通塞也。","不出门庭，凶，失时极也。","不节之嗟，又谁咎也。","安节之亨，承上道也。","甘节之吉，居位中也。","苦节贞凶，其道穷也。"],"yx":"","wy":"","jp":"适当的节制可以亨通；但过分苦涩苛刻的节制，不可长久固守。","yp":"","p":"节制有度，制数议德"},{"o":61,"n":"中孚","s":"䷼","b":"110011","l":"泽","u":"风","j":"豚鱼吉，利涉大川，利贞。","y":"","L":[["初九","虞吉，有它不燕。","安心专一地守信，吉祥；若三心二意、另有他求，就不得安宁。"],["九二","鸣鹤在阴，其子和之，我有好爵，吾与尔靡之。","鹤在树荫下鸣叫，幼鹤应声和鸣。我有美酒，愿与你一同分享。这写的是诚信相感、同声相应。"],["六三","得敌，或鼓或罢，或泣或歌。","遇到旗鼓相当的对手，心无定主：时而击鼓进攻，时而停歇退却，时而悲泣，时而高歌。"],["六四","月几望，马匹亡，无咎。","月亮快要圆满，马匹却舍弃了同伴；能断绝私党、专心跟从诚信之君，没有过失。"],["九五","有孚挛如，无咎。","怀着诚信，与众人紧密相系、同心相连，没有过失。"],["上九","翰音登于天，贞凶。","鸡的鸣声高扬上天，只有虚声而无实诚；这样固守下去，会有凶险。"]],"m":"诚信立身，感通天地。宜以诚待人、信守承诺，自然得助。","f":"下下卦 · 诚信通感","e":"中孚为诚信立身，泽上有风。卦辞「豚鱼吉，利涉大川」预示诚心虽薄也能感通，靠信用可渡过难关。","a":"说到做到、以诚待人，用透明换信任；遇到难题先讲真话，不要用谎言掩盖，失信才最伤根基。","r":{"career":["下下卦 · 求事诚信","事业上以诚待人、信守承诺，能获重大成就。","说到做到，用透明换信任。"],"people":["下下卦 · 人脉信义","人脉上诚信立身，真诚待人可战胜困难。","守信重诺，分辨是非。"],"money":["下下卦 · 求财信义","财运上符合市场要求，讲究信义、优质服务可盈利。","诚信经营，不耍小聪明。"],"love":["下下卦 · 姻缘诚信","感情上双方以诚信相待，幸福美满。","真心实意，不欺不瞒。"],"study":["下下卦 · 学业诚信","学习上诚实努力，不懂就问，考试稳。","不作弊，扎实复习。"],"travel":["下下卦 · 出行诚信","出行上守信用、守规则，能顺利。","证件票据带好。"],"cooperation":["下下卦 · 合作诚信","合作上诚信立身，能赢得长期信任。","说到做到，不欺瞒。"],"decision":["下下卦 · 决策诚信","选择上宜选可信、透明方向。","按承诺走，不投机。"]},"t":"中孚，柔在内而刚得中。说而巽，孚，乃化邦也。豚鱼吉，信及豚鱼也。利涉大川，乘木舟虚也。中孚以利贞，乃应乎天也。","dx":"泽上有风，中孚；君子以议狱缓死。","xs":["初九虞吉，志未变也。","其子和之，中心愿也。","或鼓或罢，位不当也。","马匹亡，绝类上也。","有孚挛如，位正当也。","翰音登于天，何可长也。"],"yx":"","wy":"","jp":"诚信发自内心，能感通小猪和鱼这样微小的生物，吉祥；利于涉越大川，利于守持正道。","yp":"","p":"以诚感人，议狱缓死"},{"o":62,"n":"小过","s":"䷽","b":"001100","l":"山","u":"雷","j":"亨，利贞，可小事，不可大事。飞鸟遗之音，不宜上，宜下，大吉。","y":"","L":[["初六","飞鸟以凶。","像飞鸟展翅高飞一样躁进，会招致凶险。"],["六二","过其祖，遇其妣；不及其君，遇其臣；无咎。","越过了祖父，却遇上祖母；没有攀及君主，只遇上臣子。虽稍有差池，却各得其宜，没有过失。"],["九三","弗过防之，从或戕之，凶。","不肯多加防备，若听任放纵，就可能受到伤害，凶险。"],["九四","无咎，弗过遇之。往厉必戒，勿用永贞。","没有过失。不过度而恰当地相遇；前往会有危险，必须有所戒备，不可长久固守不变。"],["六五","密云不雨，自我西郊，公弋取彼在穴。","浓密的乌云从我的西郊升起，却始终没有下雨；王公用带绳的箭射取藏在洞穴中的猎物。"],["上六","弗遇过之，飞鸟离之，凶，是谓灾眚。","该相遇时没有相遇，反而越过了头，像飞鸟高飞而陷入罗网，凶险，这叫做灾祸。"]],"m":"小有过越，宜柔不宜刚。宜从小处着手、谦卑行事，勿好高骛远。","f":"中上卦 · 小事过慎","e":"小过为小有过越，山上有雷。卦辞「可小事，不可大事，飞鸟遗之音」预示适合处理小目标、小改动，不宜好高骛远。","a":"把大事拆成小事做，先做对细节再谈突破；保持谦卑，不争强好胜，避免把小过变大错。","r":{"career":["中上卦 · 求事小步","事业上适合做小目标、小改动，不宜好高骛远。","把大事拆小，先做细节。"],"people":["中上卦 · 求人低调","人脉上宜谦卑行事，不争强好胜。","先试探再深入，不过度。"],"money":["中上卦 · 求财小试","财运上行情不明，可先小规模试探，随即收敛。","小注试水，不放大。"],"love":["中上卦 · 姻缘慢熟","感情上需较长时间了解，不宜仓促。","多相处，少急着定。"],"study":["中上卦 · 学业小步","学习上宜做小目标，不宜贪多求快。","拆分任务，先做细节。"],"travel":["中上卦 · 出行小行","出行上宜短途或小规模，不宜大动作。","先小试，再远行。"],"cooperation":["中上卦 · 合作小试","合作上宜小范围试合作，再扩大。","小步验证，不过度。"],"decision":["中上卦 · 决策小慎","选择上宜选小改动、低风险方向。","谨慎微调，不豪赌。"]},"t":"小过，小者过而亨也。过以利贞，与时行也。柔得中，是以小事吉也。刚失位而不中，是以不可大事也。有飞鸟之象焉，飞鸟遗之音，不宜上宜下，大吉；上逆而下顺也。","dx":"山上有雷，小过；君子以行过乎恭，丧过乎哀，用过乎俭。","xs":["飞鸟以凶，不可如何也。","不及其君，臣不可过也。","从或戕之，凶如何也。","弗过遇之，位不当也。往厉必戒，终不可长也。","密云不雨，已上也。","弗遇过之，已亢也。"],"yx":"","wy":"","jp":"在小事上稍有过越，可以亨通，利于守正。可以做小事，不宜做大事。飞鸟飞过留下鸣声，不宜向上高飞，宜于向下安处，大为吉祥。","yp":"","p":"小事谨慎，行恭用俭"},{"o":63,"n":"既济","s":"䷾","b":"101010","l":"火","u":"水","j":"亨，小利贞，初吉终乱。","y":"","L":[["初九","曳其轮，濡其尾，无咎。","像拉住车轮使车缓行，又像小狐渡河弄湿了尾巴而暂不冒进；谨慎如此，没有过失。"],["六二","妇丧其茀，勿逐，七日得。","妇人丢失了车上的遮蔽帘饰，不必急着追寻，过七天会失而复得。"],["九三","高宗伐鬼方，三年克之，小人勿用。","商王高宗武丁征伐鬼方，经过三年才攻克；这样的大事成功后，不可任用小人。"],["六四","繻有衣袽，终日戒。","船有渗漏，备好旧衣破絮用来堵塞；整天保持戒备。"],["九五","东邻杀牛，不如西邻之禴祭，实受其福。","东边邻居杀牛举行隆重祭祀，不如西边邻居简朴而诚敬的禴祭，后者实实在在地得到福佑。"],["上六","濡其首，厉。","渡河时水浸湿了头部，处境危险，须高度警惕。"]],"m":"已经完成，初吉终乱。宜守成防变、居安思危，勿松懈。","f":"中上卦 · 成而防乱","e":"既济为已经完成，水火相济。卦辞「初吉终乱」预示事情眼看完成、条件齐备，但最易在收尾时松懈出乱。","a":"收尾阶段更要盯紧细节、完成交接；居安思危，把成果固化成制度，防胜利后的大意。","r":{"career":["中上卦 · 求事守成","事业上眼看完成，条件齐备，但最易在收尾时松懈出乱。","收尾盯细节，固化成果。"],"people":["中上卦 · 人脉守成","人脉上成功时防自满，保持关系、防变故。","居安思危，防小人。"],"money":["中上卦 · 求财守盈","财运上已获利，但危机随时出现，先预防、早落袋。","见好就收，不追高。"],"love":["中上卦 · 姻缘防变","感情上起初顺利，中途可能出现挫折。","别因顺利大意，用心经营。"],"study":["中上卦 · 学业守成","学习上临近完成，收尾要稳，防大意。","最后冲刺别松懈。"],"travel":["中上卦 · 出行防乱","出行上行程将成，收尾阶段防出乱。","确认票务和证件。"],"cooperation":["中上卦 · 合作守成","合作上成果将成，防收尾生变。","交接清楚，防大意。"],"decision":["中上卦 · 决策守成","选择上宜守成防变，不宜再冒大险。","见好就收，固化成果。"]},"t":"既济，亨，小者亨也。利贞，刚柔正而位当也。初吉，柔得中也。终止则乱，其道穷也。","dx":"水在火上，既济；君子以思患而豫防之。","xs":["曳其轮，义无咎也。","七日得，以中道也。","三年克之，惫也。","终日戒，有所疑也。","东邻杀牛，不如西邻之时也；实受其福，吉大来也。","濡其首厉，何可久也。"],"yx":"","wy":"","jp":"事情已经成功，可称小有亨通，利于守正；起初吉祥，最终却会生乱。","yp":"","p":"既济守成，思患豫防"},{"o":64,"n":"未济","s":"䷿","b":"010101","l":"水","u":"火","j":"亨，小狐汔济，濡其尾，无攸利。","y":"","L":[["初六","濡其尾，吝。","刚开始就贸然涉险，像小狐渡河弄湿了尾巴，会有憾惜、处境艰难。"],["九二","曳其轮，贞吉。","拉住车轮，让车马缓缓而行；守持正道，吉祥。"],["六三","未济，征凶，利涉大川。","事情尚未成功，此时贸然出征会有凶险；但利于涉越大川，去克服艰险。"],["九四","贞吉，悔亡，震用伐鬼方，三年有赏于大国。","守持正道吉祥，悔恨消失。奋发振作去征伐鬼方，历经三年终于成功，受到大国的赏赐。"],["六五","贞吉，无悔，君子之光，有孚，吉。","守持正道吉祥，没有悔恨。这是有修养、有担当的君子的光辉，心怀诚信，吉祥。"],["上九","有孚于饮酒，无咎，濡其首，有孚失是。","怀着诚信饮酒庆贺，没有过失；若纵饮到弄湿头首，即使有诚意，也失去了正道。"]],"m":"尚未完成，充满可能。宜审慎推进、接续努力，终能成功。","f":"中下卦 · 未成可期","e":"未济为尚未完成，火水未济。卦辞「小狐汔济，濡其尾，无攸利」预示还差最后一程，仓促会功亏一篑，但空间和可能性仍在。","a":"不要急着宣布完成，把最后的漏洞补上；保持耐心，一步步接近终点，成功来自最后一口气。","r":{"career":["中下卦 · 求事冲刺","事业上还差最后一程，仓促会功亏一篑，坚持可成。","补好漏洞，稳住最后一口气。"],"people":["中下卦 · 求人坚持","人脉上关键时期需要坚持原则，必要时果断。","稳住核心关系，不半途而废。"],"money":["中下卦 · 求财待变","财运上市场大变动前夕，前景不明，宜冷静、适度。","控制仓位，等方向明朗。"],"love":["中下卦 · 姻缘加劲","感情上已过困难阶段，再慎重加把劲会有美满结果。","别放松，认真走完最后一步。"],"study":["中下卦 · 学业冲刺","学习上还差最后一步，坚持到底能成。","补最后漏洞，稳住。"],"travel":["中下卦 · 出行未定","出行上计划未完全定，宜继续完善，不仓促。","查漏补缺再出发。"],"cooperation":["中下卦 · 合作冲刺","合作上还差最后一程，坚持原则，防功亏一篑。","稳住最后一口气。"],"decision":["中下卦 · 决策接近","选择上方向接近明确，宜补全信息再定。","别急着宣布完成。"]},"t":"未济，亨；柔得中也。小狐汔济，未出中也。濡其尾，无攸利；不续终也。虽不当位，刚柔应也。","dx":"火在水上，未济；君子以慎辨物居方。","xs":["濡其尾，亦不知极也。","九二贞吉，中以行正也。","未济征凶，位不当也。","贞吉悔亡，志行也。","君子之光，其晖吉也。","饮酒濡首，亦不知节也。"],"yx":"","wy":"","jp":"事情尚未完成，但前景亨通。小狐狸几乎要渡过河，却弄湿了尾巴，没有什么利益可言。","yp":"","p":"慎终如始，辨物居方"}];
+const HEXMAP = {};
+for (const h of HEX) HEXMAP[h.b] = h;
+
+const TRI = {
+  乾:{nature:'天', symbol:'☰', bits:[1,1,1], de:'健', wuxing:'金', family:'父', xiantian:'南', houtian:'西北', xiang:'天、君、父、首、马、金玉、寒冰'},
+  兑:{nature:'泽', symbol:'☱', bits:[1,1,0], de:'说（悦）', wuxing:'金', family:'少女', xiantian:'东南', houtian:'西', xiang:'泽、少女、巫、口舌、毁折、羊'},
+  离:{nature:'火', symbol:'☲', bits:[1,0,1], de:'丽（明）', wuxing:'火', family:'中女', xiantian:'东', houtian:'南', xiang:'火、日、电、中女、甲胄、戈兵'},
+  震:{nature:'雷', symbol:'☳', bits:[1,0,0], de:'动', wuxing:'木', family:'长男', xiantian:'东北', houtian:'东', xiang:'雷、龙、长男、足、大涂、决躁'},
+  巽:{nature:'风', symbol:'☴', bits:[0,1,1], de:'入', wuxing:'木', family:'长女', xiantian:'西南', houtian:'东南', xiang:'风、木、长女、股、绳直、进退'},
+  坎:{nature:'水', symbol:'☵', bits:[0,1,0], de:'陷', wuxing:'水', family:'中男', xiantian:'西', houtian:'北', xiang:'水、沟渎、中男、耳、月、盗'},
+  艮:{nature:'山', symbol:'☶', bits:[0,0,1], de:'止', wuxing:'土', family:'少男', xiantian:'西北', houtian:'东北', xiang:'山、径路、小石、门阙、少男、狗'},
+  坤:{nature:'地', symbol:'☷', bits:[0,0,0], de:'顺', wuxing:'土', family:'母', xiantian:'北', houtian:'西南', xiang:'地、母、布、釜、吝啬、牛'}
+};
+const TRI_BY_BITS = { '111':'乾', '110':'兑', '101':'离', '100':'震', '011':'巽', '010':'坎', '001':'艮', '000':'坤' };
+const NUM_TRI = ['', '乾', '兑', '离', '震', '巽', '坎', '艮', '坤'];
+const ZHI = ['子','丑','寅','卯','辰','巳','午','未','申','酉','戌','亥'];
+const GAN = ['甲','乙','丙','丁','戊','己','庚','辛','壬','癸'];
+
+const CATS = [
+  {k:'general', label:'综合'},
+  {k:'career', label:'事业'},
+  {k:'love', label:'感情'},
+  {k:'money', label:'财运'},
+  {k:'study', label:'学业'},
+  {k:'travel', label:'出行'},
+  {k:'people', label:'人际'},
+  {k:'cooperation', label:'合作'},
+  {k:'decision', label:'决策'}
+];
+const CAT_LABEL = Object.fromEntries(CATS.map(c => [c.k, c.label]));
+const POS = ['初爻','二爻','三爻','四爻','五爻','上爻'];
+const YAO_LABEL = {6:'老阴 · 动', 7:'少阳', 8:'少阴', 9:'老阳 · 动'};
+
+const CAT_HINTS = {
+  career: ['工作','事业','跳槽','面试','升职','加薪','老板','上司','同事','项目','创业','公司','辞职','职场','客户','offer'],
+  love: ['感情','恋爱','对象','男朋友','女朋友','男友','女友','结婚','分手','复合','暧昧','婚姻','喜欢','相亲','告白','异地'],
+  money: ['财运','投资','理财','收入','工资','股票','基金','生意','利润','回款','借款','贷款','买房','卖房','房价','钱'],
+  study: ['考试','学习','读书','考研','考公','证书','成绩','学校','课程','复习','升学','留学','论文'],
+  travel: ['出行','旅游','出差','搬家','行程','机票','签证','远行','旅行','开车'],
+  people: ['朋友','人际','关系','社交','亲戚','父母','孩子','邻居','人缘','家人','长辈'],
+  cooperation: ['合作','合伙','签约','合同','团队','伙伴','合资','分工','联手','对接'],
+  decision: ['选择','决定','要不要','该不该','纠结','取舍','值得吗','选哪']
+};
+
+const TEND = {
+  5:{ label:'倾向行动', cls:'go', desc:'卦象整体支持向前推进，可以把想法落到具体行动上；越顺的时候，越要守住节奏与分寸、留有余地。' },
+  4:{ label:'倾向行动', cls:'go', desc:'卦象偏向肯定，可以推动这件事，同时保持清醒，边走边核对反馈。' },
+  3:{ label:'谨慎推进', cls:'wait', desc:'形势有可为也有牵制：先把关键点厘清，小步试探，再决定要不要加码。' },
+  2:{ label:'先守后动', cls:'hold', desc:'眼下时机未熟，先守住基本盘、补齐条件，等风向更明朗再动。' },
+  1:{ label:'宜静守待时', cls:'stop', desc:'阻力较明显，宜收敛、止步或换一条路，避免在不利时机硬推。' }
+};
+const CAUTION = {
+  5:'盛时防满：别因为顺利就扩大投入或忽略细节，守住正道与底线。',
+  4:'顺势之中留意反复，重要决定留下复核与退路。',
+  3:'信息尚未齐备时，不要一步到位；先验证，再决定投入多少。',
+  2:'少做重大承诺，把精力放在补齐短板与等待时机。',
+  1:'避免在情绪或压力下拍板，先止损、稳住局面，再谋后计。'
+};
+const STEPS = {
+  general:['把问题收窄：此刻最在意的那一点是什么，写成一个清晰的问题','列出两个可选做法，各写一条收益、一条代价','为这个选择设一个可以验证的小步骤与期限','写下三个最在意的因素，给它们排个先后','约定一个复盘时间，到点回看结果再调整'],
+  career:['列出这件事的关键节点与可交付的成果，先做最要紧的一步','和关键相关方确认预期、权责与时间表','准备一个可进可退的备选方案','把最坏结果和退出方案提前写下来','一周内找一位信得过的同行或前辈聊聊，听听外部视角'],
+  love:['把感受换成一句具体的话，找合适的时机坦诚沟通','看对方长期的行为，而不只看一次表态','给关系一个双方都舒服的节奏，不急于求成','先弄清自己真正想要什么，再决定怎么表达','给彼此留出空间，观察一段时间里的变化'],
+  money:['先算清最坏情况的承受力，再谈能赚多少','用小额、分批的方式试探，不一次押上','把止损线提前写下来，到点执行','把收益、风险和流动性三件事分开算清','别在情绪波动时做决定，隔一天再复核'],
+  study:['拆一个每天能完成的小目标，先积累再冲刺','用真题或实践检验掌握程度，及时复盘','调整作息，比临时熬夜更有效','把大目标拆成每周可检查的进度','找一位同学或老师，定期检验自己的理解'],
+  travel:['提前确认行程与备选路线，留出机动时间','出发前检查证件、预算与必要物品','把风险点先想一遍，心里有底再出发','把紧急联系人、保险和返程方案准备好','行程别排满，留出休息与调整的余地'],
+  people:['找个合适的场合，主动把话说明白','先听清对方在乎什么，再表达自己的想法','礼数与分寸做足，不急着求结果','别在情绪上说话，重要沟通留到心平气和时','多听少判，先弄清对方的处境'],
+  cooperation:['先谈清分工、分利与退出机制','用一个小项目验证彼此的配合','把约定落到书面，别只靠口头的默契','先对齐双方的目标和衡量标准','把最坏情况下的退出条款和违约责任写清'],
+  decision:['列出每个选项的收益、代价与最坏结果','问自己：三个月后回看，哪个选择更不后悔','优先选可试错、可回退的那条路','给每个选项打个可逆性分：最坏结果能不能承受','设一个决定截止日，避免无限拖延']
+};
+
+
+const AI_SYSTEM = [
+  '你是一位通晓《周易》的思考顾问。用户用铜钱或梅花易数时间起卦后向你提问，请你依据卦象文本，帮用户把卦理落到现实决策上。',
+  '要求：',
+  '1. 开头用一句话给出明确倾向（在“倾向行动 / 谨慎推进 / 先守后动 / 宜静守待时”中选一个），并说明理由。',
+  '2. 解释卦辞、爻辞、变卦与用户问题的关联；引用原文时加引号。',
+  '3. 给出 2–4 条具体可执行的建议，并指出一个最需要留意的风险。',
+  '4. 语气平实理性，把卦象当作自省与梳理思路的工具；不渲染神秘，不作绝对化的吉凶断言；不给出医疗、法律、投资的确定性结论。',
+  '5. 用 Markdown 输出：用 ### 小标题分节，全文控制在 500–700 字。'
+].join('\n');
+
+const LS = {
+  get(k){ try { return localStorage.getItem(k) || ''; } catch(e){ return ''; } },
+  set(k, v){ try { localStorage.setItem(k, v); } catch(e){} },
+  del(k){ try { localStorage.removeItem(k); } catch(e){} }
+};
+let settings = { key: LS.get('yijing.key'), model: LS.get('yijing.model') || 'deepseek-reasoner' };
+let catManual = false;
+
+const state = {
+  lines: [], coins: [null, null, null], casting: false,
+  method: 'coin', timeInfo: '',
+  question: '', cat: 'general', ts: 0,
+  submitted: false, gua: null, histId: null,
+  ai: '', aiLoading: false, aiError: ''
+};
+let libOpen = null, libQuery = '';
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const toast = m => {
+  const t = $('#toast');
+  t.textContent = m;
+  t.classList.add('show');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => t.classList.remove('show'), 2200);
+};
+
+/* ---------- 卦理逻辑 ---------- */
+
+function fullName(h){
+  return h.l === h.u ? h.n + '为' + h.u : h.u + h.l + h.n;
+}
+
+function flipVal(v){
+  return v === 9 ? 8 : v === 6 ? 7 : v;
+}
+
+function binOf(lines, flipped){
+  return lines.map(v => {
+    const x = flipped ? flipVal(v) : v;
+    return (x === 7 || x === 9) ? '1' : '0';
+  }).join('');
+}
+
+function computeGuaFor(lines){
+  const ben = HEXMAP[binOf(lines, false)];
+  const bian = HEXMAP[binOf(lines, true)];
+  const moves = lines.map((v, i) => (v === 6 || v === 9) ? i : -1).filter(i => i >= 0);
+  return { ben, bian, moves };
+}
+
+function readingOf(ben, bian, lines){
+  const moves = lines.map((v, i) => (v === 6 || v === 9) ? i : -1).filter(i => i >= 0);
+  const n = moves.length;
+  const L = ben.L;
+  if (n === 0) return { rule:'无动爻 · 以本卦卦辞为断', title:fullName(ben) + ' · 卦辞', text:ben.j, plain:ben.jp, refs:[], judgement:true, useBian:false };
+  if (n === 1){
+    const l = L[moves[0]];
+    return { rule:'一爻动 · 看本卦该动爻爻辞', title:fullName(ben) + ' · ' + l[0], text:l[1], plain:l[2], refs:[], judgement:false, useBian:false };
+  }
+  if (n === 2){
+    const lo = moves[0], hi = moves[1];
+    return { rule:'二爻动 · 看本卦两动爻爻辞，以上爻为主', title:fullName(ben) + ' · ' + L[hi][0], text:L[hi][1], plain:L[hi][2], refs:[{ t:L[lo][0] + '：' + L[lo][1], p:L[lo][2] }], judgement:false, useBian:false };
+  }
+  if (n === 3){
+    return { rule:'三爻动 · 本卦与变卦卦辞合参，以本卦为主', title:fullName(ben) + ' · 卦辞', text:ben.j, plain:ben.jp, refs:[{ t:'变卦 ' + fullName(bian) + '：' + bian.j, p:bian.jp }], judgement:true, useBian:false };
+  }
+  if (n === 4){
+    const still = [0,1,2,3,4,5].filter(i => moves.indexOf(i) < 0);
+    const lo = still[0], hi = still[1];
+    return { rule:'四爻动 · 看变卦两不变爻爻辞，以下爻为主', title:fullName(bian) + ' · ' + bian.L[lo][0], text:bian.L[lo][1], plain:bian.L[lo][2], refs:[{ t:bian.L[hi][0] + '：' + bian.L[hi][1], p:bian.L[hi][2] }], judgement:false, useBian:false };
+  }
+  if (n === 5){
+    const still = [0,1,2,3,4,5].filter(i => moves.indexOf(i) < 0)[0];
+    return { rule:'五爻动 · 看变卦唯一不变爻爻辞', title:fullName(bian) + ' · ' + bian.L[still][0], text:bian.L[still][1], plain:bian.L[still][2], refs:[], judgement:false, useBian:false };
+  }
+  if (ben.y){
+    return {
+      rule:'六爻皆动 · 乾用「用九」、坤用「用六」，余卦以变卦卦辞为断',
+      title:fullName(ben) + ' · ' + ben.y.split('：')[0],
+      text:ben.y.replace(/^[^：]*：/, ''),
+      plain:ben.yp || '六爻皆变，刚柔相易，宜顺时而变、以柔济刚。',
+      refs:[{ t:'变卦 ' + fullName(bian) + '：' + bian.j, p:bian.jp }],
+      judgement:false, useBian:false
+    };
+  }
+  return { rule:'六爻皆动 · 以变卦卦辞为断', title:fullName(bian) + ' · 卦辞', text:bian.j, plain:bian.jp, refs:[], judgement:true, useBian:true };
+}
+
+function gradeOf(f){
+  if (/上上/.test(f)) return { n:5, tone:'great' };
+  if (/中上/.test(f)) return { n:4, tone:'good' };
+  if (/中中/.test(f)) return { n:3, tone:'mid' };
+  if (/中下/.test(f)) return { n:2, tone:'low' };
+  return { n:1, tone:'bad' };
+}
+
+// 依卦爻辞中的吉凶用语给出倾向评分（亨、吉、利、无咎等为正面；凶、厉、吝、悔等为负面）
+function textScore(t){
+  let s = 0, x = String(t || '');
+  x = x.replace(/无不利/g, () => { s += 1; return ''; });
+  x = x.replace(/无攸利/g, () => { s -= 2; return ''; });
+  x = x.replace(/不利/g, () => { s -= 2; return ''; });
+  x = x.replace(/勿用/g, () => { s -= 3; return ''; });
+  x = x.replace(/不可/g, () => { s -= 2; return ''; });
+  x = x.replace(/弗克/g, () => { s -= 2; return ''; });
+  x = x.replace(/凶/g, () => { s -= 3; return ''; });
+  x = x.replace(/厉/g, () => { s -= 1; return ''; });
+  x = x.replace(/吝/g, () => { s -= 1; return ''; });
+  x = x.replace(/悔亡/g, () => { s += 1; return ''; });
+  x = x.replace(/无悔/g, () => { s += 1; return ''; });
+  x = x.replace(/悔/g, () => { s -= 1; return ''; });
+  x = x.replace(/元吉|大吉/g, () => { s += 5; return ''; });
+  x = x.replace(/吉/g, () => { s += 3; return ''; });
+  x = x.replace(/利涉大川|利见大人|利有攸往|利建侯|利西南/g, () => { s += 3; return ''; });
+  x = x.replace(/利/g, () => { s += 1; return ''; });
+  x = x.replace(/亨/g, () => { s += 2; return ''; });
+  x = x.replace(/无咎/g, () => { s += 1; return ''; });
+  return s;
+}
+
+function textLevel(t){
+  const s = textScore(t);
+  return s >= 5 ? 5 : s >= 3 ? 4 : s >= 0 ? 3 : s >= -2 ? 2 : 1;
+}
+
+function derive(){
+  const g = state.gua;
+  const ben = g.ben, bian = g.bian, moves = g.moves;
+  const gb = gradeOf(ben.f), gv = gradeOf(bian.f);
+  const reading = readingOf(ben, bian, state.lines);
+  const tl = textLevel(reading.text);
+  // 主断为整卦卦辞时，与卦运评级折中；主断为爻辞时，以爻辞本身为准
+  let n = tl;
+  if (reading.judgement){
+    const h = reading.useBian ? bian : ben;
+    n = Math.round((tl + gradeOf(h.f).n) / 2);
+  }
+  n = Math.max(1, Math.min(5, n));
+  const tendency = TEND[n];
+  const cat = state.cat || 'general';
+  const cr = cat === 'general'
+    ? { f:ben.f, o:ben.e, a:ben.a }
+    : { f:ben.r[cat][0], o:ben.r[cat][1], a:ben.r[cat][2] };
+  return { gb, gv, n, tendency, reading, cat, catLabel:CAT_LABEL[cat] || '综合', catRead:cr };
+}
+
+function autoCat(q){
+  const s = String(q || '');
+  for (const k of Object.keys(CAT_HINTS)){
+    if (CAT_HINTS[k].some(w => s.indexOf(w) >= 0)) return k;
+  }
+  return 'general';
+}
+
+/* ---------- 梅花易数 · 时间起卦 ---------- */
+
+function lunarLib(){
+  return (typeof solarLunar !== 'undefined') ? (solarLunar.default || solarLunar) : null;
+}
+
+function ganzhiYear(year){
+  return GAN[((year - 4) % 10 + 10) % 10] + ZHI[((year - 4) % 12 + 12) % 12];
+}
+
+function timeCastData(date){
+  const L = lunarLib();
+  if (!L) return null;
+  const lu = L.solar2lunar(date.getFullYear(), date.getMonth() + 1, date.getDate());
+  if (!lu) return null;
+  const yearNum = ((lu.lYear - 4) % 12 + 12) % 12 + 1;
+  const monthNum = lu.lMonth;
+  const dayNum = lu.lDay;
+  const hourBranch = Math.floor(((date.getHours() + 1) % 24) / 2);
+  const hourNum = hourBranch + 1;
+  const sum = yearNum + monthNum + dayNum;
+  const upNum = (sum % 8) || 8;
+  const lowNum = ((sum + hourNum) % 8) || 8;
+  const moveNum = ((sum + hourNum) % 6) || 6;
+  const upName = NUM_TRI[upNum], lowName = NUM_TRI[lowNum];
+  const lines = TRI[lowName].bits.concat(TRI[upName].bits).map((bit, idx) => {
+    const yang = bit === 1;
+    const moving = (idx + 1) === moveNum;
+    return moving ? (yang ? 9 : 6) : (yang ? 7 : 8);
+  });
+  const hourName = ZHI[hourBranch] + '时';
+  const lunarText = '农历' + ganzhiYear(lu.lYear) + '年' + lu.monthCn + lu.dayCn + ' ' + hourName;
+  const note = '梅花易数 · 时间起卦：' + fmtTime(date.getTime()) + '，' + lunarText
+    + '。年支数 ' + yearNum + '、月 ' + monthNum + '、日 ' + dayNum + '、时支数 ' + hourNum
+    + ' → 上卦' + upName + '、下卦' + lowName + '、动爻' + POS[moveNum - 1] + '。';
+  return { lines, note, lunarText, yearNum, monthNum, dayNum, hourNum, upName, lowName, moveNum, hourName };
+}
+
+function renderTimeInfo(){
+  const d = new Date();
+  const t = timeCastData(d);
+  const box = $('#timeInfo');
+  if (!t){ box.textContent = '农历换算数据未加载。'; return; }
+  const wd = ['日','一','二','三','四','五','六'][d.getDay()];
+  box.innerHTML = '<div class="ti-row"><b>公历</b><span>' + fmtTime(d.getTime()) + ' · 周' + wd + '</span></div>'
+    + '<div class="ti-row"><b>农历</b><span>' + esc(t.lunarText) + '</span></div>'
+    + '<div class="ti-row"><b>取数</b><span>年支 ' + t.yearNum + ' · 月 ' + t.monthNum + ' · 日 ' + t.dayNum + ' · 时支 ' + t.hourNum + '</span></div>'
+    + '<div class="ti-row"><b>得卦</b><span>上卦 ' + esc(t.upName) + ' · 下卦 ' + esc(t.lowName) + ' · 动爻 ' + POS[t.moveNum - 1] + '</span></div>';
+}
+
+function renderMethod(){
+  const time = state.method === 'time';
+  $('#coinArea').hidden = time;
+  $('#timeArea').hidden = !time;
+  document.querySelectorAll('#methodSwitch .m-chip').forEach(b => {
+    b.classList.toggle('on', b.dataset.method === (time ? 'time' : 'coin'));
+  });
+  if (time) renderTimeInfo();
+  renderCast();
+}
+
+function timeCast(){
+  if (state.casting || state.lines.length >= 6) return;
+  const t = timeCastData(new Date());
+  if (!t){ toast('农历换算数据未加载'); return; }
+  state.method = 'time';
+  state.timeInfo = t.note;
+  state.lines = t.lines.slice();
+  state.casting = false;
+  afterCastComplete();
+}
+
+/* ---------- 起卦 ---------- */
+
+function castOnce(){
+  const bytes = crypto.getRandomValues(new Uint8Array(3));
+  const bits = [bytes[0] & 1, bytes[1] & 1, bytes[2] & 1]; // 1 = 背（阳面），0 = 字（阴面）
+  const yang = bits[0] + bits[1] + bits[2];
+  const value = yang === 3 ? 9 : yang === 2 ? 8 : yang === 1 ? 7 : 6;
+  return { bits, value };
+}
+
+function yaoHTML(v){
+  const yang = v === 7 || v === 9;
+  const moving = v === 6 || v === 9;
+  return '<div class="yao ' + (yang ? 'yang' : 'yin') + (moving ? ' moving' : '') + '">' + (yang ? '<i></i>' : '<i></i><i></i>') + '</div>';
+}
+
+function figureHTML(lines, flipped){
+  let out = '';
+  for (let i = 5; i >= 0; i--){
+    let v = lines[i];
+    if (flipped) v = flipVal(v);
+    const yang = v === 7 || v === 9;
+    const moving = !flipped && (v === 6 || v === 9);
+    out += '<div class="yao ' + (yang ? 'yang' : 'yin') + (moving ? ' moving' : '') + '">' + (yang ? '<i></i>' : '<i></i><i></i>') + '</div>';
+  }
+  return out;
+}
+
+function renderCast(){
+  const rows = [];
+  for (let i = 5; i >= 0; i--){
+    const v = state.lines[i];
+    if (v == null){
+      rows.push('<div class="yao-row"><span class="pos">' + POS[i] + '</span><div class="yao-empty"></div><span class="val"></span></div>');
+    } else {
+      rows.push('<div class="yao-row"><span class="pos">' + POS[i] + '</span>' + yaoHTML(v) + '<span class="val">' + YAO_LABEL[v] + '</span></div>');
+    }
+  }
+  $('#castRows').innerHTML = rows.join('');
+  $('#castCount').textContent = state.method === 'time' ? '时间起卦' : (state.lines.length + ' / 6');
+  const btn = $('#btnCast');
+  btn.disabled = state.casting;
+  btn.textContent = state.casting ? '摇卦中…' : '摇第 ' + (state.lines.length + 1) + ' 爻';
+}
+
+function toss(){
+  if (state.casting || state.lines.length >= 6) return;
+  state.casting = true;
+  const r = castOnce();
+  renderCast();
+  const coins = document.querySelectorAll('#coins .coin');
+  coins.forEach((el, i) => {
+    el.textContent = '…';
+    el.classList.remove('shaking');
+    void el.offsetWidth;
+    el.style.animationDelay = (i * 55) + 'ms';
+    el.classList.add('shaking');
+  });
+  setTimeout(() => {
+    state.lines.push(r.value);
+    state.coins = r.bits;
+    state.casting = false;
+    coins.forEach((el, i) => {
+      el.classList.remove('shaking');
+      el.style.animationDelay = '';
+      el.textContent = r.bits[i] ? '背' : '字';
+    });
+    renderCast();
+    if (state.lines.length === 6) afterCastComplete();
+  }, 620);
+}
+
+function afterCastComplete(){
+  state.ts = Date.now();
+  state.gua = computeGuaFor(state.lines);
+  $('#castCard').hidden = true;
+  $('#guaCard').hidden = false;
+  $('#askCard').hidden = false;
+  renderGua();
+  renderAsk();
+  $('#guaCard').scrollIntoView({ behavior:'smooth', block:'start' });
+}
+
+/* ---------- 卦象渲染 ---------- */
+
+function setPill(el, text, tone){
+  el.textContent = text;
+  el.className = 'pill ' + tone;
+}
+
+function renderGua(){
+  const g = state.gua || (state.gua = computeGuaFor(state.lines));
+  const ben = g.ben, bian = g.bian, moves = g.moves;
+  const gb = gradeOf(ben.f), gv = gradeOf(bian.f);
+  $('#castNote').textContent = state.method === 'time'
+    ? (state.timeInfo || '梅花易数 · 时间起卦')
+    : '起卦方式：六爻铜钱 · 自下而上六次成卦';
+  $('#benFigure').innerHTML = figureHTML(state.lines, false);
+  $('#benKicker').textContent = '本卦 · 第 ' + ben.o + ' 卦';
+  $('#benName').innerHTML = esc(fullName(ben)) + '<span class="glyph">' + ben.s + '</span>';
+  setPill($('#benPill'), ben.f, gb.tone);
+  $('#benDui').textContent = ben.p || '';
+  $('#benText').textContent = ben.j;
+  $('#benOmen').textContent = ben.e;
+  if (moves.length){
+    $('#moveLine').hidden = false;
+    $('#moveLine').innerHTML = '<span>动爻</span>' + moves.map(i => '<span class="move-chip">' + esc(ben.L[i][0]) + '</span>').join('');
+    $('#guaChange').hidden = false;
+    $('#bianFigure').innerHTML = figureHTML(state.lines, true);
+    $('#bianKicker').textContent = '变卦 · 第 ' + bian.o + ' 卦';
+    $('#bianName').innerHTML = esc(fullName(bian)) + '<span class="glyph">' + bian.s + '</span>';
+    setPill($('#bianPill'), bian.f, gv.tone);
+    $('#bianDui').textContent = bian.p || '';
+    $('#bianText').textContent = bian.j;
+    $('#bianOmen').textContent = bian.e;
+  } else {
+    $('#moveLine').hidden = true;
+    $('#guaChange').hidden = true;
+  }
+}
+
+/* ---------- 问事 ---------- */
+
+function renderAsk(){
+  $('#catChips').innerHTML = CATS.map(c => '<button type="button" class="chip' + (state.cat === c.k ? ' on' : '') + '" data-cat="' + c.k + '">' + c.label + '</button>').join('');
+}
+
+/* ---------- 解答 ---------- */
+
+function renderAnswer(){
+  const card = $('#answerCard');
+  if (!state.submitted){ card.hidden = true; return; }
+  card.hidden = false;
+  const g = state.gua;
+  const ben = g.ben, bian = g.bian, moves = g.moves;
+  const d = derive();
+  const gb = d.gb, gv = d.gv, reading = d.reading, tendency = d.tendency, catLabel = d.catLabel;
+
+  $('#tendTag').textContent = tendency.label;
+  $('#tendTag').className = 'tend-tag ' + tendency.cls;
+
+  const h = [];
+  h.push('<div class="sect"><h3><span>一</span>卦象总览</h3>'
+    + '<p><b>本卦</b>　' + esc(fullName(ben)) + '（第 ' + ben.o + ' 卦）　<span class="pill ' + gb.tone + '">' + esc(ben.f) + '</span></p>'
+    + '<div class="orig">' + esc(ben.j) + '</div>'
+    + '<p class="muted">白话：' + esc(ben.jp) + '</p>'
+    + '<p class="muted">卦意：' + esc(ben.e) + '</p>'
+    + (moves.length
+      ? '<p><b>变卦</b>　' + esc(fullName(bian)) + '（第 ' + bian.o + ' 卦）　<span class="pill ' + gv.tone + '">' + esc(bian.f) + '</span></p>'
+        + '<div class="orig">' + esc(bian.j) + '</div>'
+        + '<p class="muted">白话：' + esc(bian.jp) + '</p>'
+        + '<p class="muted">卦意：' + esc(bian.e) + '</p>'
+      : '<p class="muted">六爻皆静，无变卦，以本卦看这件事的整体格局。</p>')
+    + '</div>');
+
+  let moveNote;
+  if (state.method === 'time') moveNote = '时间起卦（梅花易数）按总数除 6 取余定动爻，所以固定只有一个动爻；铜钱摇卦则是每爻都可能为动爻。';
+  else if (!moves.length) moveNote = '本次摇出的三枚铜钱没有出现老阳或老阴，六爻皆静，所以无动爻。';
+  else if (moves.length === 1) moveNote = '铜钱摇卦中每爻都可能成为动爻；本次恰有一个动爻（老阳或老阴），其余为静爻。';
+  else moveNote = '铜钱摇卦中每爻都可能成为动爻；本次共有 ' + moves.length + ' 个动爻。';
+
+  if (!moves.length){
+    h.push('<div class="sect"><h3><span>二</span>动爻提示</h3>'
+      + '<p class="muted">' + esc(reading.rule) + '。</p>'
+      + '<p class="muted">' + esc(moveNote) + '</p>'
+      + '<p class="muted">六爻皆静，此卦直接以本卦卦辞为断，原文与卦意见上方「卦象总览」。</p>'
+      + '</div>');
+  } else {
+    h.push('<div class="sect"><h3><span>二</span>动爻提示</h3>'
+      + '<p class="muted">' + esc(reading.rule) + '</p>'
+      + '<p class="muted">' + esc(moveNote) + '</p>'
+      + '<p><b>' + esc(reading.title) + '</b></p>'
+      + '<div class="orig">' + esc(reading.text) + '</div>'
+      + (reading.plain ? '<p class="muted">' + esc(reading.plain) + '</p>' : '')
+      + reading.refs.map(r => '<p class="muted">参看 · ' + esc(r.t) + (r.p ? '（' + esc(r.p) + '）' : '') + '</p>').join('')
+      + '</div>');
+  }
+
+  let six = '<div class="sect"><h3><span>三</span>六爻详解</h3>'
+    + '<p class="muted">本卦六爻，自下而上：爻辞、小象与白话都列在下面，朱红标记的是动爻。</p>';
+  six += ben.L.map((l, i) => {
+    const moving = moves.indexOf(i) >= 0;
+    return '<div class="yao-detail">'
+      + '<div class="yao-detail-head"><span class="yao-tag">' + esc(l[0]) + '</span>'
+      + (moving ? '<span class="yao-move-tag">动爻</span>' : '')
+      + '</div>'
+      + '<div class="orig">' + esc(l[1]) + '</div>'
+      + '<p class="muted">象曰：' + esc(ben.xs[i]) + '</p>'
+      + '<p class="muted">白话：' + esc(l[2]) + '</p>'
+      + '</div>';
+  }).join('');
+  if (ben.y){
+    const yparts = ben.y.split('：');
+    six += '<div class="yao-detail"><div class="yao-detail-head"><span class="yao-tag">' + esc(yparts[0]) + '</span></div>'
+      + '<div class="orig">' + esc(yparts.slice(1).join('：')) + '</div>'
+      + (ben.yx ? '<p class="muted">象曰：' + esc(ben.yx) + '</p>' : '')
+      + '<p class="muted">白话：' + esc(ben.yp || '六爻皆变，刚柔相济，宜顺时而变。') + '</p></div>';
+  }
+  if (moves.length){
+    six += '<details class="more-lines"><summary>观变卦六爻（' + esc(fullName(bian)) + '）</summary>'
+      + bian.L.map((l, i) => '<div class="yao-detail"><div class="yao-detail-head"><span class="yao-tag">' + esc(l[0]) + '</span></div>'
+        + '<div class="orig">' + esc(l[1]) + '</div>'
+        + '<p class="muted">象曰：' + esc(bian.xs[i]) + '</p>'
+        + '<p class="muted">白话：' + esc(l[2]) + '</p></div>').join('')
+      + '</details>';
+  }
+  six += '</div>';
+  h.push(six);
+
+  const movePos = moves.length ? moves.map(i => POS[i]).join('、') : '';
+  h.push('<div class="sect"><h3><span>四</span>哲理解读</h3>'
+    + '<p>你问的是「' + esc(state.question) + '」。就' + catLabel + '而言，卦象的提示是：' + esc(d.catRead.o) + '</p>'
+    + '<p>就整卦看：' + esc(ben.m) + '</p>'
+    + (moves.length ? '<p>动爻在' + movePos + '，主断落在「' + esc(reading.title) + '」——' + esc(reading.text) + (reading.plain ? '　' + esc(reading.plain) : '') + '</p>' : '')
+    + (moves.length ? '<p>之卦为' + esc(fullName(bian)) + '：' + esc(bian.m) + '</p>' : '')
+    + '</div>');
+
+  h.push('<div class="sect"><h3><span>五</span>行动建议</h3>'
+    + '<p><b>倾向</b>　<span class="tend-tag ' + tendency.cls + '" style="margin-left:0">' + tendency.label + '</span></p>'
+    + '<p>' + esc(tendency.desc) + '</p>'
+    + '<p><b>宜</b>　' + esc(d.catRead.a) + '</p>'
+    + '<p><b>慎</b>　' + esc(CAUTION[d.n]) + '</p>'
+    + '<p><b>可以这样做</b></p>'
+    + '<ol>' + (STEPS[state.cat] || STEPS.general).map(s => '<li>' + esc(s) + '</li>').join('') + '</ol>'
+    + '</div>');
+
+  $('#answerBody').innerHTML = h.join('');
+  renderAI();
+}
+
+function submitQuestion(){
+  const q = $('#inpQuestion').value.trim();
+  if (!q){
+    $('#askTip').textContent = '先写下你想问的事，再得解。';
+    $('#inpQuestion').focus();
+    return;
+  }
+  if (!state.gua) return;
+  state.question = q;
+  state.submitted = true;
+  state.ai = ''; state.aiError = ''; state.aiLoading = false;
+  if (!state.ts) state.ts = Date.now();
+  if (!state.histId){
+    state.histId = 'h' + state.ts.toString(36) + Math.floor(Math.random() * 46656).toString(36);
+  }
+  renderAnswer();
+  saveToHistory();
+  $('#answerCard').scrollIntoView({ behavior:'smooth', block:'start' });
+}
+
+/* ---------- AI 解读 ---------- */
+
+function aiUserPrompt(){
+  const g = state.gua;
+  const ben = g.ben, bian = g.bian, moves = g.moves;
+  const d = derive();
+  const moving = moves.length
+    ? moves.map(i => '第' + (i + 1) + '爻 · ' + ben.L[i][0] + '：' + ben.L[i][1] + '（白话：' + ben.L[i][2] + '）').join('\n')
+    : '无动爻（六爻皆静）';
+  const bianTxt = moves.length
+    ? fullName(bian) + '（第' + bian.o + '卦）；卦辞：' + bian.j + '；卦意：' + bian.m + '；吉凶参考：' + bian.f
+    : '无变卦';
+  return '【所问】' + state.question
+    + '\n【问题类别】' + d.catLabel
+    + '\n【起卦时间】' + new Date(state.ts).toLocaleString('zh-CN')
+    + '\n【本卦】' + fullName(ben) + '（第' + ben.o + '卦）；卦辞：' + ben.j + '；卦意：' + ben.m + '；吉凶参考：' + ben.f
+    + '\n【动爻】共 ' + moves.length + ' 爻\n' + moving
+    + '\n【变卦】' + bianTxt
+    + '\n【按古法的主断】' + d.reading.rule + '——' + d.reading.title + '：「' + d.reading.text + '」'
+    + '\n【本地解读倾向】' + d.tendency.label;
+}
+
+function md(text){
+  const lines = String(text || '').replace(/\r/g, '').split('\n');
+  let html = '', inList = false;
+  const inline = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/`([^`]+)`/g, '<code>$1</code>');
+  const closeList = () => { if (inList){ html += '</ul>'; inList = false; } };
+  for (const raw of lines){
+    const t = raw.trim();
+    if (!t || /^```/.test(t)){ closeList(); continue; }
+    if (/^#{1,4}\s+/.test(t)){ closeList(); html += '<h4>' + inline(t.replace(/^#{1,4}\s+/, '')) + '</h4>'; continue; }
+    if (/^[-*•]\s+/.test(t) || /^\d+[.、)]\s*/.test(t)){
+      if (!inList){ html += '<ul>'; inList = true; }
+      html += '<li>' + inline(t.replace(/^([-*•]|\d+[.、)])\s*/, '')) + '</li>';
+      continue;
+    }
+    closeList();
+    html += '<p>' + inline(t) + '</p>';
+  }
+  closeList();
+  return html;
+}
+
+function renderAI(){
+  const btn = $('#btnAI');
+  const out = $('#aiOut');
+  if (!btn || !out) return;
+  btn.disabled = state.aiLoading || !state.submitted;
+  btn.textContent = state.aiLoading ? '解读中…' : (!state.submitted ? '得解后可用' : (state.ai ? '重新解读' : '解读本次结果'));
+  if (state.aiLoading){
+    out.hidden = false;
+    out.innerHTML = state.ai
+      ? '<div class="ai-md">' + md(state.ai) + '<p class="loading">…</p></div>'
+      : '<div class="ai-md"><p class="loading">正在依据卦象推演，请稍候…</p></div>';
+    return;
+  }
+  if (state.aiError){
+    out.hidden = false;
+    out.innerHTML = '<p class="ai-err">' + esc(state.aiError) + '</p>' + (state.ai ? '<div class="ai-md">' + md(state.ai) + '</div>' : '');
+    return;
+  }
+  if (state.ai){
+    out.hidden = false;
+    out.innerHTML = '<div class="ai-md">' + md(state.ai) + '</div>';
+    return;
+  }
+  out.hidden = true;
+  out.innerHTML = '';
+}
+
+async function askAI(){
+  if (state.aiLoading) return;
+  if (!state.submitted || !state.gua){ toast('先得解，再用 DeepSeek 解读'); return; }
+  if (!settings.key){
+    openSettings();
+    toast('填入 DeepSeek API Key 后即可深度解读');
+    return;
+  }
+  state.aiLoading = true;
+  state.aiError = '';
+  state.ai = '';
+  renderAI();
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), settings.model === 'deepseek-reasoner' ? 180000 : 90000);
+  try {
+    const model = settings.model || 'deepseek-reasoner';
+    const body = {
+      model,
+      messages: [{ role:'system', content:AI_SYSTEM }, { role:'user', content:aiUserPrompt() }],
+      stream: true,
+      max_tokens: model === 'deepseek-reasoner' ? 4000 : 2000
+    };
+    if (model !== 'deepseek-reasoner') body.temperature = 0.6;
+    const res = await fetch('https://api.deepseek.com/chat/completions', {
+      method: 'POST',
+      signal: ctrl.signal,
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + settings.key, 'Accept': 'text/event-stream' },
+      body: JSON.stringify(body)
+    });
+    if (!res.ok){
+      const raw = await res.text().catch(() => '');
+      let msg;
+      if (res.status === 401) msg = 'API Key 无效，请在设置里检查。';
+      else if (res.status === 402) msg = 'DeepSeek 账户余额不足。';
+      else if (res.status === 429) msg = '请求太频繁或额度已用尽，稍后再试。';
+      else {
+        let detail = '';
+        try { const j = JSON.parse(raw); detail = (j && j.error && j.error.message) ? j.error.message : ''; } catch(e){}
+        msg = '请求没有成功（HTTP ' + res.status + '）' + (detail ? '：' + detail : '') + '。';
+      }
+      throw new Error(msg);
+    }
+    let content = '';
+    if (res.body && res.body.getReader){
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      let buf = '';
+      const processLine = line => {
+        line = line.trim();
+        if (line.indexOf('data:') !== 0) return;
+        const payload = line.slice(5).trim();
+        if (!payload || payload === '[DONE]') return;
+        try {
+          const j = JSON.parse(payload);
+          const delta = j.choices && j.choices[0] && j.choices[0].delta;
+          const piece = delta && delta.content ? delta.content : '';
+          if (piece){
+            content += piece;
+            state.ai = content;
+            renderAI();
+          }
+        } catch(e){ /* 忽略无法解析的行 */ }
+      };
+      while (true){
+        const chunk = await reader.read();
+        if (chunk.done) break;
+        buf += decoder.decode(chunk.value, { stream: true });
+        let nl;
+        while ((nl = buf.indexOf('\n')) >= 0){
+          const line = buf.slice(0, nl);
+          buf = buf.slice(nl + 1);
+          processLine(line);
+        }
+      }
+      buf += decoder.decode();
+      if (buf.trim()) processLine(buf);
+    } else {
+      const data = await res.json();
+      content = data && data.choices && data.choices[0] && data.choices[0].message ? (data.choices[0].message.content || '') : '';
+    }
+    if (!content) throw new Error('收到空结果，请再试一次。');
+    state.ai = content;
+    saveToHistory();
+  } catch(err){
+    let m = (err && err.message) ? err.message : '网络连接没有成功，请检查网络后重试。';
+    if (err && err.name === 'AbortError') m = '请求超时，请稍后再试。';
+    else if (/Failed to fetch|NetworkError|Load failed/i.test(m)) m = '网络连接没有成功，请检查网络后重试。';
+    state.aiError = m;
+  } finally {
+    clearTimeout(timer);
+    state.aiLoading = false;
+    renderAI();
+  }
+}
+
+/* ---------- 设置与记录 ---------- */
+
+function openSettings(){
+  $('#inpKey').value = settings.key;
+  $('#selModel').value = settings.model || 'deepseek-reasoner';
+  $('#inpKey').type = 'password';
+  $('#btnEye').textContent = '显示';
+  $('#sheetSettings').hidden = false;
+}
+
+function loadHistory(){
+  try {
+    const a = JSON.parse(LS.get('yijing.history') || '[]');
+    return Array.isArray(a) ? a : [];
+  } catch(e){ return []; }
+}
+
+function saveToHistory(){
+  if (!state.histId || !state.question) return;
+  const list = loadHistory();
+  const rec = {
+    id: state.histId, ts: state.ts, q: state.question, cat: state.cat,
+    lines: state.lines.slice(), ai: state.ai || '',
+    method: state.method || 'coin', note: state.timeInfo || ''
+  };
+  const i = list.findIndex(r => r.id === rec.id);
+  if (i >= 0) list[i] = rec;
+  else list.unshift(rec);
+  LS.set('yijing.history', JSON.stringify(list.slice(0, 30)));
+}
+
+function fmtTime(ts){
+  const d = new Date(ts);
+  const p = n => String(n).padStart(2, '0');
+  return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+}
+
+function renderHistory(){
+  const list = loadHistory();
+  const box = $('#histList');
+  if (!list.length){
+    box.innerHTML = '<p class="hint">还没有占问记录。起一卦、问一事，答案会留在这里。</p>';
+    return;
+  }
+  box.innerHTML = list.map(r => {
+    const g = computeGuaFor(r.lines);
+    return '<div class="hist-item">'
+      + '<div class="hist-main"><p class="hist-q">' + esc(r.q) + '</p>'
+      + '<div class="hist-meta">' + fmtTime(r.ts) + ' · ' + esc(fullName(g.ben)) + ' · ' + esc(g.ben.f) + (r.method === 'time' ? ' · 时间起卦' : '') + (r.ai ? ' · 已作 AI 解读' : '') + '</div></div>'
+      + '<div class="hist-actions"><button type="button" class="btn sm ghost" data-open="' + r.id + '">查看</button><button type="button" class="btn sm plain" data-del="' + r.id + '">删</button></div>'
+      + '</div>';
+  }).join('');
+}
+
+function openRecord(id){
+  const rec = loadHistory().find(r => r.id === id);
+  if (!rec) return;
+  state.lines = rec.lines.slice();
+  state.question = rec.q || '';
+  state.cat = rec.cat || 'general';
+  state.method = rec.method || 'coin';
+  state.timeInfo = rec.note || '';
+  catManual = true;
+  state.ai = rec.ai || '';
+  state.aiError = '';
+  state.aiLoading = false;
+  state.ts = rec.ts || Date.now();
+  state.histId = rec.id;
+  state.submitted = !!rec.q;
+  state.coins = [null, null, null];
+  state.casting = false;
+  state.gua = computeGuaFor(state.lines);
+  $('#castCard').hidden = true;
+  $('#guaCard').hidden = false;
+  $('#askCard').hidden = false;
+  $('#inpQuestion').value = state.question;
+  document.querySelectorAll('#coins .coin').forEach(el => { el.textContent = '易'; el.classList.remove('shaking'); });
+  renderMethod();
+  renderGua();
+  renderAsk();
+  renderAnswer();
+  renderAI();
+  $('#sheetHistory').hidden = true;
+  $('#sheetSettings').hidden = true;
+  window.scrollTo({ top:0, behavior:'smooth' });
+}
+
+function restart(){
+  state.lines = [];
+  state.coins = [null, null, null];
+  state.casting = false;
+  state.question = '';
+  state.ts = 0;
+  state.submitted = false;
+  state.gua = null;
+  state.histId = null;
+  state.timeInfo = '';
+  state.ai = '';
+  state.aiLoading = false;
+  state.aiError = '';
+  catManual = false;
+  state.cat = 'general';
+  $('#inpQuestion').value = '';
+  $('#askTip').textContent = '';
+  document.querySelectorAll('#coins .coin').forEach(el => {
+    el.textContent = '易';
+    el.classList.remove('shaking');
+    el.style.animationDelay = '';
+  });
+  $('#castCard').hidden = false;
+  $('#guaCard').hidden = true;
+  $('#askCard').hidden = true;
+  $('#answerCard').hidden = true;
+  renderMethod();
+  renderAsk();
+  renderAI();
+  window.scrollTo({ top:0, behavior:'smooth' });
+}
+
+let clearArmed = false;
+
+/* ---------- 先天八卦图 ---------- */
+
+function renderBagua(){
+  // 先天八卦：乾南（上）、坤北（下）、离东（左）、坎西（右）
+  const seq = [
+    { bits:[1,1,1], deg:0 },    // 乾 ☰
+    { bits:[0,1,1], deg:45 },   // 巽 ☴
+    { bits:[0,1,0], deg:90 },   // 坎 ☵
+    { bits:[0,0,1], deg:135 },  // 艮 ☶
+    { bits:[0,0,0], deg:180 },  // 坤 ☷
+    { bits:[1,0,0], deg:225 },  // 震 ☳
+    { bits:[1,0,1], deg:270 },  // 离 ☲
+    { bits:[1,1,0], deg:315 }   // 兑 ☱
+  ];
+  let out = '<circle cx="120" cy="120" r="94" fill="none" stroke="#c2a266" stroke-width="1" stroke-dasharray="1 5" opacity=".85"/>';
+  for (const t of seq){
+    let bars = '';
+    for (let k = 0; k < 3; k++){
+      const y = -56 - k * 12;
+      bars += t.bits[k]
+        ? '<rect x="-14" y="' + y + '" width="28" height="5" rx="1.6"/>'
+        : '<rect x="-14" y="' + y + '" width="12" height="5" rx="1.6"/><rect x="2" y="' + y + '" width="12" height="5" rx="1.6"/>';
+    }
+    out += '<g transform="translate(120 120) rotate(' + t.deg + ')" fill="#a63d2f">' + bars + '</g>';
+  }
+  $('#baguaRing').innerHTML = out;
+}
+
+/* ---------- 静心呼吸 ---------- */
+
+let breathTimer = null;
+
+function breathTick(){
+  if (!breathTick._start) breathTick._start = Date.now();
+  const elapsed = Date.now() - breathTick._start;
+  if (elapsed >= 30000){
+    closeBreath();
+    toast('静心完成，可以开始起卦了');
+    return;
+  }
+  const cycle = elapsed % 10000;
+  $('#breathPhase').textContent = cycle < 4000 ? '吸气' : cycle < 6000 ? '屏息' : '呼气';
+  $('#breathRound').textContent = '第 ' + (Math.floor(elapsed / 10000) + 1) + ' / 3 轮';
+}
+
+function openBreath(){
+  breathTick._start = Date.now();
+  $('#breathPhase').textContent = '吸气';
+  $('#breathRound').textContent = '第 1 / 3 轮';
+  $('#breathOverlay').hidden = false;
+  clearInterval(breathTimer);
+  breathTimer = setInterval(breathTick, 100);
+}
+
+function closeBreath(){
+  clearInterval(breathTimer);
+  breathTimer = null;
+  breathTick._start = 0;
+  $('#breathOverlay').hidden = true;
+}
+
+/* ---------- 卦库 ---------- */
+
+function renderLibrary(){
+  $('#libHome').hidden = !!libOpen;
+  $('#libDetail').hidden = !libOpen;
+  if (libOpen){
+    const h = HEXMAP[libOpen];
+    if (h){ renderLibDetail(h); return; }
+    libOpen = null;
+  }
+  renderLibList();
+}
+
+function renderLibList(){
+  const q = libQuery.trim().toLowerCase();
+  const list = HEX.filter(h => {
+    if (!q) return true;
+    const hay = [fullName(h), h.n, String(h.o), h.j, h.t, h.dx, h.m, h.p, h.L.map(l => l[1]).join(''), h.xs.join('')].join('').toLowerCase();
+    return hay.indexOf(q) >= 0;
+  });
+  $('#libCount').textContent = q ? (list.length + ' / 64 卦') : '64 卦';
+  $('#libList').innerHTML = list.length
+    ? list.map(h => '<button type="button" class="hex-item" data-hex="' + h.b + '">'
+        + '<span class="h-sym">' + h.s + '</span>'
+        + '<span class="h-name">' + esc(fullName(h)) + '</span>'
+        + '<span class="h-dui">' + esc(h.p || '') + '</span>'
+        + '<span class="h-sub">第 ' + h.o + ' 卦 · 上' + (TRI_BY_BITS[h.b.slice(3, 6)] || '乾') + '下' + (TRI_BY_BITS[h.b.slice(0, 3)] || '乾') + '</span>'
+        + '<span class="h-j">' + esc(h.j) + '</span>'
+        + '</button>').join('')
+    : '<p class="hint">没有找到匹配的卦，换个关键词试试。</p>';
+}
+
+function renderLibDetail(h){
+  const gb = gradeOf(h.f);
+  const upName = TRI_BY_BITS[h.b.slice(3, 6)] || '乾';
+  const lowName = TRI_BY_BITS[h.b.slice(0, 3)] || '乾';
+  const up = TRI[upName], low = TRI[lowName];
+  const out = [];
+  out.push('<div class="card-head"><button type="button" class="btn sm ghost" id="btnLibBack">← 返回卦库</button><span class="tend-tag ' + gb.tone + '" style="margin-left:auto">' + esc(h.f) + '</span></div>');
+  out.push('<div class="gua-head"><div class="gua-figure">' + figureHTML(h.b.split('').map(c => c === '1' ? 7 : 8), false) + '</div><div class="gua-meta"><div class="kicker">第 ' + h.o + ' 卦 · 上' + upName + '下' + lowName + '</div><h2>' + esc(fullName(h)) + '<span class="glyph">' + h.s + '</span></h2></div></div>');
+  out.push('<div class="sect"><h3><span>辞</span>卦辞</h3><div class="orig">' + esc(h.j) + '</div><p class="muted">白话：' + esc(h.jp) + '</p><p class="muted">卦意：' + esc(h.e) + '</p></div>');
+  out.push('<div class="sect"><h3><span>彖</span>彖传</h3><p>' + esc(h.t) + '</p></div>');
+  out.push('<div class="sect"><h3><span>象</span>大象</h3><div class="orig">' + esc(h.dx) + '</div></div>');
+  const linesHTML = h.L.map((l, i) => '<div class="lib-line"><span class="yao-tag">' + esc(l[0]) + '</span><div class="orig">' + esc(l[1]) + '</div><p class="muted">象曰：' + esc(h.xs[i]) + '</p><p class="muted">白话：' + esc(l[2]) + '</p></div>').join('');
+  out.push('<div class="sect"><h3><span>爻</span>六爻爻辞</h3>' + linesHTML + '</div>');
+  if (h.y){
+    const parts = h.y.split('：');
+    out.push('<div class="sect"><h3><span>用</span>' + esc(parts[0]) + '</h3><div class="lib-line"><div class="orig">' + esc(parts.slice(1).join('：')) + '</div>' + (h.yx ? '<p class="muted">象曰：' + esc(h.yx) + '</p>' : '') + '</div></div>');
+  }
+  if (h.wy){
+    out.push('<div class="sect"><h3><span>文</span>文言</h3>' + h.wy.split('\n').map(p => '<p>' + esc(p) + '</p>').join('') + '</div>');
+  }
+  out.push('<div class="sect"><h3><span>图</span>卦象图鉴</h3><div class="tj-list">'
+    + '<div class="tj-item"><b>上卦 · ' + esc(upName) + '（' + up.symbol + '）</b><small>取象 ' + up.nature + ' · 卦德 ' + up.de + ' · ' + up.family + ' · 五行 ' + up.wuxing + ' · 先天 ' + up.xiantian + ' / 后天 ' + up.houtian + '</small><small>《说卦》取象：' + up.xiang + '</small></div>'
+    + '<div class="tj-item"><b>下卦 · ' + esc(lowName) + '（' + low.symbol + '）</b><small>取象 ' + low.nature + ' · 卦德 ' + low.de + ' · ' + low.family + ' · 五行 ' + low.wuxing + ' · 先天 ' + low.xiantian + ' / 后天 ' + low.houtian + '</small><small>《说卦》取象：' + low.xiang + '</small></div>'
+    + '<div class="tj-item"><b>全卦</b><small>' + esc(fullName(h)) + '：' + esc(h.m) + '</small></div>'
+    + '</div></div>');
+  $('#libDetail').innerHTML = '<div class="answer">' + out.join('') + '</div>';
+}
+
+/* ---------- 顶部切换 ---------- */
+
+const VIEWS = { divine:'viewDivine', library:'viewLibrary' };
+
+function switchView(name){
+  Object.keys(VIEWS).forEach(k => { $('#' + VIEWS[k]).hidden = k !== name; });
+  document.querySelectorAll('#tabs .tab').forEach(b => b.classList.toggle('on', b.dataset.view === name));
+  if (name === 'library') renderLibrary();
+  window.scrollTo(0, 0);
+}
+
+/* ---------- 解卦长图 ---------- */
+
+const SHARE_W = 750, SHARE_PAD = 46;
+let shareDataUrl = '';
+
+function sharePaint(ctx, drawBg){
+  const W = SHARE_W, PAD = SHARE_PAD, CW = W - PAD * 2;
+  const g = state.gua, d = derive();
+  const ben = g.ben, bian = g.bian, moves = g.moves;
+  const SERIF = '"Songti SC","Noto Serif SC","Source Han Serif SC","SimSun",serif';
+  const SANS = '-apple-system,"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif';
+  const INK = '#2b2723', MUTED = '#7d7468', SEAL = '#a63d2f', GOLD = '#c2a266', LINE = '#e7ded0';
+  let y = PAD;
+  if (drawBg){ ctx.fillStyle = '#f6f2ea'; ctx.fillRect(0, 0, W, ctx.canvas.height); }
+  const wrap = (str, maxW) => {
+    const out = [];
+    for (const para of String(str == null ? '' : str).split('\n')){
+      let cur = '';
+      const NO_START = '，。、；：？！）》」』】〉”’…';
+      for (const ch of para){
+        if (cur && ctx.measureText(cur + ch).width > maxW && NO_START.indexOf(ch) < 0){ out.push(cur); cur = ch; }
+        else cur += ch;
+      }
+      out.push(cur);
+    }
+    return out;
+  };
+  const drawText = (str, size, color, font, lh, gap) => {
+    ctx.fillStyle = color; ctx.font = size + 'px ' + font;
+    const arr = wrap(str, CW);
+    for (const ln of arr){ ctx.fillText(ln, PAD, y + size); y += lh; }
+    y += gap || 0;
+  };
+  const drawBox = (str, size, color, font, lh) => {
+    ctx.font = size + 'px ' + font;
+    const arr = wrap(str, CW - 34);
+    const bh = arr.length * lh + 26;
+    ctx.fillStyle = '#fbf7ef'; ctx.fillRect(PAD, y, CW, bh);
+    ctx.fillStyle = GOLD; ctx.fillRect(PAD, y, 4, bh);
+    ctx.fillStyle = color;
+    let ty = y + 13;
+    for (const ln of arr){ ctx.fillText(ln, PAD + 18, ty + size); ty += lh; }
+    y += bh + 14;
+  };
+  const rule = () => {
+    ctx.strokeStyle = LINE; ctx.lineWidth = 1; ctx.setLineDash([6, 6]);
+    ctx.beginPath(); ctx.moveTo(PAD, y); ctx.lineTo(W - PAD, y); ctx.stroke(); ctx.setLineDash([]);
+    y += 22;
+  };
+  const label = str => { ctx.fillStyle = SEAL; ctx.font = '22px ' + SANS; ctx.fillText(str, PAD, y + 22); y += 34; };
+
+  ctx.font = 'bold 36px ' + SERIF; ctx.fillStyle = INK; ctx.fillText('云山易心', PAD, y + 36);
+  ctx.font = '20px ' + SANS; ctx.fillStyle = MUTED; ctx.textAlign = 'right';
+  ctx.fillText('解卦长图', W - PAD, y + 30); ctx.textAlign = 'left';
+  y += 54;
+  ctx.font = '20px ' + SANS; ctx.fillStyle = MUTED; ctx.fillText(fmtTime(state.ts), PAD, y + 20); y += 36;
+  rule();
+
+  label('所问');
+  drawText(state.question, 30, INK, SANS, 44, 16);
+
+  ctx.font = 'bold 28px ' + SERIF; ctx.fillStyle = INK;
+  ctx.fillText('本卦　' + fullName(ben) + '（第 ' + ben.o + ' 卦）', PAD, y + 28); y += 40;
+  ctx.font = '20px ' + SANS; ctx.fillStyle = SEAL; ctx.fillText(ben.f, PAD, y + 20); y += 30;
+  drawBox(ben.j, 24, INK, SERIF, 36);
+  drawText(ben.e, 20, MUTED, SANS, 32, 8);
+  if (moves.length){
+    drawText('动爻：' + moves.map(i => ben.L[i][0]).join('、'), 20, SEAL, SANS, 30, 4);
+    ctx.font = 'bold 28px ' + SERIF; ctx.fillStyle = INK;
+    ctx.fillText('变卦　' + fullName(bian) + '（第 ' + bian.o + ' 卦）', PAD, y + 28); y += 40;
+    ctx.font = '20px ' + SANS; ctx.fillStyle = SEAL; ctx.fillText(bian.f, PAD, y + 20); y += 30;
+    drawBox(bian.j, 24, INK, SERIF, 36);
+  } else {
+    drawText('六爻皆静，无变卦。', 20, MUTED, SANS, 30, 4);
+  }
+  y += 6; rule();
+
+  label('主断');
+  drawText(d.reading.title, 24, INK, SANS, 34, 4);
+  drawBox(d.reading.text, 24, INK, SERIF, 36);
+  if (d.reading.plain) drawText(d.reading.plain, 20, MUTED, SANS, 32, 4);
+
+  label('倾向');
+  drawText(d.tendency.label, 30, SEAL, SERIF, 40, 2);
+  drawText(d.tendency.desc, 21, '#4a433a', SANS, 34, 8);
+
+  label('哲理');
+  drawText('就' + d.catLabel + '而言：' + d.catRead.o, 21, '#4a433a', SANS, 34, 4);
+  drawText('就整卦看：' + ben.m, 21, '#4a433a', SANS, 34, 8);
+
+  label('行动建议');
+  drawText('宜　' + d.catRead.a, 21, '#4a433a', SANS, 34, 4);
+  drawText('慎　' + CAUTION[d.n], 21, '#4a433a', SANS, 34, 8);
+  const steps = STEPS[state.cat] || STEPS.general;
+  steps.forEach((s, i) => drawText((i + 1) + '. ' + s, 21, '#4a433a', SANS, 34, 4));
+
+  y += 4; rule();
+  drawText('卦象是一面镜子，供你审视局势、观照内心。', 20, MUTED, SANS, 32, 4);
+  ctx.font = '24px ' + SERIF;
+  const segs = [['成败', '#5c5449'], ['有', '#b98a2f'], ['时，不可丧', '#5c5449'], ['志', '#b98a2f'], ['。', '#5c5449']];
+  let mw = 0;
+  for (const sg of segs) mw += ctx.measureText(sg[0]).width;
+  let mx = (W - mw) / 2;
+  for (const sg of segs){ ctx.fillStyle = sg[1]; ctx.fillText(sg[0], mx, y + 24); mx += ctx.measureText(sg[0]).width; }
+  y += 44;
+  drawText('云山易心', 18, GOLD, SERIF, 28, 0);
+  y += PAD;
+  return y;
+}
+
+function buildShareImage(){
+  if (!state.submitted || !state.gua) return null;
+  const measure = document.createElement('canvas').getContext('2d');
+  const total = sharePaint(measure, false);
+  const c = document.createElement('canvas');
+  c.width = SHARE_W;
+  c.height = Math.ceil(total);
+  const ctx = c.getContext('2d');
+  sharePaint(ctx, true);
+  return c.toDataURL('image/png');
+}
+
+function openShare(){
+  if (!state.submitted || !state.gua) return;
+  try {
+    shareDataUrl = buildShareImage();
+    $('#shareWrap').innerHTML = '<img alt="解卦长图" src="' + shareDataUrl + '">';
+    $('#sheetShare').hidden = false;
+  } catch(e){
+    toast('长图生成没有成功，请再试一次');
+  }
+}
+
+function init(){
+  renderBagua();
+  renderMethod();
+  renderAsk();
+  renderAI();
+
+  $('#tabs').addEventListener('click', e => {
+    const b = e.target.closest('.tab');
+    if (b) switchView(b.dataset.view);
+  });
+  $('#methodSwitch').addEventListener('click', e => {
+    const b = e.target.closest('.m-chip');
+    if (!b || state.lines.length) return;
+    state.method = b.dataset.method;
+    renderMethod();
+  });
+  $('#btnTimeCast').addEventListener('click', timeCast);
+  $('#btnBreath').addEventListener('click', openBreath);
+  $('#btnBreathClose').addEventListener('click', closeBreath);
+  $('#btnCast').addEventListener('click', toss);
+  $('#btnRestart').addEventListener('click', restart);
+  $('#btnRestart2').addEventListener('click', restart);
+  $('#btnAsk').addEventListener('click', submitQuestion);
+  $('#btnShare').addEventListener('click', openShare);
+  $('#btnSaveImg').addEventListener('click', () => {
+    if (!shareDataUrl){ toast('先生成一张长图'); return; }
+    const a = document.createElement('a');
+    a.href = shareDataUrl;
+    a.download = '云山易心-解卦-' + fmtTime(state.ts).replace(/[^0-9]/g, '').slice(0, 12) + '.png';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    toast('图片已保存到下载目录');
+  });
+  $('#btnAskAgain').addEventListener('click', () => {
+    $('#askCard').scrollIntoView({ behavior:'smooth', block:'center' });
+    $('#inpQuestion').focus();
+  });
+  $('#btnHistory').addEventListener('click', () => {
+    renderHistory();
+    $('#sheetHistory').hidden = false;
+  });
+  $('#btnSettings').addEventListener('click', openSettings);
+  $('#btnEye').addEventListener('click', () => {
+    const inp = $('#inpKey');
+    const show = inp.type === 'password';
+    inp.type = show ? 'text' : 'password';
+    $('#btnEye').textContent = show ? '隐藏' : '显示';
+  });
+  $('#btnSaveKey').addEventListener('click', () => {
+    settings.key = $('#inpKey').value.trim();
+    settings.model = $('#selModel').value;
+    LS.set('yijing.key', settings.key);
+    LS.set('yijing.model', settings.model);
+    toast(settings.key ? '设置已保存' : '未填写 Key，仍可使用本地解读');
+    renderAI();
+  });
+  $('#btnClearKey').addEventListener('click', () => {
+    settings.key = '';
+    $('#inpKey').value = '';
+    LS.del('yijing.key');
+    toast('已清除 Key');
+    renderAI();
+  });
+  $('#btnAI').addEventListener('click', () => {
+    settings.key = $('#inpKey').value.trim();
+    settings.model = $('#selModel').value;
+    LS.set('yijing.key', settings.key);
+    LS.set('yijing.model', settings.model);
+    if (!settings.key){
+      toast('填入 DeepSeek API Key 后再解读');
+      $('#inpKey').focus();
+      return;
+    }
+    askAI();
+  });
+  $('#btnClearHist').addEventListener('click', () => {
+    if (!clearArmed){
+      clearArmed = true;
+      $('#btnClearHist').textContent = '再点一次清空';
+      setTimeout(() => { clearArmed = false; $('#btnClearHist').textContent = '清空'; }, 3000);
+      return;
+    }
+    clearArmed = false;
+    $('#btnClearHist').textContent = '清空';
+    LS.del('yijing.history');
+    renderHistory();
+    toast('占问记录已清空');
+  });
+  $('#catChips').addEventListener('click', e => {
+    const b = e.target.closest('.chip');
+    if (!b) return;
+    catManual = true;
+    state.cat = b.dataset.cat;
+    renderAsk();
+  });
+  $('#inpQuestion').addEventListener('input', e => {
+    $('#askTip').textContent = '';
+    if (!catManual){
+      const k = autoCat(e.target.value);
+      if (k !== state.cat){ state.cat = k; renderAsk(); }
+    }
+  });
+  $('#histList').addEventListener('click', e => {
+    const open = e.target.closest('[data-open]');
+    if (open){ openRecord(open.dataset.open); return; }
+    const del = e.target.closest('[data-del]');
+    if (del){
+      const list = loadHistory().filter(r => r.id !== del.dataset.del);
+      LS.set('yijing.history', JSON.stringify(list));
+      renderHistory();
+      toast('已删除这条记录');
+      return;
+    }
+  });
+  $('#libSearch').addEventListener('input', e => {
+    libQuery = e.target.value;
+    renderLibList();
+  });
+  $('#libList').addEventListener('click', e => {
+    const b = e.target.closest('[data-hex]');
+    if (!b) return;
+    libOpen = b.dataset.hex;
+    renderLibrary();
+    window.scrollTo(0, 0);
+  });
+  $('#libDetail').addEventListener('click', e => {
+    if (!e.target.closest('#btnLibBack')) return;
+    libOpen = null;
+    renderLibrary();
+    window.scrollTo(0, 0);
+  });
+  document.querySelectorAll('[data-close]').forEach(el => {
+    el.addEventListener('click', () => { $('#' + el.dataset.close).hidden = true; });
+  });
+}
+
+init();
+</script>
+</body>
+</html>
