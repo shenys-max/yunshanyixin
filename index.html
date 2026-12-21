@@ -568,6 +568,15 @@ input[type="date"]{height:45px;min-width:0}
 .ba-dy-btn.on{background:var(--rose);border:1px solid #bf8272}
 .ba-table tbody tr.on{background:var(--soft)}
 .ba-note{font-size:12.5px;color:var(--muted);line-height:1.7;margin:2px 0 6px}
+.ba-glance{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 10px}
+.ba-topic{border-top:1px solid var(--line);padding:10px 0 2px}
+.ba-topic h4{font:600 14.5px/1.5 var(--serif);color:var(--ink);margin:0 0 4px;letter-spacing:.03em}
+.ba-topic p{font-size:13.5px;line-height:1.85;color:var(--body);margin:0 0 6px}
+.ba-period-list{display:flex;flex-direction:column;gap:8px;margin:8px 0 4px}
+.ba-period{border:1px solid var(--line);background:var(--soft);border-radius:12px;padding:10px 12px}
+.ba-period.on{border-color:var(--tea);background:#fffaf1}
+.ba-period h4{font:600 14px/1.55 var(--serif);color:var(--ink);margin:0 0 4px;letter-spacing:.02em}
+.ba-period p{font-size:13.5px;line-height:1.85;color:var(--body);margin:0}
 .ba-summary-paragraph{font-size:14px;line-height:1.9;color:var(--body);background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:12px 13px;margin:2px 0 10px}
 
 /* 通用卦意 */
@@ -2763,6 +2772,8 @@ const BA_WX_ORDER = ['金','木','水','火','土'];
 const BA_ZODIAC = '鼠牛虎兔龙蛇马羊猴鸡狗猪';
 const baState = { sex:'', data:null, hpSex:'', other:null };
 
+const BA_SEASON_ELEM = {寅:'木',卯:'木',巳:'火',午:'火',申:'金',酉:'金',亥:'水',子:'水',辰:'土',戌:'土',丑:'土',未:'土'};
+const BA_WX_CYCLE = ['木','火','土','金','水'];
 const BA_SHISHEN_PLAIN = {
   '比肩':'像并肩的同伴，也代表自我、主见、同辈朋友、合作与竞争。',
   '劫财':'行动快、敢争取，也代表人脉与竞争；花钱或分工时先说明白，关系更稳。',
@@ -2858,7 +2869,7 @@ function baCalc(y, mo, d, h, mi, sex){
   if (selected < 0) selected = dayun.findIndex(x => x.startYear > nowYear);
   if (selected < 0) selected = Math.max(0, dayun.length - 1);
   return {
-    pillars, dayGan, dayWx: BA_GAN_WX[BA_GAN.indexOf(dayGan)],
+    sex, pillars, dayGan, dayWx: BA_GAN_WX[BA_GAN.indexOf(dayGan)],
     dayYy: BA_GAN.indexOf(dayGan) % 2 === 0 ? '阳' : '阴',
     zodiac: BA_ZODIAC[BA_ZHI.indexOf(ec.getYearZhi())],
     lunarText: lunar.toString() + ' ' + ec.getTimeZhi() + '时',
@@ -2874,25 +2885,319 @@ function baShishenCounts(d){
   for(const p of d.pillars){add(p.ss);for(const ss of p.hideSS||[])add(ss);}
   return counts;
 }
+const BA_PERSONA={
+  '比劫':{tag:'独立实干',good:'主见强、说做就做、重同辈义气',watch:'容易好胜或固执，合作时先把分工与利益说清'},
+  '食伤':{tag:'点子表达',good:'思路活、表达强、有创意、重体验',watch:'想法多时要落到一件事上，说话直容易伤人'},
+  '财':{tag:'务实经营',good:'对机会和结果敏感、会算账、重实际',watch:'别只看眼前收益，先守住风险和现金流'},
+  '官杀':{tag:'规则担当',good:'责任感强、有目标感、能扛事、守规矩',watch:'容易把压力往自己身上堆，别怕求助和分工'},
+  '印':{tag:'学习稳重',good:'肯学、重安全感、有长辈缘、适合打基础',watch:'别一直准备不行动，也别过度依赖熟悉的环境'}
+};
+const BA_CAREER={
+  '比劫':{work:'适合靠行动、执行和团队协作做事，像运营、销售、项目执行、技术实操等；合作前把分工和利益说清。',study:'学习时和同伴一起更有劲，但少把注意力放在名次上。'},
+  '食伤':{work:'适合靠脑子、表达、创意和作品做事，像内容、设计、教学、研发、咨询、技术输出等；要给自己定截止时间。',study:'靠兴趣、动手和讲出来学，比死记硬背更有效。'},
+  '财':{work:'适合跟结果、资源、业务和经营管理打交道，像销售、商务、项目、财务、运营等；看到机会先算风险和现金流。',study:'结合实际案例和能看见成果的任务，学起来更有劲。'},
+  '官杀':{work:'适合规则清楚、有目标考核的环境，像管理、体制内、医疗、法律、金融等需要标准和责任的岗位；学会用流程和团队分担压力。',study:'有计划、有截止日期地学最有效，适合报班或跟着体系走。'},
+  '印':{work:'适合靠学习、证书、资质和平台成长，像教育、研究、文案、行政、专业服务等；别一直准备，给自己定“开始做”的时间。',study:'靠积累、笔记和理解，先弄懂再记，适合稳稳打基础。'}
+};
+const BA_LOVE_TIP={
+  '比劫':'重同伴感，也需要自己的空间；别光讲道理，多听对方的感受',
+  '食伤':'重表达、被欣赏和有趣；情绪上头时先停一停',
+  '财':'重实际行动与承诺；别只谈浪漫，多做让对方安心的事',
+  '官杀':'重责任、安全感与被认可；别把要求变成压力',
+  '印':'重照顾、理解和安全感；别把依赖当成理所当然'
+};
+const BA_LUCK={
+  '木':{color:'青绿',dir:'东',tip:'多计划、多学习，多接触草木和清晨的户外'},
+  '火':{color:'红、橙、紫',dir:'南',tip:'多表达、多展示，多晒太阳、多和人互动'},
+  '土':{color:'黄、米、棕',dir:'中/本地',tip:'规律作息，做事踏实，重积累和长期坚持'},
+  '金':{color:'白、银、金',dir:'西',tip:'列清单、定规则、断舍离，把判断和收尾做好'},
+  '水':{color:'黑、蓝、灰',dir:'北',tip:'多喝水、多散步，给自己留白和休息'}
+};
+const BA_HEALTH_TIP={
+  '木':'多去户外、做伸展、安排学习和计划',
+  '火':'少熬夜、留出放松时间、别让情绪一直绷着',
+  '土':'三餐规律、多走动、别久坐',
+  '金':'作息规律、整理环境、呼吸新鲜空气',
+  '水':'多喝水、睡眠充足、给自己留静下来的时间'
+};
+const BA_SHENSHA_PLAIN={
+  '桃花':'民俗里形容人缘、异性缘和吸引力',
+  '驿马':'民俗里形容爱走动、出差、远行或换环境',
+  '华盖':'民俗里形容爱独处、思考、艺术或玄学兴趣',
+  '文昌':'民俗里形容学习、考试、文字和表达',
+  '天乙贵人':'民俗里形容遇事容易有人帮、长辈贵人缘'
+};
+function baReading(d){
+  const counts=baShishenCounts(d);
+  const groups={
+    '比劫':(counts['比肩']||0)+(counts['劫财']||0),
+    '食伤':(counts['食神']||0)+(counts['伤官']||0),
+    '财':(counts['正财']||0)+(counts['偏财']||0),
+    '官杀':(counts['正官']||0)+(counts['七杀']||0),
+    '印':(counts['正印']||0)+(counts['偏印']||0)
+  };
+  const gOrder=['比劫','食伤','财','官杀','印'];
+  const topGroup=gOrder.slice().sort((a,b)=>groups[b]-groups[a])[0];
+  const maxG=groups[topGroup]||0;
+  const st=baStrength(d);
+  const cycle=BA_WX_CYCLE, di=cycle.indexOf(d.dayWx);
+  const gen=cycle[(di+4)%5], out=cycle[(di+1)%5], ctrl=cycle[(di+2)%5], ctrlMe=cycle[(di+3)%5];
+  let favor=[],avoid=[];
+  if(st.label==='偏弱'){favor=[gen,d.dayWx];avoid=[out,ctrl,ctrlMe];}
+  else if(st.label==='偏旺'){favor=[out,ctrl,ctrlMe];avoid=[gen,d.dayWx];}
+  return {counts,groups,gOrder,topGroup,maxG,st,gen,out,ctrl,ctrlMe,favor,avoid};
+}
+function baShensha(d){
+  const branches=d.pillars.map(p=>({name:p.name,zhi:p.zhi}));
+  const has=z=>branches.filter(b=>b.zhi===z).map(b=>b.name+'支'+b.zhi);
+  const out=[], yuan=d.pillars[0].zhi, day=d.pillars[2].zhi;
+  const maps={
+    '桃花':{申:'酉',子:'酉',辰:'酉',寅:'卯',午:'卯',戌:'卯',巳:'午',酉:'午',丑:'午',亥:'子',卯:'子',未:'子'},
+    '驿马':{申:'寅',子:'寅',辰:'寅',寅:'申',午:'申',戌:'申',巳:'亥',酉:'亥',丑:'亥',亥:'巳',卯:'巳',未:'巳'},
+    '华盖':{申:'辰',子:'辰',辰:'辰',寅:'戌',午:'戌',戌:'戌',巳:'丑',酉:'丑',丑:'丑',亥:'未',卯:'未',未:'未'}
+  };
+  for(const name of Object.keys(maps)){
+    const targets=new Set([maps[name][yuan],maps[name][day]].filter(Boolean));
+    let where=[];
+    for(const z of targets) where=where.concat(has(z));
+    if(where.length) out.push({name,where:[...new Set(where)]});
+  }
+  const wen={甲:'巳',乙:'午',丙:'申',丁:'酉',戊:'申',己:'酉',庚:'亥',辛:'子',壬:'寅',癸:'卯'};
+  const w=has(wen[d.dayGan]); if(w.length) out.push({name:'文昌',where:w});
+  const ty={甲:['丑','未'],戊:['丑','未'],庚:['丑','未'],乙:['子','申'],己:['子','申'],丙:['亥','酉'],丁:['亥','酉'],壬:['卯','巳'],癸:['卯','巳'],辛:['寅','午']};
+  let tw=[]; for(const z of (ty[d.dayGan]||[])) tw=tw.concat(has(z));
+  if(tw.length) out.push({name:'天乙贵人',where:[...new Set(tw)]});
+  return out;
+}
+function baInsightHTML(d){
+  const r=baReading(d), st=r.st, counts=r.counts;
+  const per=r.maxG?BA_PERSONA[r.topGroup]:{tag:'综合平衡',good:'十神分布比较平均，性格更受成长环境和经历影响',watch:'多从真实经历里认识自己'};
+  const favText=r.favor.length?r.favor.join('、'):'较平衡';
+  let s1='你是'+d.dayGan+d.dayWx+'：'+(BA_GAN_PLAIN[d.dayGan]||'');
+  const top=Object.keys(counts).sort((a,b)=>counts[b]-counts[a]).slice(0,2);
+  s1+='十神里最多的是'+(top.length?top.map(s=>s+'（'+BA_SHISHEN_SHORT[s]+'，'+counts[s]+'次）').join('、'):'比较平均')+'；性格关键词是「'+per.tag+'」：'+per.good+'。要注意：'+per.watch+'。';
+  let s2;
+  if(r.favor.length){
+    const fav=r.favor.map(e=>e+'（'+BA_LUCK[e].color+'、'+BA_LUCK[e].dir+'）').join('；');
+    s2='按月令、通根、天干帮扶的简化旺衰，喜用偏向'+r.favor.join('、')+'，相对少再补'+r.avoid.join('、')+'。开运小贴士：颜色、方位可多接触'+fav+'；做事上'+r.favor.map(e=>BA_LUCK[e].tip).join('；')+'。这些只是民俗对应，不用刻意迷信。';
+  }else{
+    s2='日主比较平衡，五行没有明显偏哪一边，颜色和方位不用刻意挑，按自己舒服的来；做事上保持作息和节奏的均衡。';
+  }
+  let s3;
+  if(r.maxG){
+    const car=BA_CAREER[r.topGroup];
+    s3='十神里「'+r.topGroup+'」这一组最突出（共 '+r.maxG+' 处）：'+car.work+' 学业上：'+car.study+' 这只是倾向，选专业或工作还要看兴趣、能力和现实机会。';
+  }else{
+    s3='十神分布比较平均，方向和节奏更多靠兴趣和现实经历来定；保持固定的学习节奏，结合实际练手最有效。';
+  }
+  const zheng=counts['正财']||0, pian=counts['偏财']||0, wealth=r.groups['财']||0;
+  let wealthStyle;
+  if(wealth===0) wealthStyle='财星（正财、偏财）没有出现，传统上更像靠专业、工资和长期积累来求财，不适合押短期投机';
+  else if(zheng>pian) wealthStyle='正财多于偏财，更偏向稳定收入、固定岗位、一步步积累';
+  else if(pian>zheng) wealthStyle='偏财多于正财，更偏向灵活机会、项目提成、副业或市场型收入';
+  else wealthStyle='正财和偏财都有，稳定收入和灵活机会可以两条腿走路';
+  const wealthFit=st.label==='偏弱'?'日主偏弱，机会来了先看自己精力和团队接不接得住，适合借平台、合伙，别贪多':st.label==='偏旺'?'日主偏旺，担得住事，适合主动争取和经营，但别一次铺得太大':'日主比较平衡，稳中求进更合适';
+  const wealthWarn=(r.groups['比劫']>=Math.max(3,wealth))?'比劫也较多（'+r.groups['比劫']+' 处），注意朋友同辈间借贷、合伙账目和冲动消费。':'';
+  let s4='正财 '+zheng+' 处、偏财 '+pian+' 处：'+wealthStyle+'。'+wealthFit+'。'+(wealthWarn?' '+wealthWarn:'')+' 这只讲倾向，不是收入预测。';
+  const sex=d.sex==='female'?'female':d.sex==='male'?'male':'';
+  const dayZhi=d.pillars[2].zhi;
+  const rels=[];
+  if(sex){
+    for(const i of [0,1,3]) hpBranchRels(dayZhi,d.pillars[i].zhi).forEach(x=>rels.push({name:d.pillars[i].name+'支'+d.pillars[i].zhi,rel:x}));
+  }
+  const relPlain={'六合':'容易有默契、互相照顾','三合':'容易走到一起、有共同圈子和目标','六冲':'日常节奏容易不同，要多商量','相刑':'容易较劲或内耗，别闷着','相害':'容易有误会或小不舒服，把话说开','相破':'小摩擦，别在细节上计较'};
+  const relSentence=rels.length?'夫妻宫与其它柱还有：'+rels.map(o=>o.name+' '+o.rel+'（'+(relPlain[o.rel]||'')+'）').join('；')+'。':'';
+  const starLabel=sex==='female'?'正官、七杀':'正财、偏财';
+  const starCount=sex==='female'?r.groups['官杀']:sex==='male'?r.groups['财']:0;
+  const starTxt=sex?(starCount>=3?'存在感较强，感情议题分量不轻，越在乎越要把期待说清楚':starCount>=1?'有但不主导，更靠日常相处和共同经营':'不突出，感情更多靠缘分和主动选择，别急'):'';
+  const s5='日支'+dayZhi+'是夫妻宫：'+(BA_BRANCH_PLAIN[dayZhi]||'')+(sex?'按传统，'+(sex==='female'?'女生看官杀':'男生看财星')+'为伴侣星，你盘里这组有 '+starCount+' 处：'+starTxt+'。':'')+(relSentence||((BA_LOVE_TIP[r.topGroup]||'')+'。'))+' 日支和十神只是相处倾向参考；想细看两人可填对方生辰做合盘。';
+  const pY=d.pillars[0],pM=d.pillars[1],pH=d.pillars[3];
+  const ssName=p=>p.ss==='日主'?'日主本人':(p.ss+'（'+(BA_SHISHEN_SHORT[p.ss]||'')+'）');
+  const s6='四柱位置：年柱 '+pY.gz+'（祖辈、童年）天干是「'+ssName(pY)+'」；月柱 '+pM.gz+'（父母、成长环境）天干是「'+ssName(pM)+'」；日柱 '+d.pillars[2].gz+' 是自己和伴侣；时柱 '+pH.gz+'（子女、晚年）天干是「'+ssName(pH)+'」。'
+    +'长辈/父母这条线看印星，你盘里有 '+r.groups['印']+' 处：'+(r.groups['印']>=2?'长辈、师长或平台的照顾和影响比较明显，遇事容易有靠山或想找熟人':r.groups['印']===1?'有一点助力，但更多靠自己主动争取':'不太明显，很多事靠自己摸索，反而练出独立')+'；同辈/兄弟姐妹这条线看比劫，有 '+r.groups['比劫']+' 处：'+(r.groups['比劫']>=2?'同辈存在感强，互相帮得上，也容易有比较和分工问题':'同辈有但不算主导，界限说清更舒服')+'。'
+    +'宫位只作传统参考，真实关系更看相处和沟通。';
+  const miss=BA_WX_ORDER.filter(k=>!d.wx[k]);
+  const max=Math.max(...BA_WX_ORDER.map(k=>d.wx[k]));
+  const strong=BA_WX_ORDER.filter(k=>d.wx[k]===max);
+  let tips=[]; strong.forEach(k=>tips.push(k+'偏多→'+BA_HEALTH_TIP[k])); miss.forEach(k=>tips.push(k+'偏少→'+BA_HEALTH_TIP[k]));
+  const s7='五行里'+BA_WX_ORDER.map(k=>k+' '+d.wx[k]).join('、')+'；最多的是'+strong.join('、')+(miss.length?'，没有出现的是'+miss.join('、'):'')+'。传统上按五行多少作作息提醒：'+tips.join('；')+'。这只是生活参考，不是医疗诊断，身体不适请以医生意见为准。';
+  const ss=baShensha(d);
+  const s8=ss.length?'按常见趣味查法，你盘里有：'+ss.map(x=>x.name+'（'+x.where.join('、')+'）——'+BA_SHENSHA_PLAIN[x.name]).join('；')+'。它们只是民俗标签，各家取法略有不同，图个有趣，不必当真。':'按常见趣味查法，桃花、驿马、文昌、天乙贵人、华盖这几样在四支里都没有碰到；没有这些标签也很正常，各家取法不同，图个有趣即可。';
+  const topic=(title,text)=>'<section class="ba-topic"><h4>'+title+'</h4><p>'+esc(text)+'</p></section>';
+  return '<h3 class="ba-h3">白话解读 <span class="ba-sub">一眼看 · 分区细讲</span></h3>'
+    +'<div class="ba-glance">'
+    +'<span class="ba-chip">日主<b>'+esc(d.dayGan+d.dayWx+'（'+d.dayYy+'）')+'</b></span>'
+    +'<span class="ba-chip">旺衰<b>'+esc(st.label)+'</b></span>'
+    +'<span class="ba-chip">喜用<b>'+esc(favText)+'</b></span>'
+    +'<span class="ba-chip">性格<b>'+esc(per.tag)+'</b></span>'
+    +'</div>'
+    +'<div class="ba-insight">'
+    +topic('性格与优势',s1)
+    +topic('喜用与开运小贴士',s2)
+    +topic('事业学业',s3)
+    +topic('财运风格',s4)
+    +topic('感情与相处',s5)
+    +topic('六亲家庭',s6)
+    +topic('健康作息提醒',s7)
+    +topic('神煞趣味标签',s8)
+    +'</div>';
+}
+function baStrength(d){
+  const month=d.pillars[1];
+  const season=BA_SEASON_ELEM[month.zhi]||'';
+  const iD=BA_WX_CYCLE.indexOf(d.dayWx), iS=BA_WX_CYCLE.indexOf(season);
+  let rel='',seasonScore=0,relText='';
+  if(iD===iS){rel='旺';seasonScore=3;relText='与月令同气，当令得势';}
+  else if((iS+1)%5===iD){rel='相';seasonScore=2;relText='月令生我，属于得生';}
+  else if((iD+1)%5===iS){rel='休';seasonScore=-1;relText='我生月令，泄气';}
+  else if((iD+2)%5===iS){rel='囚';seasonScore=-1;relText='我克月令，耗力受制';}
+  else {rel='死';seasonScore=-2;relText='月令克我，受制';}
+  const roots=[];
+  for(const p of d.pillars){
+    (p.hide||[]).forEach((g,i)=>{
+      if(BA_GAN_WX[BA_GAN.indexOf(g)]!==d.dayWx)return;
+      const level=['本气','中气','余气'][i]||'藏干';
+      roots.push({pillar:p.name,zhi:p.zhi,gan:g,level,w:i===0?1.5:i===1?1:0.5});
+    });
+  }
+  const rootScore=roots.reduce((a,r)=>a+r.w,0);
+  const help=['比肩','劫财','正印','偏印'];
+  const helpers=[];
+  let stemScore=0;
+  for(let i=0;i<d.pillars.length;i++){
+    if(i===2)continue;
+    const ss=d.pillars[i].ss;
+    if(!ss||ss==='日主')continue;
+    if(help.includes(ss)){stemScore+=1;helpers.push(ss);}
+    else if(BA_SHISHEN_PLAIN[ss])stemScore-=1;
+  }
+  const score=seasonScore+rootScore+stemScore;
+  return {monthZhi:month.zhi,season,rel,relText,seasonScore,roots,rootScore,stemScore,helpers,score,
+    label:score>=3?'偏旺':score<=-1?'偏弱':'中和'};
+}
 function baSummaryHTML(d){
   const counts=baShishenCounts(d);
   const order=['比肩','劫财','食神','伤官','偏财','正财','七杀','正官','偏印','正印'];
   const present=order.filter(s=>counts[s]).sort((a,b)=>counts[b]-counts[a]);
   const top=present.slice(0,2).map(s=>s+'（'+BA_SHISHEN_SHORT[s]+'，'+counts[s]+'次）').join('、')||'分布较平均';
+  const groups={
+    比劫:(counts['比肩']||0)+(counts['劫财']||0),
+    食伤:(counts['食神']||0)+(counts['伤官']||0),
+    财:(counts['正财']||0)+(counts['偏财']||0),
+    官杀:(counts['正官']||0)+(counts['七杀']||0),
+    印:(counts['正印']||0)+(counts['偏印']||0)
+  };
+  const gOrder=['比劫','食伤','财','官杀','印'];
+  const topGroup=gOrder.slice().sort((a,b)=>groups[b]-groups[a])[0];
+  const maxG=groups[topGroup]||0;
   const has=BA_WX_ORDER.filter(k=>d.wx[k]).map(k=>k+' '+d.wx[k]).join('、');
   const miss=BA_WX_ORDER.filter(k=>!d.wx[k]);
   const max=Math.max(...BA_WX_ORDER.map(k=>d.wx[k]));
   const strong=BA_WX_ORDER.filter(k=>d.wx[k]===max).join('、');
+  const st=baStrength(d);
+  const cycle=['木','火','土','金','水'];
+  const di=cycle.indexOf(d.dayWx);
+  const gen=cycle[(di+4)%5], out=cycle[(di+1)%5], ctrl=cycle[(di+2)%5], ctrlMe=cycle[(di+3)%5];
+  let favor='';
+  if(st.label==='偏弱')favor='日主偏弱，更适合补「'+gen+'、'+d.dayWx+'」这类生扶的力量，少让「'+out+'、'+ctrl+'、'+ctrlMe+'」消耗太多';
+  else if(st.label==='偏旺')favor='日主偏旺，更适合多往「'+out+'、'+ctrl+'、'+ctrlMe+'」这些泄、耗、克的方向用，少再堆「'+gen+'、'+d.dayWx+'」';
+  else favor='日主比较平衡，喜忌不明显，遇到哪一行偏多的大运流年再做平衡';
+  const career=maxG?({
+    比劫:'独立与同辈互助都强，适合靠行动和团队做事，合作前把分工和利益说清',
+    食伤:'点子多、表达与作品感强，适合靠技术、创意、内容输出发挥，说话直时留意分寸',
+    财:'对机会和结果敏感，适合业务、经营、项目管理，先管好现金流和风险',
+    官杀:'对责任、规则和成绩敏感，适合目标清楚、层级和考核明确的体系，别把压力都自己扛',
+    印:'重学习、资质和安全感，适合先打基础、拿证书、依托平台成长，别停在准备阶段'
+  }[topGroup]):'十神分布较平均，方向和节奏更多靠兴趣与现实经历决定';
+  const moneyCount=groups['财']||0;
+  const money=moneyCount===0?'财星没出现，传统上更适合靠专业、工资和长期积累，少追短期投机':
+    moneyCount<=1?'财星不突出，更适合靠专业、稳定收入和长期积累，少追短期投机':
+    st.label==='偏弱'?'财星有 '+moneyCount+' 处、日主偏弱，机会来了先看自己接不接得住，适合借平台和团队合作，稳一点':
+    st.label==='偏旺'?'财星有 '+moneyCount+' 处、日主偏旺，对机会和资源有把握力，适合主动经营，但别一次铺得太大':
+    '财星有 '+moneyCount+' 处、日主比较平衡，适合稳中求进';
+  const love=maxG?({
+    比劫:'重同伴感，也需要自己的空间；别光讲道理，多听对方的感受',
+    食伤:'重表达、被欣赏和有趣；情绪上头时先停一停',
+    财:'重实际行动与承诺；别只谈浪漫，多做让对方安心的事',
+    官杀:'重责任、安全感与被认可；别把要求变成压力',
+    印:'重照顾、理解和安全感；别把依赖当成理所当然'
+  }[topGroup]):'重沟通和互相尊重';
+  const health='五行里'+strong+'偏多'+(miss.length?'、'+miss.join('、')+'偏少':'')+'，传统上会提醒留意这方面的作息与活动；这只是生活参考，身体不适请以医生意见为准';
+  const pillars=d.pillars.map(p=>p.gz).join('、');
   const x=d.dayun[d.selected];
   const cur=hpCurrent(d);
   return '<h3 class="ba-h3">一段话总结</h3><p class="ba-summary-paragraph">'
     + '你是' + esc(d.dayGan+d.dayWx) + '（' + esc(d.dayYy) + '），' + esc(BA_GAN_PLAIN[d.dayGan]||'')
-    + '日支是' + esc(d.pillars[2].zhi) + '：' + esc(BA_BRANCH_PLAIN[d.pillars[2].zhi]||'') + '生肖属' + esc(d.zodiac) + '。'
-    + '八个字里' + esc(has) + '，' + esc(miss.length?'缺 '+miss.join('、')+'；':'五行都有；') + '最多的是' + esc(strong) + '。这只是表面个数，看旺衰还要看月令、通根。'
-    + '十神以' + esc(top) + '较多。' + esc(present.length?BA_SHISHEN_PLAIN[present[0]]:'')
-    + (x?('现在看的第 '+(d.selected+1)+' 步大运是 '+esc(x.gz)+'（'+esc(x.ss)+'，'+x.startAge+'–'+x.endAge+' 岁），主题偏'+esc(BA_SHISHEN_SHORT[x.ss]||'')+'。'):'')
-    + '今年 ' + cur.year + ' 年是 ' + esc(cur.gz) + ' 年（' + esc(cur.ss) + '），主题偏' + esc(BA_SHISHEN_SHORT[cur.ss]||'') + '。'
-    + '整体看，优势是把这些特点用在合适的地方，提醒是别让它们走过头。以上是传统文化参考，不是预测；拿主意还要看现实事实与专业意见。</p>';
+    + '日支是' + esc(d.pillars[2].zhi) + '（夫妻宫）：' + esc(BA_BRANCH_PLAIN[d.pillars[2].zhi]||'') + '生肖属' + esc(d.zodiac) + '。'
+    + '八个字里' + esc(has) + '，' + esc(miss.length?'缺 '+miss.join('、')+'；':'五行都有；') + '最多的是' + esc(strong) + '。'
+    + '月令' + esc(st.monthZhi+'（'+st.season+'）') + '临「' + esc(st.rel) + '」位（' + esc(st.relText) + '），' + esc(st.roots.length?'通根 '+st.roots.length+' 处':'无根') + '，加天干帮扶后按本页简化规则综合为「' + esc(st.label) + '」。'
+    + '十神以' + esc(top) + '较多。'
+    + esc('按这个旺衰粗看，'+favor+'。')
+    + esc('四柱位置：年柱看祖辈与童年，月柱看父母与成长环境，日柱是自己和伴侣，时柱看子女与晚年；你的是 '+pillars+'。')
+    + esc('事业学业：'+career+'。')
+    + esc('财运：'+money+'。')
+    + esc('感情：'+love+'。')
+    + esc('健康提醒：'+health+'。')
+    + (x?esc('现在看的第 '+(d.selected+1)+' 步大运是 '+x.gz+'（'+x.ss+'，'+x.startAge+'–'+x.endAge+' 岁），主题偏'+BA_SHISHEN_SHORT[x.ss]+'。'):'')
+    + esc('今年 '+cur.year+' 年是 '+cur.gz+' 年（'+cur.ss+'），主题偏'+BA_SHISHEN_SHORT[cur.ss]+'。')
+    + '这些都是传统文化参考，不是对具体事件的预测；真要拿主意还要看现实事实与专业意见。</p>';
+}
+
+const BA_SS_GROUP={'比肩':'比劫','劫财':'比劫','食神':'食伤','伤官':'食伤','正财':'财','偏财':'财','正官':'官杀','七杀':'官杀','正印':'印','偏印':'印'};
+const BA_PERIOD_THEME={
+  '比劫':'独立行动、同辈合作与竞争',
+  '食伤':'表达、创意、作品与技能输出',
+  '财':'机会、经营、人脉与实际回报',
+  '官杀':'责任、目标、规则与压力',
+  '印':'学习、资质、安全感和长辈平台'
+};
+const BA_PERIOD_TIPS={
+  '比劫':{
+    do:{career:'适合靠行动和团队多做执行，主动承担具体任务',money:'适合合作与资源互换，先把分配写好',love:'多和同辈交流，朋友的介绍可能带来机会',health:'多运动，别熬夜硬拼',family:'搬家或换环境可找朋友帮忙，但先谈好边界'},
+    watch:{career:'别好胜抢功，合作前把分工与利益说清',money:'别为朋友面子借钱或冲动消费',love:'别只讲自己的道理，给对方留空间',health:'少逞强，累了就休息',family:'同辈意见多时先定边界，别谁都答应'}
+  },
+  '食伤':{
+    do:{career:'靠技术、表达、作品和创意输出，多展示成果',money:'用技能、副业或内容增加收入',love:'多表达欣赏和想法，安排有趣的小相处',health:'多活动，做喜欢的事放松',family:'把家里的事安排得更有趣、更有创意'},
+    watch:{career:'想法多时先落地一件，别被截止日追着跑',money:'别为兴趣花超预算，先看现金流',love:'说话直时注意分寸，别把情绪全倒给对方',health:'少熬夜赶项目，少靠刺激撑着',family:'别把家庭安排变来变去，少一时兴起'}
+  },
+  '财':{
+    do:{career:'多接项目、谈业务，学点经营和理财',money:'理清收入渠道，做预算、储蓄和长期安排',love:'多走动社交，多做实在的付出',health:'忙着赚钱也要留出休息和运动',family:'搬家、装修等大支出先算清再做'},
+    watch:{career:'别只看短期收益，为赶进度乱接活',money:'现金流留余量，别一次铺太大或跟风投机',love:'别把关系全按利益算，也别因为忙冷落对方',health:'少熬夜、少靠咖啡硬撑',family:'别为机会盲目搬动或改变环境'}
+  },
+  '官杀':{
+    do:{career:'承担有目标、有考核的任务，把目标拆成步骤',money:'靠稳定岗位和责任换回报，做好预算',love:'多给对方明确的态度和承诺，重信守约',health:'规律作息，压力大时用运动或休息排解',family:'担起家里的安排，把规矩和分工说清'},
+    watch:{career:'别把压力全自己扛，学会求助和分工',money:'别因面子或压力做超能力支出',love:'别把要求变成压迫，多听对方的感受',health:'小心压力带来的失眠和急躁',family:'别把家里的规矩定得太死，留点弹性'}
+  },
+  '印':{
+    do:{career:'学习、考证、跟平台和前辈积累资质',money:'稳健理财和长期规划，少碰不懂的投资',love:'多照顾、多理解，给彼此安全感',health:'多休息、读点东西、调理作息',family:'多陪家人、听长辈经验，适合安顿环境'},
+    watch:{career:'别一直准备不行动，给自己定开始的时间',money:'别太保守也别依赖别人，自己学会看账',love:'别把依赖当成理所当然',health:'少想太多，别躲着不动',family:'别只靠家里，也别把别人的照顾当成应该'}
+  }
+};
+const BA_ASPECT_LABELS={career:'事业学业',money:'钱财',love:'感情人际',health:'健康作息',family:'家庭与变动'};
+function baPeriodBlock(d,x,head,scope,cls){
+  const r=baReading(d);
+  const ss=x.ss||'', g=BA_SS_GROUP[ss]||'比劫';
+  const theme=BA_PERIOD_THEME[g], tips=BA_PERIOD_TIPS[g];
+  const el=BA_GAN_WX[BA_GAN.indexOf((x.gz||'')[0])]||'';
+  let fit='';
+  if(r.favor.includes(el))fit='，这步天干属'+el+'，在喜用一边，做起来相对顺手';
+  else if(r.avoid.includes(el))fit='，这步天干属'+el+'，落在忌神一边，容易费劲，先稳住';
+  const doTxt=Object.keys(tips.do).map(k=>BA_ASPECT_LABELS[k]+'：'+tips.do[k]).join('；');
+  const watchTxt=Object.keys(tips.watch).map(k=>BA_ASPECT_LABELS[k]+'：'+tips.watch[k]).join('；');
+  const p=scope+'的主题偏「'+theme+'」'+fit+'。可以做——'+doTxt+'。注意——'+watchTxt+'。';
+  return '<section class="ba-period'+(cls?' '+cls:'')+'"><h4>'+esc(head)+'</h4><p>'+esc(p)+'</p></section>';
+}
+function baDayunPlainAll(d){
+  const i=d.selected, x=d.dayun[i];
+  if(!x)return '';
+  const head='第 '+(i+1)+' 步 · '+x.gz+'（'+x.ss+'，'+x.startAge+'–'+x.endAge+' 岁，'+x.startYear+'–'+x.endYear+'）';
+  return '<h3 class="ba-h3">大运白话 <span class="ba-sub">点上面的大运切换，只看所选这一步</span></h3>'
+    +'<div class="ba-period-list">'+baPeriodBlock(d,x,head,'这十年','on')+'</div>';
+}
+function baYearPlain(d){
+  const cur=hpCurrent(d);
+  return '<h3 class="ba-h3">今年流年白话 <span class="ba-sub">'+cur.year+' 年 · '+cur.gz+'（'+cur.ss+'）</span></h3>'
+    +'<div class="ba-period-list">'+baPeriodBlock(d,{gz:cur.gz,ss:cur.ss},'今年 · '+cur.year+' 年 '+cur.gz+'（'+cur.ss+'）','今年','on')+'</div>';
 }
 
 function baDayunHTML(d){
@@ -3106,11 +3411,14 @@ function baPaint(){
     + baPillarsHTML(d)
     + '<h3 class="ba-h3">五行统计 <span class="ba-sub">天干与地支</span></h3>'
     + '<div class="ba-summary">' + baWxChipsHTML(d) + '</div>'
+    + baInsightHTML(d)
     + '<h3 class="ba-h3">大运</h3>'
     + '<p class="ba-note">出生后 ' + d.yun.startYear + ' 年 ' + d.yun.startMonth + ' 个月 ' + d.yun.startDay + ' 天起运，公历 ' + esc(d.yun.startDate) + ' 交运；大运' + (d.yun.forward ? '顺排' : '逆排') + '。</p>'
     + '<div id="baDayunWrap">' + baDayunHTML(d) + '</div>'
+    + '<div id="baDayunPlain">' + baDayunPlainAll(d) + '</div>'
     + '<h3 class="ba-h3">流年 <span class="ba-sub">点上面的大运可切换</span></h3>'
     + '<div id="baLiuNianWrap">' + baLiunianHTML(d) + '</div>'
+    + '<div id="baYearPlain">' + baYearPlain(d) + '</div>'
     + '<div id="baSummaryWrap">' + baSummaryHTML(d) + '</div>'
     + '<p class="ba-note">按公历、北京时间排盘：立春换年、节气换月，23:00 后按次日子时；甲子年龄为传统虚岁，未做真太阳时校正。仅供传统文化参考。</p>';
   const el = $('#baResult');
@@ -3160,6 +3468,7 @@ function initBazi(){
     baState.data.selected = i;
     $('#baDayunWrap').innerHTML = baDayunHTML(baState.data);
     $('#baLiuNianWrap').innerHTML = baLiunianHTML(baState.data);
+    $('#baDayunPlain').innerHTML = baDayunPlainAll(baState.data);
     $('#baSummaryWrap').innerHTML = baSummaryHTML(baState.data);
   });
 }
