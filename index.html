@@ -2757,7 +2757,7 @@ for(const [bits,q,z,n,i] of MASTER_ROWS){
   ]};
 }
 
-// 逐爻解析统一署沈友志；乾卦由曾、倪两段合看，其余爻只留这一爻的结论提醒。
+// 逐爻解析统一署云山；乾卦由曾、倪两段合看，其余爻只留这一爻的结论提醒。
 const YAO_TIPS=[
   '先把脚跟稳住，别急着让人看见',
   '位置渐稳，先把分内的事做扎实',
@@ -2805,7 +2805,7 @@ function yaoNotesFor(h,idx,extra=false){
   const text=rows
     ?(rows[special?6:idx]||[]).map(n=>n.text).join(' ')
     :YAO_TIPS[special?6:idx]+'。';
-  return [{id:'shen',name:'沈友志',source:'',text}];
+  return [{id:'shen',name:'云山',source:'',text}];
 }
 
 
@@ -2915,11 +2915,11 @@ function bookSummary(h,highlight=x=>esc(x)){
 function yaoResultHTML(h,idx,extra,primary){
   const notes=yaoNotesFor(h,idx,extra);
   if(!notes.length)return '';
-  const blocks=(list,showWho=true)=>list.map(n=>`<div class="yao-note">${showWho?'<div class="yao-who">沈友志解此爻</div>':''}<p>${esc(n.text)}</p></div>`).join('');
+  const blocks=(list,showWho=true)=>list.map(n=>`<div class="yao-note">${showWho?'<div class="yao-who">云山解此卦</div>':''}<p>${esc(n.text)}</p></div>`).join('');
   if(primary){
     return `<div class="yao-direct">${blocks(notes)}</div>`;
   }
-  return `<details class="yao-fold" open><summary>沈友志解此爻</summary><div class="fold-body">${blocks(notes,false)}</div></details>`;
+  return `<details class="yao-fold" open><summary>云山解此卦</summary><div class="fold-body">${blocks(notes,false)}</div></details>`;
 }
 function resultLectureHTML(h,which){
   const m=MASTERS[h.b];if(!m)return '';
@@ -3107,7 +3107,7 @@ function mastersHTML(h){
 }
 function yaoLibraryHTML(h,idx,extra,hi){
   const notes=yaoNotesFor(h,idx,extra);if(!notes.length)return '';
-  return `<div class="yao-notes">${notes.map(n=>`<div class="yao-note"><div class="yao-who">沈友志解此爻</div><p>${hi(n.text)}</p></div>`).join('')}</div>`;
+  return `<div class="yao-notes">${notes.map(n=>`<div class="yao-note"><div class="yao-who">云山解此卦</div><p>${hi(n.text)}</p></div>`).join('')}</div>`;
 }
 function trigram(h,upper){
   const name=TRI_BY_BITS[upper?h.b.slice(3):h.b.slice(0,3)],t=TRI[name];
