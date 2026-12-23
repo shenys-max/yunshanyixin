@@ -120,10 +120,10 @@ hr{margin:17px 0;border:0;border-top:1px solid var(--line)}
 .top .text-btn .ico{width:14px;height:14px}
 .text-btn .ico{width:16px;height:16px}
 .dot{width:7px;height:7px;border-radius:50%;background:var(--red);position:absolute;right:-3px;top:8px}
-.tabs{display:flex;gap:12px;padding:0 var(--gap);background:#f3e9d7;border-top:1px solid #d8c29c;border-bottom:1px solid var(--line)}
-.tab{flex:1;min-height:30px;font:600 13.5px/1.4 var(--serif);color:var(--muted);letter-spacing:.18em;position:relative}
-.tab.on{color:var(--red)}
-.tab.on:after{content:"";height:2px;width:30px;position:absolute;left:calc(50% - 15px);bottom:-1px;background:var(--red);border-radius:3px}
+#tabs.tabs{display:flex;gap:8px;padding:8px var(--gap) 0;background:#f8f2e6;border:0}
+#tabs .tab{flex:1;display:flex;align-items:center;justify-content:center;min-width:0;min-height:46px;padding:0 4px;border:1px solid #b9a17e;border-radius:7px;background:#fff9ed;color:#40352b;font:600 16px/1.2 var(--serif);letter-spacing:.06em;position:relative;white-space:nowrap;transition:background-color .16s,color .16s,border-color .16s,box-shadow .16s}
+#tabs .tab.on{color:#fff9ed;background:#963b30;border-color:#963b30;box-shadow:0 2px 7px #7f271929}
+#tabs .tab.on:after{content:none}
 main{max-width:var(--width);padding:4px var(--gap) calc(30px + env(safe-area-inset-bottom));margin:auto}
 .view{display:flex;flex-direction:column;gap:13px;min-width:0}
 .view>*,.fold-body>*{min-width:0}
@@ -583,17 +583,16 @@ input[type="date"]{height:45px;min-width:0}
 }
 @media(max-height:620px){
  html{--bar:54px}
- .topwrap{display:flex;align-items:center;justify-content:space-between;gap:7px;padding-block:calc(3px + env(safe-area-inset-top)) 3px}
- .top{display:contents}
+ .topwrap{display:block;padding-block:calc(3px + env(safe-area-inset-top)) 0}
+ .top{display:flex}
  .brand{gap:5px}
  .brand h1{font-size:16px;letter-spacing:.06em}
  .seal{width:31px;height:31px}
  .tagline,.text-btn .ico{display:none}
  .top-actions{order:1;gap:0}
  .text-btn{font-size:13px;min-width:40px}
- .tabs{gap:1px;flex:1;max-width:160px;border-bottom:0}
- .tab{font-size:14px;letter-spacing:.03em;min-height:44px}
- .tab.on:after{width:32px;left:calc(50% - 16px);bottom:3px}
+ #tabs.tabs{gap:6px;padding:5px var(--gap) 0}
+ #tabs .tab{font-size:14px;letter-spacing:.04em;min-height:42px}
  .view{gap:8px}
  .detail-top{top:calc(50px + env(safe-area-inset-top))}
  #guaCard,#askCard{padding-block:8px}
@@ -712,9 +711,9 @@ input[type="date"]{height:45px;min-width:0}
     </div>
   </div>
   <nav id="tabs" class="tabs" aria-label="页面切换">
-    <button class="tab on" data-view="divine" aria-pressed="true" aria-controls="viewDivine">占卜</button>
-    <button class="tab" data-view="library" aria-pressed="false" aria-controls="viewLibrary">卦库</button>
-    <button class="tab" data-view="bazi" aria-pressed="false" aria-controls="viewBazi">八字</button>
+    <button class="tab on" data-view="divine" aria-pressed="true" aria-controls="viewDivine">占卜起卦</button>
+    <button class="tab" data-view="bazi" aria-pressed="false" aria-controls="viewBazi">生辰八字</button>
+    <button class="tab" data-view="library" aria-pressed="false" aria-controls="viewLibrary">易经鉴赏</button>
   </nav>
 </header>
 <main id="app">
@@ -897,7 +896,7 @@ input[type="date"]{height:45px;min-width:0}
   <label class="checkline"><input id="defaultPrivate" type="checkbox">新占问默认保存到本机记录</label>
   <p class="tiny">勾选后，新占问会存入当前浏览器，最多保留最近 30 条；不勾选则只在本次页面显示。</p>
   <label class="checkline"><input id="lessMotion" type="checkbox">减少动画</label>
-  <p class="tiny">卦库、起卦和解读都可离线使用。记录仅保存在当前浏览器，清理数据或更改打开方式可能影响读取。</p>
+  <p class="tiny">占卜起卦、易经鉴赏和解读都可离线使用。记录仅保存在当前浏览器，清理数据或更改打开方式可能影响读取。</p>
   <details class="fold sources"><summary>关于云山易心与资料来源</summary>
     <div class="fold-body">
       <p>云山易心 · 观心问事</p><p>卦爻原文、传文与白话整理参考 yaogua、HarmonicOdyssey/zhouyi、Kochere/dsh-yijing。农历换算使用 solarlunar；生辰八字、大运与流年使用 lunar-javascript。许可说明保留在文件开头。</p>
@@ -2937,7 +2936,7 @@ function classicPanel(r,d,h,which){
     <div class="fold-body">${bookSummary(h)}
     ${h.L.map((l,i)=>quoteHTML(h,i,undefined,isBen&&d.moves.includes(i),primary===i+1)+yaoResultHTML(h,i,false,primary===i+1)).join('')}
     ${h.y?specialLine(h,undefined,primary===7)+yaoResultHTML(h,7,true,primary===7):''}
-    <button class="btn ghost block sm" data-read="${h.b}">在卦库查看全文与图鉴</button></div></section>`;
+    <button class="btn ghost block sm" data-read="${h.b}">在易经鉴赏查看全文与图鉴</button></div></section>`;
 }
 function renderAnswer(){
   const r=state.current;
@@ -3117,7 +3116,7 @@ function trigram(h,upper){
 }
 function renderLibDetail(h){
   const key=libHit?.key||'',focus=libHit?.hit?.key||'',hi=t=>marked(t,key);
-  const back=fromReading?'返回解读':'返回卦库';
+  const back=fromReading?'返回解读':'返回易经鉴赏';
   $('#libDetail').innerHTML=`<div class="detail-top"><button class="lib-back" id="btnLibBack" data-libback>${icon('Back')}${back}</button>
     <span class="tiny">第 ${h.o} 卦 · 上${TRI_BY_BITS[h.b.slice(3)]}下${TRI_BY_BITS[h.b.slice(0,3)]}</span></div>
     <div class="detail-hero">${figure(pureLines(h))}<div><h2>${hi(fullName(h))}</h2><p class="lib-dui">${hi(h.p)}</p></div></div>
