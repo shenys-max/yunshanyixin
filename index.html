@@ -753,7 +753,7 @@ dialog.ritual::backdrop{background:#2a1e17b3;backdrop-filter:blur(3px)}
   </svg>
 </span>
 </button>
-   <div><h2>静心想一件事</h2><p>默想，或先把问题写下来</p></div>
+   <div><h2>静心想一件事</h2><p>先写下问题，再静心起卦</p></div>
    <button class="btn ghost sm" id="btnBreath" aria-haspopup="dialog"><span class="play-ico" aria-hidden="true"></span>静心 30 秒</button>
   </section>
   <p class="ritual-entry" id="ritualEntry"><span>起卦有三须知，请静心而问</span><button type="button" class="plain sm" id="btnRitualInfo" aria-haspopup="dialog">查看须知</button></p>
@@ -765,7 +765,7 @@ dialog.ritual::backdrop{background:#2a1e17b3;backdrop-filter:blur(3px)}
     <button class="m-chip" data-method="manual" aria-pressed="false">手动录爻</button>
    </div>
    <details id="prefill" class="prefill">
-    <summary><span id="preLabel">想问的事<span class="muted">（选填）</span></span><span class="accent" id="preAction">写下来</span></summary>
+    <summary><span id="preLabel">想问的事（必填）</span><span class="accent" id="preAction">写下来</span></summary>
     <div id="preSlot"><div id="questionField">
      <label class="sr" for="inpQuestion">想问的事</label>
      <textarea id="inpQuestion" rows="2" maxlength="300" autocomplete="off" placeholder="例如，这个合作要不要接？先确认什么？"></textarea>
@@ -2395,10 +2395,29 @@ function openRitual(action=null){
   renderRitualStep();
   openSheet('#ritualBox');
 }
+function questionIsFilled(){
+  return !!String($('#inpQuestion').value||'').trim();
+}
+function openQuestionEntry(){
+  const pre=$('#prefill');
+  if(!pre.open)pre.open=true;
+  pre.scrollIntoView({behavior:lowMotion()?'auto':'smooth',block:'center'});
+  $('#inpQuestion').focus({preventScroll:true});
+}
+function gateQuestionEntry(event){
+  if(state.phase!=='cast'||ritualConfirmed||$('#prefill').open)return;
+  if(event)event.preventDefault();
+  openRitual(openQuestionEntry);
+}
 function gateRitual(action){
   if(typeof action!=='function')return;
-  if(ritualConfirmed){action();return;}
-  openRitual(action);
+  const proceed=()=>{
+    if(questionIsFilled()){action();return;}
+    openQuestionEntry();
+    toast('先写下你想问的事，再开始起卦');
+  };
+  if(ritualConfirmed){proceed();return;}
+  openRitual(proceed);
 }
 function advanceRitual(){
   if(ritualStep<RITUAL_STEPS.length-1){
@@ -2934,7 +2953,7 @@ function renderGua(){
 function updateQuestionUI(){
   const raw=$('#inpQuestion').value,s=raw.trim();
   $('#chars').textContent=raw.length+' / 300';
-  $('#preLabel').textContent=state.phase==='cast'&&s ? s : '想问的事（选填）';
+  $('#preLabel').textContent=state.phase==='cast'&&s ? s : '想问的事（必填）';
   $('#preAction').textContent=$('#prefill').open?'收起':s?'修改':'写下来';
   if(state.phase==='ask' || state.editing){
     const isEmpty=!s;
@@ -3036,7 +3055,7 @@ function classicPanel(r,d,h,which){
 function renderAnswer(){
   const r=state.current;
   if(!r)return;
-  $('#preLabel').textContent='想问的事（选填）';
+  $('#preLabel').textContent='想问的事（必填）';
   $('#inpQuestion').value='';
   const d=derive(r),g=d,rd=d.reading;
   const change=d.moves.length?' → '+fullName(d.bian):'';
@@ -3080,6 +3099,7 @@ function initQuestions(){
     updateQuestionUI();
     if($('#prefill').open&&state.phase==='cast')$('#inpQuestion').focus({preventScroll:true});
   });
+  on('#prefill summary','click',e=>gateQuestionEntry(e));
   on('#inpQuestion','input',updateQuestionUI);
   click('#btnAsk',submitQuestion);
   click('#btnAskAgain',editQuestion);
