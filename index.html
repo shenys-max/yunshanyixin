@@ -145,6 +145,8 @@ main{max-width:var(--width);padding:4px var(--gap) calc(30px + env(safe-area-ins
 .intro p{font-size:12.5px;color:var(--muted);margin-top:3px}
 .intro .btn{gap:6px;padding:8px 12px;font-size:13px;font-weight:600;white-space:nowrap;color:var(--red);background:linear-gradient(180deg,#fffaf0,#f6e6d0);border:1px solid #b97862;box-shadow:0 2px 0 #d3ad9b,0 4px 8px #6c3a251f}
 .intro .btn:active:not(:disabled){transform:translateY(1px);box-shadow:0 1px 0 #d3ad9b}
+.ritual-entry{display:flex;align-items:center;justify-content:center;gap:4px;flex-wrap:wrap;margin:-6px 0 -4px;color:var(--muted);font-size:12px;line-height:1.6;text-align:center}
+.ritual-entry .plain{min-height:30px;font-size:12px;padding:0 3px;text-decoration:underline;text-underline-offset:3px}
 .play-ico{width:0;height:0;flex:none;border-style:solid;border-width:5px 0 5px 8px;border-color:transparent transparent transparent currentColor}
 .taiji-btn{display:block;line-height:0;border-radius:50%}
 .bagua{display:block;position:relative;width:100%;aspect-ratio:1}
@@ -442,6 +444,21 @@ input[type="date"]{height:45px;min-width:0}
 .diagram-sheet blockquote{font-size:16px;line-height:1.95;max-width:19em;margin:auto}
 .diagram-sheet .btn{margin:22px auto 7px}
 .breath,.confirm{width:min(360px,calc(100% - 34px))}
+ dialog.ritual{width:min(350px,calc(100% - 30px));max-height:92vh;max-height:92dvh;border:1px solid #c9ad7d;border-radius:10px;background:#fbf5e8;box-shadow:0 24px 70px #2a1b1250;overflow:hidden}
+dialog.ritual::backdrop{background:#2a1e17b3;backdrop-filter:blur(3px)}
+.ritual-card{display:flex;flex-direction:column;max-height:92vh;max-height:92dvh;overflow-y:auto;padding:20px 22px 18px;background:#fbf5e8;color:#3d3026;box-shadow:inset 0 0 0 5px #fbf5e8,inset 0 0 0 6px #e3d1b1}
+.ritual-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ritual-seal{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;flex:none;border:1px solid var(--red);border-radius:4px;color:var(--red);font:700 15px/1 var(--serif)}
+.ritual-step{font-size:12px;color:var(--muted);letter-spacing:.08em}
+.ritual-title{margin:8px 0 0;text-align:center;font:700 23px/1.4 var(--serif);letter-spacing:.12em}
+.ritual-rule{position:relative;height:1px;margin:12px 0 0;background:linear-gradient(90deg,transparent,#b89a65,transparent)}
+.ritual-rule:after{content:"◇";position:absolute;left:50%;top:50%;transform:translate(-50%,-52%);background:#fbf5e8;padding:0 8px;color:#a77e45;font-size:10px;line-height:1}
+.ritual-body{min-height:170px;padding:17px 0 14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center}
+.ritual-line{font:600 18px/1.85 var(--serif);letter-spacing:.04em;color:#3d3026;text-wrap:balance}
+.ritual-em{font-size:19px;color:var(--red);letter-spacing:.08em}
+.ritual-actions{padding-top:4px}
+.ritual-actions .btn{width:100%;min-height:50px;font-size:17px;letter-spacing:.12em;border-radius:6px}
+.ritual-actions .plain{min-height:38px;align-self:center;font-size:13px;color:var(--muted);letter-spacing:.08em}
 .breath .sheet-body{padding-top:26px;font-size:14px}
 .breath .tiny{margin-top:4px}
 .breath-circle{width:160px;height:160px;border-radius:50%;margin:27px auto;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:2px;background:radial-gradient(circle at 35% 30%,#fff6db,#efd5a0 70%,#e6c98e);box-shadow:0 0 0 7px #cdae6a1a,0 0 0 14px #cdae6a11;color:#684319}
@@ -455,7 +472,7 @@ input[type="date"]{height:45px;min-width:0}
 #toast{position:fixed;z-index:80;left:50%;bottom:calc(31px + env(safe-area-inset-bottom));transform:translate(-50%,12px);background:#30291ff5;color:white;padding:10px 17px;border-radius:14px;box-shadow:0 4px 14px #33261c24;font-size:14px;line-height:1.6;text-align:center;opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;width:max-content;max-width:min(380px,88vw)}
 #toast.show{transform:translate(-50%,0);opacity:1}
 @media(max-width:590px){
-  dialog:not(.breath):not(.confirm){margin:auto auto 0;width:100%;border-left:0;border-right:0;border-bottom:0;border-radius:21px 21px 0 0;max-height:91vh;max-height:91dvh}
+  dialog:not(.breath):not(.confirm):not(.ritual){margin:auto auto 0;width:100%;border-left:0;border-right:0;border-bottom:0;border-radius:21px 21px 0 0;max-height:91vh;max-height:91dvh}
   dialog:not(:has(.sheet-foot))>.sheet-body{padding-bottom:calc(19px + env(safe-area-inset-bottom))}
 }
 @media(max-width:375px){
@@ -583,6 +600,13 @@ input[type="date"]{height:45px;min-width:0}
 }
 @media(max-height:620px){
  html{--bar:54px}
+ #ritualBox .ritual-card{padding:14px 20px 13px}
+ #ritualBox .ritual-title{font-size:20px;margin-top:4px}
+ #ritualBox .ritual-rule{margin-top:7px}
+ #ritualBox .ritual-body{min-height:104px;padding:10px 0 8px;gap:2px}
+ #ritualBox .ritual-line{font-size:16px;line-height:1.7}
+ #ritualBox .ritual-em{font-size:17px}
+ #ritualBox .ritual-actions .btn{min-height:44px;font-size:15px;border-radius:5px}
  .topwrap{display:block;padding-block:calc(3px + env(safe-area-inset-top)) 0}
  .top{display:flex}
  .brand{gap:5px}
@@ -732,6 +756,7 @@ input[type="date"]{height:45px;min-width:0}
    <div><h2>静心想一件事</h2><p>默想，或先把问题写下来</p></div>
    <button class="btn ghost sm" id="btnBreath" aria-haspopup="dialog"><span class="play-ico" aria-hidden="true"></span>静心 30 秒</button>
   </section>
+  <p class="ritual-entry" id="ritualEntry"><span>起卦有三须知，请静心而问</span><button type="button" class="plain sm" id="btnRitualInfo" aria-haspopup="dialog">查看须知</button></p>
   <section class="card" id="castCard" tabindex="-1">
    <div class="card-head"><span class="step-no">一</span><h2>起卦</h2><span class="sub" id="castCount" aria-live="polite">0 / 6</span><button id="btnResetCast" class="plain sm" hidden>重置</button></div>
    <div class="method-switch" id="methodSwitch" role="group" aria-label="选择起卦方式">
@@ -941,6 +966,15 @@ input[type="date"]{height:45px;min-width:0}
   <div id="shareWrap" class="share-wrap"></div>
  </div>
  <div class="sheet-foot"><button class="btn block" id="btnSaveImg"><svg class="ico" aria-hidden="true"><use href="#icSave"/></svg>保存图片</button><p class="tiny centered">也可长按图片保存或转发</p></div>
+</dialog>
+<dialog id="ritualBox" class="ritual" aria-labelledby="ritualTitle" aria-describedby="ritualBody">
+ <div class="ritual-card">
+  <div class="ritual-head"><span class="ritual-seal" aria-hidden="true">问</span><span id="ritualStep" class="ritual-step" aria-live="polite">第 1 步 / 共 3 步</span></div>
+  <h2 id="ritualTitle" class="ritual-title">问事须知</h2>
+  <div class="ritual-rule" aria-hidden="true"></div>
+  <div id="ritualBody" class="ritual-body" aria-live="polite"></div>
+  <div class="ritual-actions"><button type="button" class="btn block" id="btnRitualOk" autofocus>确定</button><button type="button" class="plain sm" id="btnRitualCancel">先不看了</button></div>
+ </div>
 </dialog>
 <dialog id="confirmBox" class="confirm" aria-labelledby="confirmTitle">
  <div class="sheet-body"><h2 id="confirmTitle"></h2><p id="confirmText"></p>
@@ -2016,6 +2050,7 @@ function showPhase(phase,focus=true){
   state.phase=phase;
   const cast=phase==='cast', ask=phase==='ask';
   $('#baguaCard').hidden=!cast;
+  const entry=$('#ritualEntry');if(entry)entry.hidden=!cast;
   $('#castCard').hidden=!cast;
   $('#guaCard').hidden=!ask;
   $('#askCard').hidden=!ask;
@@ -2110,8 +2145,13 @@ function confirmAction(title,info,action,fn){
 function initSheets(){
   for(const panel of $$('dialog')){
     panel.addEventListener('close',()=>finishSheet(panel));
-    panel.addEventListener('cancel',event=>{event.preventDefault();dismissSheet(panel);});
+    panel.addEventListener('cancel',event=>{
+      event.preventDefault();
+      if(panel.id==='ritualBox')return;
+      dismissSheet(panel);
+    });
     panel.addEventListener('click',e=>{
+      if(panel.id==='ritualBox')return;
       if(e.target.closest('[data-close]')){dismissSheet(panel);return;}
       if(e.target!==panel)return;
       const box=panel.getBoundingClientRect();
@@ -2125,7 +2165,7 @@ function initSheets(){
   document.addEventListener('keydown',e=>{
     if(e.key!=='Escape')return;
     const last=openSheets[openSheets.length-1];
-    if(last){e.preventDefault();dismissSheet(last);}
+    if(last){e.preventDefault();if(last.id!=='ritualBox')dismissSheet(last);}
     else if(state.view==='library'&&libOpen)backToLibrary();
   });
   click('#tabs',e=>{
@@ -2325,6 +2365,61 @@ function restart(force=false){
   $('#questionHint').textContent='得解前随时可以修改';
   updateQuestionUI();
   showPhase('cast');renderMethod();
+  ritualConfirmed=false;
+  ritualPending=null;
+}
+const RITUAL_STEPS=[
+  {lines:['心中有惑，遇事不决，','方可起卦'],em:'不要无事起卦'},
+  {lines:['问事讲明来由，','交代眼下背景，','点明自己拿不准的那一点']},
+  {lines:['心存敬畏，端正心态，','专注问题']},
+];
+let ritualStep=0;
+let ritualConfirmed=false;
+let ritualPending=null;
+function renderRitualStep(){
+  const step=RITUAL_STEPS[ritualStep];
+  const body=$('#ritualBody');
+  body.replaceChildren();
+  for(const line of step.lines){
+    const p=document.createElement('p');p.className='ritual-line';p.textContent=line;body.append(p);
+  }
+  if(step.em){
+    const p=document.createElement('p');p.className='ritual-line ritual-em';p.textContent=step.em;body.append(p);
+  }
+  $('#ritualStep').textContent='第 '+(ritualStep+1)+' 步 / 共 '+RITUAL_STEPS.length+' 步';
+}
+function openRitual(action=null){
+  ritualPending=typeof action==='function'?action:null;
+  $('#btnRitualCancel').textContent=ritualPending?'暂不起卦':'先不看了';
+  ritualStep=0;
+  renderRitualStep();
+  openSheet('#ritualBox');
+}
+function gateRitual(action){
+  if(typeof action!=='function')return;
+  if(ritualConfirmed){action();return;}
+  openRitual(action);
+}
+function advanceRitual(){
+  if(ritualStep<RITUAL_STEPS.length-1){
+    ritualStep++;
+    renderRitualStep();
+  }else{
+    const action=ritualPending;
+    ritualPending=null;
+    ritualConfirmed=true;
+    closeSheet('#ritualBox');
+    if(action)action();
+  }
+}
+function cancelRitual(){
+  ritualPending=null;
+  closeSheet('#ritualBox');
+}
+function initRitual(){
+  click('#btnRitualOk',advanceRitual);
+  click('#btnRitualCancel',cancelRitual);
+  click('#btnRitualInfo',()=>openRitual());
 }
 function renderTimeInfo(){
   const d=new Date(),t=timeCastData(d);
@@ -2432,14 +2527,14 @@ function initCast(){
   $('#manualOptions').innerHTML=MANUAL.map(([val,name,desc,m])=>
     `<button data-val="${val}" class="manual-btn ${m==='动'?'moving':''}"><span>${val}</span><div><b>${name} · ${m}</b><small>${desc}</small></div></button>`).join('');
   click('#methodSwitch',e=>{const b=e.target.closest('[data-method]');if(b)chooseMethod(b.dataset.method);});
-  click('#btnCast',toss);click('#btnTimeCast',timeCast);
+  click('#btnCast',()=>gateRitual(toss));click('#btnTimeCast',()=>gateRitual(timeCast));
   click('#btnResetCast',()=>{if(!state.casting)confirmAction('清除已录的爻？','将从初爻重新开始，保留已写的问题。','清除爻位',()=>{resetLines();renderMethod();});});
-  click('#manualOptions',e=>{const b=e.target.closest('[data-val]');if(b)manualLine(Number(b.dataset.val));});
+  click('#manualOptions',e=>{const b=e.target.closest('[data-val]');if(b)gateRitual(()=>manualLine(Number(b.dataset.val)));});
   click('#btnUndo',()=>{
     if(state.method!=='manual'||!state.lines.length||state.phase!=='cast')return;
     state.lines.pop();renderCast();$('#castLive').textContent='已撤回，请重新录入'+POS[state.lines.length];
   });
-  click('#btnManualDone',()=>{if(state.method==='manual'&&state.phase==='cast')afterCastComplete();});
+  click('#btnManualDone',()=>{if(state.method==='manual'&&state.phase==='cast')gateRitual(afterCastComplete);});
   click('#btnRestart',()=>restart());click('#btnRestart2',()=>restart());
   function refreshClock(){
     if(!document.hidden&&state.phase==='cast'&&state.method==='time'&&state.view==='divine')renderTimeInfo();
@@ -3676,7 +3771,7 @@ function hpBranchRels(a, b){
   if (HP_ZHI_HAI[a] === b) out.push('相害');
   if (HP_ZHI_PO[a] === b) out.push('相破');
   if (a !== b && HP_SANHE.some(g => g.includes(a) && g.includes(b))) out.push('三合');
-  if (HP_ZHI_XING.has(a + b)) out.push('相刑');
+  if (HP_ZHI_XING.has(a + b) || HP_ZHI_XING.has(b + a)) out.push('相刑');
   return out;
 }
 
@@ -4918,6 +5013,7 @@ function initShare(){
 
 function init(){
   initSheets();initDiagram();initSettings();initQuestions();initCast();initLibrary();initBazi();initHistory();initBackup();initAI();initShare();
+  initRitual();
 }
 init();
 </script>
