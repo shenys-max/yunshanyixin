@@ -304,14 +304,22 @@ summary:has(.trail):after,summary:has(.status):after{margin-left:0}
 .ai-follow input{flex:1;min-width:0}
 .ai-follow .btn{flex:none}
 .yunshan-panel{border:1px solid #dcc09d;border-radius:16px;background:linear-gradient(180deg,#fffaf0,#f8eddd);padding:12px 14px;margin:14px 0;box-shadow:0 4px 14px #7f552e12;scroll-margin-top:calc(var(--bar) + 12px)}
-.yunshan-head{display:flex;align-items:center;gap:10px}
-.yunshan-head .yunshan-avatar{width:40px;height:40px}
+.yunshan-head{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.yunshan-head .yunshan-avatar{width:44px;height:44px}
 .yunshan-avatar{flex:none;width:42px;height:42px;border-radius:50%;background:var(--yunshan) center/cover no-repeat;border:2px solid #fffaf0;box-shadow:0 0 0 1px #ccb08a}
 .yunshan-avatar.me{background-image:var(--user);border:2px solid #fffaf0;box-shadow:0 0 0 1px #ccb08a,0 6px 12px #67452224}
 .yunshan-fold-title{display:flex;flex-direction:column;min-width:0;line-height:1.35;flex:1}
 .yunshan-fold-title strong{font:700 16.5px/1.35 var(--serif);color:var(--red);letter-spacing:.05em}
 .yunshan-fold-title span{font-size:11.5px;color:var(--muted);margin-top:2px;line-height:1.45;white-space:normal}
-.yunshan-start{flex:none;min-height:40px;padding:8px 14px;font-size:14px;white-space:nowrap;box-shadow:0 3px 10px #9f392b26}
+.yunshan-start{flex:1 0 100%;width:100%;min-height:46px;padding:10px 14px;font-size:15px;white-space:nowrap;box-shadow:0 3px 10px #9f392b26}
+@media (max-width:340px){
+ .yunshan-head{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 10px}
+ .yunshan-head .yunshan-avatar{grid-column:1;grid-row:1}
+ .yunshan-fold-title{display:contents}
+ .yunshan-fold-title strong{grid-column:2;grid-row:1}
+ .yunshan-fold-title span{grid-column:1/-1;grid-row:2;margin-top:0;white-space:normal}
+ .yunshan-start{grid-column:1/-1;grid-row:3}
+}
 .yunshan-body{margin-top:10px}
 .yunshan-body>p.tiny:first-child{margin-top:0}
 .yunshan-body .ai-out{margin-top:8px}
@@ -769,7 +777,7 @@ dialog.ritual::backdrop{background:#2a1e17b3;backdrop-filter:blur(3px)}
     <div id="preSlot"><div id="questionField">
      <label class="sr" for="inpQuestion">想问的事</label>
      <textarea id="inpQuestion" rows="2" maxlength="300" autocomplete="off" placeholder="问一件事，讲清来由、眼下进展、心中的困惑、犹豫不决、想确定的答案。"></textarea>
-     <div class="split tiny"><span id="questionHint">得解前随时可以修改</span><span id="chars">0 / 300</span></div>
+     <div class="split tiny"><span id="questionHint">先理清问题，再起卦。</span><span id="chars">0 / 300</span></div>
     </div></div>
    </details>
    <div id="coinArea">
@@ -2362,7 +2370,7 @@ function restart(force=false){
   $('#inpQuestion').value='';
   $('#preSlot').append($('#questionField'));
   $('#prefill').open=false;
-  $('#questionHint').textContent='得解前随时可以修改';
+  $('#questionHint').textContent='先理清问题，再起卦。';
   updateQuestionUI();
   showPhase('cast');renderMethod();
   ritualConfirmed=false;
@@ -2401,8 +2409,7 @@ function questionIsFilled(){
 function openQuestionEntry(){
   const pre=$('#prefill');
   if(!pre.open)pre.open=true;
-  pre.scrollIntoView({behavior:lowMotion()?'auto':'smooth',block:'center'});
-  $('#inpQuestion').focus({preventScroll:true});
+  focusInputForKeyboard(pre,$('#inpQuestion'));
 }
 function gateQuestionEntry(event){
   if(state.phase!=='cast'||ritualConfirmed||$('#prefill').open)return;
@@ -4369,9 +4376,8 @@ function renderAI(){
   syncAIChat();
   const r=state.current,btn=$('#btnAI'),out=$('#aiOut'),request=activeAI;
   if(!r){btn.disabled=true;out.hidden=true;out.replaceChildren();renderAIChat();syncTopYunshan();return;}
-  btn.disabled=false;
   const busy=!!request&&liveAI(request);
-  btn.textContent=busy?'停止解读':r.ai?'再解一次':'开始解读';
+  syncAIMainButton();
   const sub=$('#aiSub');if(sub)sub.textContent=busy?'云山正在思量…':r.ai?'已解读 · 可以接着问':'让沈友志根据你的实际情况帮你出出主意';
   $('#aiStatus').textContent=busy?(request.text?'回答生成中…':'正在思考…'):state.aiError||(r.version===1&&r.ai?'以下是旧版保存的回答，可能与当前本地解读不同。':'');
   $('#aiStatus').classList.toggle('warn',!busy&&!!state.aiError);
@@ -4380,6 +4386,72 @@ function renderAI(){
   out.innerHTML=text?md(text):'';
   renderAIChat();syncTopYunshan();
 }
+function syncAIMainButton(){
+  const btn=$('#btnAI'),r=state.current;
+  if(!btn)return;
+  if(!r){btn.disabled=true;btn.textContent='开始解读';return;}
+  const busy=!!activeAI&&liveAI(activeAI);
+  const has=!!r.ai;
+  const rounds=aiChat.record===r?chatRounds(aiChat.messages,has):1;
+  const limit=has&&rounds>=AI_MAX_ROUNDS;
+  btn.disabled=false;
+  btn.textContent=busy?'停止解读':has?(limit?'重新开始':'追问'):'开始解读';
+}
+let inputRevealCleanup=null;
+function positionInputForKeyboard(input){
+  if(!input||document.activeElement!==input)return;
+  const vv=window.visualViewport;
+  const top=vv?vv.offsetTop:0;
+  const height=vv?vv.height:window.innerHeight;
+  const head=document.querySelector('.topwrap');
+  const headBottom=head?head.getBoundingClientRect().bottom:0;
+  const target=Math.max(headBottom+16,top+height*.35);
+  const rect=input.getBoundingClientRect();
+  if(Math.abs(rect.top-target)>2){
+    window.scrollBy({top:rect.top-target,behavior:'auto'});
+  }
+}
+function focusInputForKeyboard(row,input){
+  if(!row||!input||row.hidden)return;
+  row.scrollIntoView({behavior:lowMotion()?'auto':'smooth',block:'center'});
+  if(input.disabled)return;
+  input.focus({preventScroll:true});
+  if(inputRevealCleanup)inputRevealCleanup();
+  let raf=0;
+  const move=()=>{
+    if(raf)return;
+    raf=requestAnimationFrame(()=>{raf=0;positionInputForKeyboard(input);});
+  };
+  const timers=[setTimeout(move,120),setTimeout(move,300),setTimeout(move,600)];
+  const vv=window.visualViewport;
+  const onResize=()=>move();
+  if(vv)vv.addEventListener('resize',onResize,{passive:true});
+  window.addEventListener('resize',onResize,{passive:true});
+  const cleanup=()=>{
+    timers.forEach(clearTimeout);
+    if(raf)cancelAnimationFrame(raf);
+    if(vv)vv.removeEventListener('resize',onResize);
+    window.removeEventListener('resize',onResize);
+    inputRevealCleanup=null;
+  };
+  inputRevealCleanup=cleanup;
+  setTimeout(()=>{if(inputRevealCleanup===cleanup)cleanup();},1400);
+}
+function openAIFollow(){
+  renderAIChat();
+  const row=$('#aiFollowRow'),input=$('#aiFollowInput');
+  focusInputForKeyboard(row,input);
+}
+function onAIMainButton(){
+  if(activeAI){stopAI('已停止解读，原结果保留。');return;}
+  const r=state.current;
+  if(state.phase!=='answer'||!r)return;
+  const has=!!r.ai;
+  const rounds=aiChat.record===r?chatRounds(aiChat.messages,has):1;
+  const limit=has&&rounds>=AI_MAX_ROUNDS;
+  if(has&&!limit){openAIFollow();return;}
+  askAI();
+}
 function syncAIChat(){
   const r=state.current;
   if(aiChat.record===r)return;
@@ -4387,13 +4459,14 @@ function syncAIChat(){
   aiChat.record=r;aiChat.messages=[];aiChat.error='';
 }
 function renderAIChat(){
+  syncAIMainButton();
   const row=$('#aiFollowRow'),log=$('#aiChatLog'),box=$('#aiChat'),input=$('#aiFollowInput'),btn=$('#btnAIFollow'),status=$('#aiFollowStatus'),r=state.current;
   if(!row||!log||!box)return;
   const has=!!(r&&r.ai),busy=!!aiChat.req,mainBusy=!!activeAI,rounds=chatRounds(aiChat.messages,has),limit=rounds>=AI_MAX_ROUNDS;
   row.hidden=!has||mainBusy;
   if(input)input.disabled=busy||limit;
   if(btn){btn.textContent=busy?'停止':limit?'已到上限':'问云山';btn.disabled=!has||mainBusy||limit;}
-  if(status){status.textContent=aiChat.error||(has?(limit?'对话 '+rounds+'/'+AI_MAX_ROUNDS+' 轮，已到上限，可点「再解一次」重新开始。':'对话 '+rounds+'/'+AI_MAX_ROUNDS+' 轮。'):'');status.classList.toggle('warn',!!aiChat.error||limit);}
+  if(status){status.textContent=aiChat.error||(has?(limit?'对话 '+rounds+'/'+AI_MAX_ROUNDS+' 轮，已到上限，可点「重新开始」新开一轮。':'对话 '+rounds+'/'+AI_MAX_ROUNDS+' 轮。'):'');status.classList.toggle('warn',!!aiChat.error||limit);}
   const follow=aiChat.messages.slice(2);
   let html='';
   for(const m of follow){
@@ -4424,7 +4497,7 @@ async function askAIFollow(){
   if(!r.ai){const st=$('#aiFollowStatus');if(st)st.textContent='先点一次「云山解读」。';return;}
   if(aiChat.record!==r){syncAIChat();aiChat.record=r;}
   if(aiChat.messages.length<2)aiChat.messages=[{role:'user',content:aiUserPrompt(r)},{role:'assistant',content:r.ai}];
-  if(chatRounds(aiChat.messages,true)>=AI_MAX_ROUNDS){aiChat.error='对话 '+AI_MAX_ROUNDS+'/'+AI_MAX_ROUNDS+' 轮，已到上限，可点「再解一次」重新开始。';renderAIChat();return;}
+  if(chatRounds(aiChat.messages,true)>=AI_MAX_ROUNDS){aiChat.error='对话 '+AI_MAX_ROUNDS+'/'+AI_MAX_ROUNDS+' 轮，已到上限，可点「重新开始」新开一轮。';renderAIChat();return;}
   const req={serial:++aiChat.serial,ctrl:new AbortController(),timeout:0};
   aiChat.req=req;aiChat.error='';if(input)input.value='';renderAIChat();playYunshanIntro();
   const think=settings.thinking==='enabled';
@@ -4640,8 +4713,7 @@ function renderBaAI(){
   const btn=$('#btnBaAI'),out=$('#baAiOut'),status=$('#baAiStatus');
   if(!btn||!out||!status)return;
   const busy=!!baAIActive;
-  btn.disabled=false;
-  btn.textContent=busy?'停止解读':baState.ai?'再解一次':'开始解读';
+  syncBaAIMainButton();
   const sub=$('#baAiSub');if(sub)sub.textContent=busy?'云山正在思量…':baState.ai?'已解读 · 可以接着问':'听听先生怎么看这张盘';
   status.textContent=busy?(baAIActive.text?'回答生成中…':'正在思考…'):(baState.aiError||'');
   status.classList.toggle('warn',!busy&&!!baState.aiError);
@@ -4650,6 +4722,30 @@ function renderBaAI(){
   out.innerHTML=text?md(text):'';
   renderBaAIChat();syncTopYunshan();
 }
+function syncBaAIMainButton(){
+  const btn=$('#btnBaAI');if(!btn)return;
+  if(!baState.data){btn.disabled=true;btn.textContent='开始解读';return;}
+  const busy=!!baAIActive;
+  const has=!!baState.ai;
+  const rounds=baAIChat.data===baState.data?chatRounds(baAIChat.messages,has):1;
+  const limit=has&&rounds>=AI_MAX_ROUNDS;
+  btn.disabled=false;
+  btn.textContent=busy?'停止解读':has?(limit?'重新开始':'追问'):'开始解读';
+}
+function openBaAIFollow(){
+  renderBaAIChat();
+  const row=$('#baAiFollowRow'),input=$('#baAiFollowInput');
+  focusInputForKeyboard(row,input);
+}
+function onBaAIMainButton(){
+  if(baAIActive){stopBaAI('已停止解读，原有结果保留。');return;}
+  const d=baState.data;if(!d)return;
+  const has=!!baState.ai;
+  const rounds=baAIChat.data===d?chatRounds(baAIChat.messages,has):1;
+  const limit=has&&rounds>=AI_MAX_ROUNDS;
+  if(has&&!limit){openBaAIFollow();return;}
+  askBaAI();
+}
 function syncBaAIChat(){
   const d=baState.data;
   if(baAIChat.data===d)return;
@@ -4657,13 +4753,14 @@ function syncBaAIChat(){
   baAIChat.data=d;baAIChat.messages=[];baAIChat.error='';
 }
 function renderBaAIChat(){
+  syncBaAIMainButton();
   const row=$('#baAiFollowRow'),log=$('#baAiChatLog'),box=$('#baAiChat'),input=$('#baAiFollowInput'),btn=$('#btnBaAIFollow'),status=$('#baAiFollowStatus');
   if(!row||!log||!box)return;
   const has=!!(baState.data&&baState.ai),busy=!!baAIChat.req,mainBusy=!!baAIActive,rounds=chatRounds(baAIChat.messages,has),limit=rounds>=AI_MAX_ROUNDS;
   row.hidden=!has||mainBusy;
   if(input)input.disabled=busy||limit;
   if(btn){btn.textContent=busy?'停止':limit?'已到上限':'问云山';btn.disabled=!has||mainBusy||limit;}
-  if(status){status.textContent=baAIChat.error||(has?(limit?'对话 '+rounds+'/'+AI_MAX_ROUNDS+' 轮，已到上限，可点「再解一次」重新开始。':'对话 '+rounds+'/'+AI_MAX_ROUNDS+' 轮。'):'');status.classList.toggle('warn',!!baAIChat.error||limit);}
+  if(status){status.textContent=baAIChat.error||(has?(limit?'对话 '+rounds+'/'+AI_MAX_ROUNDS+' 轮，已到上限，可点「重新开始」新开一轮。':'对话 '+rounds+'/'+AI_MAX_ROUNDS+' 轮。'):'');status.classList.toggle('warn',!!baAIChat.error||limit);}
   const follow=baAIChat.messages.slice(2);
   let html='';
   for(const m of follow){
@@ -4695,7 +4792,7 @@ async function askBaAIFollow(){
   if(!baState.ai){const st=$('#baAiFollowStatus');if(st)st.textContent='先点一次「云山解读」。';return;}
   if(baAIChat.data!==d){syncBaAIChat();baAIChat.data=d;}
   if(baAIChat.messages.length<2)baAIChat.messages=[{role:'user',content:baAIPrompt(d)},{role:'assistant',content:baState.ai}];
-  if(chatRounds(baAIChat.messages,true)>=AI_MAX_ROUNDS){baAIChat.error='对话 '+AI_MAX_ROUNDS+'/'+AI_MAX_ROUNDS+' 轮，已到上限，可点「再解一次」重新开始。';renderBaAIChat();return;}
+  if(chatRounds(baAIChat.messages,true)>=AI_MAX_ROUNDS){baAIChat.error='对话 '+AI_MAX_ROUNDS+'/'+AI_MAX_ROUNDS+' 轮，已到上限，可点「重新开始」新开一轮。';renderBaAIChat();return;}
   const req={serial:++baAIChat.serial,ctrl:new AbortController(),timeout:0};
   baAIChat.req=req;baAIChat.error='';if(input)input.value='';renderBaAIChat();playYunshanIntro();
   const think=settings.thinking==='enabled';
@@ -4828,10 +4925,10 @@ async function askBaAI(){
 }
 function initAI(){
   initYunshanNav();
-  click('#btnAI',askAI);
+  click('#btnAI',onAIMainButton);
   click('#btnAIFollow',askAIFollow);
   on('#baResult','click',e=>{
-    if(e.target.closest('#btnBaAI')){askBaAI();return;}
+    if(e.target.closest('#btnBaAI')){onBaAIMainButton();return;}
     if(e.target.closest('#btnBaAIFollow')){askBaAIFollow();return;}
   });
   document.addEventListener('keydown',e=>{
